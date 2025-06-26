@@ -53,6 +53,6 @@ def create_checkout_session():
 
 print(os.getenv("PORT"))
 
-if __name__ == '__main__':
-    app.run(port=os.getenv("PORT"))
+# if __name__ == '__main__':
+#     app.run(port=os.getenv("PORT"))
 
