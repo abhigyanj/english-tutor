@@ -8,7 +8,7 @@ stripe.api_key = os.getenv("STRIPE_KEY")
 
 app = Flask(__name__)
 
-YOUR_DOMAIN = 'http://localhost:4242'
+YOUR_DOMAIN = 'https://english-tutor-t87w.onrender.com'
 
 @app.route('/')
 def homepage():
@@ -52,5 +52,5 @@ def create_checkout_session():
     return redirect(checkout_session.url, code=303)
 
 if __name__ == '__main__':
-    app.run(port=4242)
+    app.run(port=os.getenv("PORT"))
 
