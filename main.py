@@ -51,6 +51,8 @@ def create_checkout_session():
 
     return redirect(checkout_session.url, code=303)
 
+print(os.getenv("PORT"))
+
 if __name__ == '__main__':
     app.run(port=os.getenv("PORT"))
 
