@@ -1,8 +1,11 @@
-from flask import Flask, redirect, render_template, request
-from tutor import Tutor, get_tutors
-import stripe
 import os
 import logging
+
+import stripe
+from flask import Flask, redirect, render_template, request
+
+from tutor import Tutor, get_tutors
+from email_tools import send_mail
 
 stripe.api_key = os.getenv("STRIPE_KEY")
 app = Flask(__name__)
@@ -46,16 +49,17 @@ def success_order():
     
     try:
         session = stripe.checkout.Session.retrieve(session_id)
+        
         if session and session.get("id") == session_id:
-            app.logger.debug(f"Valid session ID: {session_id}")
             valid = True
-        else:
-            app.logger.debug("Invalid session ID")
+            email = session.get("customer_details", {}).get("email")
+            app.logger.debug(f"Valid session ID: {session_id}")
+            send_mail(email, "ID for 1 hour session", f"The id for the purchased session is: {session_id}")
     except stripe.error.InvalidRequestError:
         app.logger.debug("Invalid session ID, error")
     
     if valid:
-        return render_template('success_order.html', session_id=session_id)
+        return render_template('success_order.html', session_id=session_id, email=email)
     else:
         return redirect("/cancel-order")
 
