@@ -16,7 +16,7 @@ class Tutor:
         c = conn.cursor()
 
         with conn:
-            c.execute("INSERT INTO students VALUES (?, ?, ?, ?, ?, ?, ?)", (self.name, self.timezone, self.email, self.about, self.content, self.hours, self.schedule))
+            c.execute("INSERT INTO tutor VALUES (?, ?, ?, ?, ?, ?, ?)", (self.name, self.timezone, self.email, self.about, self.content, self.hours, self.schedule))
 
         conn.close()
 

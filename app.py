@@ -12,11 +12,11 @@ def homepage():
     return render_template('homepage.html')
 
 @app.route('/new-tutor', methods=['GET'])
-def new_student_page():
+def new_tutor_page():
     return render_template('new_tutor.html')
 
 @app.route('/new-tutor', methods=['POST'])
-def new_tutor():
+def new_tutor_db():
     Tutor(
         request.form["name"], 
         f"UTC+{request.form["timezone"]}", 
@@ -26,15 +26,19 @@ def new_tutor():
         0,
         request.form["schedule"],
     ).store()
-    return redirect("/")
+    return redirect("/tutor-success")
 
-@app.route('/success.html')
-def success():
-    return render_template('success.html')
+@app.route('/tutor-success')
+def success_tutor():
+    return render_template('success_tutor.html')
 
-@app.route('/cancel.html')
-def cancel():
-    return render_template('cancel.html')
+@app.route('/success-order')
+def success_order():
+    return render_template('success_order.html')
+
+@app.route('/cancel-order')
+def cancel_order():
+    return render_template('cancel_order.html')
 
 
 @app.route('/create-checkout-session', methods=['POST'])
