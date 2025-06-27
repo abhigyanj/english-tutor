@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Complete Session{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <form action="/complete-session" method="POST" class="form-padding">
+        <h2 class="text-center mb-4">Complete Session</h2>
+
+        <div class="mb-3">
+            <label for="id" class="form-label">ID:</label>
+            <input type="text" id="id" name="id" required class="form-control">
+        </div>
+
+        <div class="text-center px-3">
+            <button type="submit" class="btn btn-primary">Submit</button>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

@@ -9,7 +9,7 @@ from tutor import Tutor, get_tutors, tutor_exists
 from order import Order, email_sent, order_exists, store, update, get
 
 from email_tools import send_mail
-from session import book
+from session import book, complete_session, booking_exists
 
 stripe.api_key = os.getenv("STRIPE_KEY")
 app = Flask(__name__)
@@ -21,13 +21,45 @@ app.logger.setLevel(logging.DEBUG)
 def homepage():
     return render_template('homepage.html')
 
+@app.route('/complete-session', methods=['GET'])
+def complete_session_page():
+    return render_template('complete_session.html')
+
+@app.route('/complete-session', methods=['POST'])
+def complete_session_db():
+    id_ = request.form.get("id")
+
+    if not booking_exists(id_):
+        return redirect("/invalid-complete?reason=Invalid_Tutor_ID")
+        
+    order = get(id_)
+
+    if order.completed == 1:
+        return redirect("/invalid-complete?reason=Already_Redeemed")
+    
+    complete_session(id_)
+
+    order.completed = 1
+    update(order)
+
+    return redirect("/success-complete")
+        
+
+@app.route('/success-complete')
+def success_complete():
+    return render_template('success_complete.html')
+
+@app.route('/invalid-complete')
+def invalid_complete():
+    reason = request.args.get("reason").replace("_", " ")
+    return render_template('invalid_complete.html', reason=reason)
+
 @app.route('/redeem-session', methods=['GET'])
 def redeem_session_page():
     return render_template('redeem_session.html')
 
 @app.route('/redeem-session', methods=['POST'])
 def redeem_session_db():
-    # TODO: logic
     id_ = request.form.get("id")
     tutor_id = request.form.get("tutor_id")
     notes = request.form.get("notes")

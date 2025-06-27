@@ -48,6 +48,13 @@ def tutor_exists(tutor_id):
 
     return exists
 
+def increase_hours(tutor_id, hours):
+    conn = sqlitecloud.connect(os.getenv("SQLITE_CLOUD_STRING"))
+
+    with closing(conn.cursor()) as c:
+        c.execute("UPDATE tutors SET hours = hours + ? WHERE id = ?", (hours, tutor_id))
+
 if __name__ == "__main__":
-    stud = Tutor("Jane Doe", "UTC+9", "abhigyanjj@gmail.com","English tutor for over 10 years", "Know all poems and books", 10, "Monday-Friday, 10AM-6PM", 1)
-    stud.store()
+    # stud = Tutor("Jane Doe", "UTC+9", "abhigyanjj@gmail.com","English tutor for over 10 years", "Know all poems and books", 10, "Monday-Friday, 10AM-6PM", 1)
+    # stud.store()
+    increase_hours(1, 12)
