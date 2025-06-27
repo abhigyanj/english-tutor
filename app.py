@@ -52,8 +52,8 @@ def create_checkout_session():
                 },
             ],
             mode='payment',
-            success_url=request.host_url + 'success.html',
-            cancel_url=request.host_url + 'cancel.html',
+            success_url=request.host_url + 'success-order',
+            cancel_url=request.host_url + 'cancel-order',
         )
     except Exception as e:
         return str(e)
