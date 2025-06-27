@@ -25,7 +25,7 @@ def new_tutor_db():
         request.form["content"],
         0,
         request.form["schedule"],
-    ).store()
+    ) # .store()
     return redirect("/tutor-success")
 
 @app.route('/tutor-success')
