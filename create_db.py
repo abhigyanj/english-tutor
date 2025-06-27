@@ -1,35 +1,38 @@
 import os
 import sqlitecloud
 
-def create_tables(tutor=False, orders=False):
-	if not (tutor or orders):
+def create_tables(tutors=False, orders=False):
+	if not (tutors or orders):
 		return None
 	
 	conn = sqlitecloud.connect(os.getenv("SQLITE_CLOUD_STRING"))
 	c = conn.cursor()
 
-	if tutor:
-		c.execute("DROP TABLE IF EXISTS tutor")
+	if tutors:
+		c.execute("DROP TABLE IF EXISTS tutors")
 		# Timezone: UTC+[integer]
-		c.execute("""CREATE TABLE tutor (
+		c.execute("""CREATE TABLE tutors (
 					name text,
 					timezone real,
 					email text,
 					about text,
 					content text,
 					hours integer,
-					schedule text
+					schedule text,
+					id integer
 				)""")
 
 	if orders:
 		c.execute("DROP TABLE IF EXISTS orders")
 		c.execute("""CREATE TABLE orders (
 					id text,
-					email_sent integer
+					email_sent integer,
+					redeemed integer,
+					completed integer
 				)""")
 
 	conn.commit()
 	conn.close()
 
 if __name__ == "__main__":
-    create_tables(orders=True)
+    create_tables(tutors=True)

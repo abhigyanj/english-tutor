@@ -5,7 +5,7 @@ import stripe
 from flask import Flask, redirect, render_template, request
 
 from tutor import Tutor, get_tutors
-from order import Order, email_sent, order_exists, store, update
+from order import Order, email_sent, order_exists, store, update, get
 from email_tools import send_mail
 
 stripe.api_key = os.getenv("STRIPE_KEY")
@@ -17,6 +17,38 @@ app.logger.setLevel(logging.DEBUG)
 @app.route('/')
 def homepage():
     return render_template('homepage.html')
+
+@app.route('/redeem-session', methods=['GET'])
+def redeem_session_page():
+    return render_template('redeem_session.html')
+
+@app.route('/redeem-session', methods=['POST'])
+def redeem_session_db():
+    # TODO: logic
+    id_ = request.form.get("id")
+    if order_exists(id_):
+        order = get(id_)
+
+        if order.redeemed == 1:
+            return redirect("/invalid-redeem?reason=Already_Redeemed")
+        
+        print("Booking tutor with id", request.form.get("tutor_id"))
+
+        order.redeemed = 1
+        update(order)
+
+        return redirect("/success-redeem")
+    else:
+        return redirect("/invalid-redeem?reason=Invalid_ID")
+
+@app.route('/success-redeem')
+def success_redeem():
+    return render_template('success_redeem.html')
+
+@app.route('/invalid-redeem')
+def invalid_redeem():
+    reason = request.args.get("reason").replace("_", " ")
+    return render_template('invalid_redeem.html', reason=reason)
 
 @app.route('/tutors')
 def tutors():
@@ -57,13 +89,18 @@ def success_order():
             
             exists = order_exists(session_id)
             if not exists:
-                store(Order(session_id, 0))
+                store(Order(session_id, 0, 0, 0))
                 send_mail(email, "ID for 1 hour session", f"The id for the purchased session is: {session_id}")
-                update(Order(session_id, 1))
+                odr = get(session_id)
+                odr.email_sent = 1
+                update(odr)
 
             sent = email_sent(session_id)
             if not sent:
                 send_mail(email, "ID for 1 hour session", f"The id for the purchased session is: {session_id}")
+                odr = get(session_id)
+                odr.email_sent = 1
+                update(odr)
 
     except stripe.error.InvalidRequestError:
         app.logger.debug("Invalid session ID, error")
