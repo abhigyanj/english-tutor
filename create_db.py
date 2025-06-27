@@ -1,15 +1,20 @@
 import os
-import sqlite3
+import sqlitecloud
 
-os.remove("db/students.db")
-
-conn = sqlite3.connect("db/students.db")
+conn = sqlitecloud.connect(os.getenv("SQLITE_CLOUD_STRING"))
 c = conn.cursor()
 
-c.execute("""CREATE TABLE students (
-                first text,
-                email text,
-                hours integer
+c.execute("DROP TABLE IF EXISTS tutor")
+
+# Timezone: UTC+[integer]
+c.execute("""CREATE TABLE tutor (
+            name text,
+            timezone real,
+            email text,
+            about text,
+            content text,
+            hours integer,
+            schedule text
           )""")
 
 conn.commit()

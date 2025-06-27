@@ -1,5 +1,5 @@
 from flask import Flask, redirect, render_template, request
-from student import Student
+from tutor import Tutor
 import stripe
 import os
 
@@ -11,13 +11,21 @@ app = Flask(__name__)
 def homepage():
     return render_template('homepage.html')
 
-@app.route('/new-student', methods=['GET'])
+@app.route('/new-tutor', methods=['GET'])
 def new_student_page():
-    return render_template('new_student.html')
+    return render_template('new_tutor.html')
 
-@app.route('/new-student', methods=['POST'])
-def new_student():
-    Student(request.form["first_name"], request.form["email"], 0)
+@app.route('/new-tutor', methods=['POST'])
+def new_tutor():
+    Tutor(
+        request.form["name"], 
+        f"UTC+{request.form["timezone"]}", 
+        request.form["email"],
+        request.form["about"],
+        request.form["content"],
+        0,
+        request.form["schedule"],
+    )
     return redirect("/")
 
 @app.route('/success.html')
