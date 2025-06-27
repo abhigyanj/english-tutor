@@ -1,8 +1,8 @@
 import os
 import sqlitecloud
 
-def create_tables(tutors=False, orders=False):
-	if not (tutors or orders):
+def create_tables(tutors=False, orders=False, bookings=False):
+	if not (tutors or orders or bookings):
 		return None
 	
 	conn = sqlitecloud.connect(os.getenv("SQLITE_CLOUD_STRING"))
@@ -30,9 +30,16 @@ def create_tables(tutors=False, orders=False):
 					redeemed integer,
 					completed integer
 				)""")
+		
+	if bookings:
+		c.execute("DROP TABLE IF EXISTS bookings")
+		c.execute("""CREATE TABLE bookings (
+					redeem_id text,
+					tutor_id text
+				)""")
 
 	conn.commit()
 	conn.close()
 
 if __name__ == "__main__":
-    create_tables(tutors=True)
+    create_tables(bookings=True)

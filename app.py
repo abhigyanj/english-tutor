@@ -1,12 +1,15 @@
 import os
+import random
 import logging
 
 import stripe
 from flask import Flask, redirect, render_template, request
 
-from tutor import Tutor, get_tutors
+from tutor import Tutor, get_tutors, tutor_exists
 from order import Order, email_sent, order_exists, store, update, get
+
 from email_tools import send_mail
+from session import book
 
 stripe.api_key = os.getenv("STRIPE_KEY")
 app = Flask(__name__)
@@ -26,24 +29,32 @@ def redeem_session_page():
 def redeem_session_db():
     # TODO: logic
     id_ = request.form.get("id")
-    if order_exists(id_):
-        order = get(id_)
+    tutor_id = request.form.get("tutor_id")
+    notes = request.form.get("notes")
 
-        if order.redeemed == 1:
-            return redirect("/invalid-redeem?reason=Already_Redeemed")
+    if not order_exists(id_):
+        return redirect("/invalid-redeem?reason=Invalid_Redeem_ID")
+    
+    if not tutor_exists(tutor_id):
+        return redirect("/invalid-redeem?reason=Invalid_Tutor_ID")
+    
+    order = get(id_)
+
+    if order.redeemed == 1:
+        return redirect("/invalid-redeem?reason=Already_Redeemed")
+    
+    tutor_email = book(id_, tutor_id, notes)
+
+    order.redeemed = 1
+    update(order)
+
+    return redirect(f"/success-redeem?tutor_email={tutor_email}")
         
-        print("Booking tutor with id", request.form.get("tutor_id"))
-
-        order.redeemed = 1
-        update(order)
-
-        return redirect("/success-redeem")
-    else:
-        return redirect("/invalid-redeem?reason=Invalid_ID")
 
 @app.route('/success-redeem')
 def success_redeem():
-    return render_template('success_redeem.html')
+    tutor_email = request.args.get("tutor_email")
+    return render_template('success_redeem.html', tutor_email=tutor_email)
 
 @app.route('/invalid-redeem')
 def invalid_redeem():
@@ -68,6 +79,7 @@ def new_tutor_db():
         request.form["content"],
         0,
         request.form["schedule"],
+        random.randint(1, 100000),
     ).store()
     return redirect("/tutor-success")
 

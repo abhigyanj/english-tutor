@@ -10,7 +10,7 @@ import os
 import pickle
 
 
-def send_mail(email, subject, content):
+def send_mail(email, subject, content, html=False):
 	SCOPES = ['https://www.googleapis.com/auth/gmail.compose']
 	creds = None
 
@@ -32,7 +32,14 @@ def send_mail(email, subject, content):
 		service = build("gmail", "v1", credentials=creds)
 		
 		message = EmailMessage()
-		message.set_content(content)
+		message['MIME-Version'] = '1.0'
+		message.add_header('Content-Type', 'multipart/related')
+
+		if not html:
+			message.add_alternative(f"<p>{content}</p>", subtype='html')
+		else:
+			message.add_alternative(content, subtype='html')
+			
 		message["To"] = email
 		message["Subject"] = subject
 		

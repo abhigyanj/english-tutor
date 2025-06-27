@@ -27,6 +27,27 @@ def get_tutors():
 
     return tutors
 
+def get_tutor_by_id(tutor_id):
+    conn = sqlitecloud.connect(os.getenv("SQLITE_CLOUD_STRING"))
+    tutor = None
+
+    with closing(conn.cursor()) as c:
+        tutor = c.execute("SELECT * FROM tutors WHERE id=?", (tutor_id,)).fetchone()
+        tutor = Tutor(*tutor)
+
+    return tutor
+
+def tutor_exists(tutor_id):
+    conn = sqlitecloud.connect(os.getenv("SQLITE_CLOUD_STRING"))
+    exists = False
+
+    with closing(conn.cursor()) as c:
+        tutor = c.execute("SELECT * FROM tutors WHERE id=?", (tutor_id,)).fetchone()
+        if tutor: 
+            exists = True
+
+    return exists
+
 if __name__ == "__main__":
-    stud = Tutor("Jane Doe", "UTC+9", "test@test.com","English tutor for over 10 years", "Know all poems and books", 10, "Monday-Friday, 10AM-6PM", 1)
+    stud = Tutor("Jane Doe", "UTC+9", "abhigyanjj@gmail.com","English tutor for over 10 years", "Know all poems and books", 10, "Monday-Friday, 10AM-6PM", 1)
     stud.store()
