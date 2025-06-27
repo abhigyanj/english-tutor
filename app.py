@@ -111,7 +111,7 @@ def new_tutor_db():
         request.form["content"],
         0,
         request.form["schedule"],
-        random.randint(1, 100000),
+        random.randint(1000000, 9999999),
     ).store()
     return redirect("/tutor-success")
 
