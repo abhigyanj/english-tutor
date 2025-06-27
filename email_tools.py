@@ -53,4 +53,6 @@ def send_mail(email, subject, content):
 
 	return send_message
 
+if __name__ == "__main__":
+	send_mail("abhigyanjj@gmail.com", "test", "testing")
 
