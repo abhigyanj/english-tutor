@@ -2,10 +2,13 @@ from flask import Flask, redirect, render_template, request
 from tutor import Tutor, get_tutors
 import stripe
 import os
+import logging
 
 stripe.api_key = os.getenv("STRIPE_KEY")
-
 app = Flask(__name__)
+
+logging.basicConfig(level=logging.INFO)
+app.logger.setLevel(logging.DEBUG)
 
 @app.route('/')
 def homepage():
@@ -38,7 +41,23 @@ def success_tutor():
 
 @app.route('/success-order')
 def success_order():
-    return render_template('success_order.html')
+    session_id = request.args.get("session_id")
+    valid = False
+    
+    try:
+        session = stripe.checkout.Session.retrieve(session_id)
+        if session and session.get("id") == session_id:
+            app.logger.debug(f"Valid session ID: {session_id}")
+            valid = True
+        else:
+            app.logger.debug("Invalid session ID")
+    except stripe.error.InvalidRequestError:
+        app.logger.debug("Invalid session ID, error")
+    
+    if valid:
+        return render_template('success_order.html', session_id=session_id)
+    else:
+        return redirect("/cancel-order")
 
 @app.route('/cancel-order')
 def cancel_order():
@@ -56,7 +75,7 @@ def create_checkout_session():
                 },
             ],
             mode='payment',
-            success_url=request.host_url + 'success-order',
+            success_url=request.host_url + 'success-order?session_id={CHECKOUT_SESSION_ID}',
             cancel_url=request.host_url + 'cancel-order',
         )
     except Exception as e:
