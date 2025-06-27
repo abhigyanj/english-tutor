@@ -1,15 +1,15 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<section>
+<section class="tutoring-section">
   <div class="product">
     <div class="description">
-      <h3>1 hour tutoring purchase</h3>
-      <h5>¥100</h5>
+      <h3 class="product-title">1 Hour Tutoring Session</h3>
+      <h5 class="product-price">¥100</h5>
     </div>
   </div>
-  <form action="/create-checkout-session" method="POST">
-    <button type="submit" id="checkout-button">Checkout</button>
+  <form action="/create-checkout-session" method="POST" class="checkout-form">
+    <button type="submit" id="checkout-button" class="checkout-button">Checkout</button>
   </form>
 </section>
 {% endblock %}
