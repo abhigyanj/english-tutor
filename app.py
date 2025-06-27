@@ -5,12 +5,13 @@ import stripe
 from flask import Flask, redirect, render_template, request
 
 from tutor import Tutor, get_tutors
+from order import Order, email_sent, order_exists, store, update
 from email_tools import send_mail
 
 stripe.api_key = os.getenv("STRIPE_KEY")
 app = Flask(__name__)
 
-logging.basicConfig(level=logging.INFO)
+logging.basicConfig(level=logging.DEBUG)
 app.logger.setLevel(logging.DEBUG)
 
 @app.route('/')
@@ -49,12 +50,21 @@ def success_order():
     
     try:
         session = stripe.checkout.Session.retrieve(session_id)
-        
+        email = session.get("customer_details", {}).get("email")
+
         if session and session.get("id") == session_id:
             valid = True
-            email = session.get("customer_details", {}).get("email")
-            app.logger.debug(f"Valid session ID: {session_id}")
-            send_mail(email, "ID for 1 hour session", f"The id for the purchased session is: {session_id}")
+            
+            exists = order_exists(session_id)
+            if not exists:
+                store(Order(session_id, 0))
+                send_mail(email, "ID for 1 hour session", f"The id for the purchased session is: {session_id}")
+                update(Order(session_id, 1))
+
+            sent = email_sent(session_id)
+            if not sent:
+                send_mail(email, "ID for 1 hour session", f"The id for the purchased session is: {session_id}")
+
     except stripe.error.InvalidRequestError:
         app.logger.debug("Invalid session ID, error")
     

@@ -32,4 +32,4 @@ def create_tables(tutor=False, orders=False):
 	conn.close()
 
 if __name__ == "__main__":
-    create_tables(orderes=True)
+    create_tables(orders=True)
