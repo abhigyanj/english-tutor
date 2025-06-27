@@ -25,7 +25,7 @@ def new_tutor():
         request.form["content"],
         0,
         request.form["schedule"],
-    )
+    ).store()
     return redirect("/")
 
 @app.route('/success.html')
