@@ -42,4 +42,4 @@ def create_tables(tutors=False, orders=False, bookings=False):
 	conn.close()
 
 if __name__ == "__main__":
-    create_tables(bookings=True)
+    create_tables(bookings=True, orders=True, tutors=True)
