@@ -3,12 +3,9 @@ from student import Student
 import stripe
 import os
 
-# This is your test secret API key.
 stripe.api_key = os.getenv("STRIPE_KEY")
 
 app = Flask(__name__)
-
-YOUR_DOMAIN = 'https://english-tutor-t87w.onrender.com'
 
 @app.route('/')
 def homepage():
@@ -43,16 +40,14 @@ def create_checkout_session():
                 },
             ],
             mode='payment',
-            success_url=YOUR_DOMAIN + '/success.html',
-            cancel_url=YOUR_DOMAIN + '/cancel.html',
+            success_url=request.base_url + '/success.html',
+            cancel_url=request.base_url + '/cancel.html',
         )
     except Exception as e:
         return str(e)
 
     return redirect(checkout_session.url, code=303)
 
-print(os.getenv("PORT"))
-
-# if __name__ == '__main__':
-#     app.run(port=os.getenv("PORT"))
+if __name__ == '__main__':
+    app.run()
 
