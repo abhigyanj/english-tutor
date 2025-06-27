@@ -4,44 +4,44 @@
 
 {% block content %}
 
-<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p>
-
-<form action="/new-tutor" method="POST" class="form-container">
-    <h2 class="form-title">New Tutor Form</h2>
-    
-    <div class="form-group">
-        <label for="name" class="form-label">Name:</label>
-        <input type="text" id="name" name="name" required class="form-input">
-    </div>
-    
-    <div class="form-group">
-        <label for="timezone" class="form-label">Timezone (UTC+):</label>
-        <input type="number" id="timezone" name="timezone" step="0.5" required class="form-input">
-    </div>
-    
-    <div class="form-group">
-        <label for="email" class="form-label">Email:</label>
-        <input type="email" id="email" name="email" required class="form-input">
-    </div>
-    
-    <div class="form-group">
-        <label for="about" class="form-label">About:</label>
-        <textarea id="about" name="about" required class="form-textarea"></textarea>
-    </div>
-    
-    <div class="form-group">
-        <label for="content" class="form-label">Content (what poems/books/content have you covered):</label>
-        <textarea id="content" name="content" required class="form-textarea"></textarea>
-    </div>
-    
-    <div class="form-group">
-        <label for="schedule" class="form-label">Schedule (what days and times of the week are you free?):</label>
-        <textarea id="schedule" name="schedule" required class="form-textarea"></textarea>
-    </div>
-    
-    <div class="form-submit">
-        <button type="submit" class="submit-button">Submit</button>
-    </div>
-</form>
+<div class="container mt-5">
+    <form action="/new-tutor" method="POST" class="form-padding">
+        <h2 class="text-center mb-4">New Tutor Form</h2>
+        
+        <div class="mb-3">
+            <label for="name" class="form-label">Name:</label>
+            <input type="text" id="name" name="name" required class="form-control">
+        </div>
+        
+        <div class="mb-3">
+            <label for="timezone" class="form-label">Timezone (UTC+):</label>
+            <input type="number" id="timezone" name="timezone" step="0.5" required class="form-control">
+        </div>
+        
+        <div class="mb-3">
+            <label for="email" class="form-label">Email:</label>
+            <input type="email" id="email" name="email" required class="form-control">
+        </div>
+        
+        <div class="mb-3">
+            <label for="about" class="form-label">About:</label>
+            <textarea id="about" name="about" required class="form-control" rows="3"></textarea>
+        </div>
+        
+        <div class="mb-3">
+            <label for="content" class="form-label">Content (what poems/books/content have you covered):</label>
+            <textarea id="content" name="content" required class="form-control" rows="3"></textarea>
+        </div>
+        
+        <div class="mb-3">
+            <label for="schedule" class="form-label">Schedule (what days and times of the week are you free?):</label>
+            <textarea id="schedule" name="schedule" required class="form-control" rows="3"></textarea>
+        </div>
+        
+        <div class="text-center px-3">
+            <button type="submit" class="btn btn-primary">Submit</button>
+        </div>
+    </form>
+</div>
 
 {% endblock %}

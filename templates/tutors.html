@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}Tutors{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+  <h2 class="text-center mb-4">List of Tutors</h2>
+  <div class="row">
+    {% for tutor in tutors %}
+      <div class="col-md-6 mb-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <h3 class="card-title">{{ tutor[0] }}</h3>
+            <p class="card-text"><strong>Time Zone:</strong> {{ tutor[1] }}</p>
+            <p class="card-text"><strong>Email:</strong> {{ tutor[2] }}</p>
+            <p class="card-text"><strong>Bio:</strong> {{ tutor[3] }}</p>
+            <p class="card-text"><strong>Expertise:</strong> {{ tutor[4] }}</p>
+            <p class="card-text"><strong>Hours taught:</strong> {{ tutor[5] }} hours</p>
+            <p class="card-text"><strong>Availability:</strong> {{ tutor[6] }}</p>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

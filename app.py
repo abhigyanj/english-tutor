@@ -1,5 +1,5 @@
 from flask import Flask, redirect, render_template, request
-from tutor import Tutor
+from tutor import Tutor, get_tutors
 import stripe
 import os
 
@@ -10,6 +10,10 @@ app = Flask(__name__)
 @app.route('/')
 def homepage():
     return render_template('homepage.html')
+
+@app.route('/tutors')
+def tutors():
+    return render_template('tutors.html', tutors=get_tutors())
 
 @app.route('/new-tutor', methods=['GET'])
 def new_tutor_page():
