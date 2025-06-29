@@ -21,6 +21,11 @@ app.logger.setLevel(logging.DEBUG)
 def home():
     return render_template('home.html')
 
+@app.route('/disclosure')
+def disclosure():
+    return render_template('disclosure.html')
+
+
 @app.route('/contact-us')
 def contact_us():
     return render_template('contact_us.html')
