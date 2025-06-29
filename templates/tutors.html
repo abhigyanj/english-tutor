@@ -4,21 +4,24 @@
 
 {% block content %}
 <div class="container my-4">
-  <h2 class="text-center mb-4">List of Tutors</h2>
+  <h2 class="text-center mb-4 text-primary">List of Tutors</h2>
   <div class="row">
     {% for tutor in tutors %}
       <div class="col-md-6 mb-4">
-        <div class="card h-100">
-          <div class="card-body">
+        <div class="card h-100" style="background: linear-gradient(to bottom right, #f5f8f9, #f4fdf4);">
+            <div class="card-body">
             <h3 class="card-title">{{ tutor[0] }}</h3>
-            <p class="card-text"><strong>Time Zone:</strong> {{ tutor[1] }}</p>
-            <p class="card-text"><strong>Email:</strong> {{ tutor[2] }}</p>
-            <p class="card-text"><strong>Bio:</strong> {{ tutor[3] }}</p>
-            <p class="card-text"><strong>Expertise:</strong> {{ tutor[4] }}</p>
-            <p class="card-text"><strong>Hours taught:</strong> {{ tutor[5] }} hours</p>
-            <p class="card-text"><strong>Availability:</strong> {{ tutor[6] }}</p>
-            <p class="card-text"><strong>ID:</strong> {{ tutor[7] }}</p>
-          </div>
+            <hr>
+            <ul class="list-unstyled">
+              <li><strong>Time Zone:</strong> <span class="text-muted">{{ tutor[1] }}</span></li>
+              <li><strong>Email:</strong> <a href="mailto:{{ tutor[2] }}" class="text-decoration-none">{{ tutor[2] }}</a></li>
+              <li><strong>Bio:</strong> <span class="text-muted">{{ tutor[3] }}</span></li>
+              <li><strong>Expertise:</strong> <span class="text-muted">{{ tutor[4] }}</span></li>
+              <li><strong>Hours taught:</strong> <span class="text-muted">{{ tutor[5] }} hour(s)</span></li>
+              <li><strong>Availability:</strong> <span class="text-muted">{{ tutor[6] }}</span></li>
+              <li><strong>ID:</strong> <span class="text-muted">{{ tutor[7] }}</span></li>
+            </ul>
+            </div>
         </div>
       </div>
     {% endfor %}
