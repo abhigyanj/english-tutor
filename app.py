@@ -18,8 +18,12 @@ logging.basicConfig(level=logging.DEBUG)
 app.logger.setLevel(logging.DEBUG)
 
 @app.route('/')
-def homepage():
-    return render_template('homepage.html')
+def home():
+    return render_template('home.html')
+
+@app.route('/purchase-session')
+def purchase_session():
+    return render_template('purchase_session.html')
 
 @app.route('/complete-session', methods=['GET'])
 def complete_session_page():
@@ -134,20 +138,20 @@ def success_order():
             exists = order_exists(session_id)
             if not exists:
                 store(Order(session_id, 0, 0, 0))
-                send_mail(email, "ID for 1 hour session", f"The id for the purchased session is: {session_id}")
+                send_mail(email, "Purchase Code for 1 hour session", f"The Purchase Code for the purchased session is: {session_id}")
                 odr = get(session_id)
                 odr.email_sent = 1
                 update(odr)
 
             sent = email_sent(session_id)
             if not sent:
-                send_mail(email, "ID for 1 hour session", f"The id for the purchased session is: {session_id}")
+                send_mail(email, "Purchase Code for 1 hour session", f"The Purchase Code for the purchased session is: {session_id}")
                 odr = get(session_id)
                 odr.email_sent = 1
                 update(odr)
 
     except stripe.error.InvalidRequestError:
-        app.logger.debug("Invalid session ID, error")
+        app.logger.debug("Invalid Purchase Code, error")
     
     if valid:
         return render_template('success_order.html', session_id=session_id, email=email)

@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block style %}
+
+<link rel="stylesheet" type="text/css" href="{{ url_for('static',filename='styles/home.css') }}">
+
+{% endblock %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+
+<section class="service-overview container my-5">
+  <h2>📚 IBDP Peer Tutoring Platform</h2>
+  <p>
+    Connect with IBDP students worldwide for peer-to-peer learning. Our mission is to create an accessible and impactful educational experience.
+  </p>
+</section>
+
+<section class="tutor-info container my-5">
+  <h3>🌟 For Tutors: Earn CAS Hours</h3>
+  <p>
+    Share your knowledge, develop leadership skills, and earn CAS hours through structured and meaningful service.
+  </p>
+  <h4>Why Join?</h4>
+  <ul>
+    <li>Earn official CAS reports for every tutoring hour.</li>
+    <li>Contribute to the IB community.</li>
+  </ul>
+  <h4>How to Register</h4>
+  <ol>
+    <li><strong>Apply:</strong> Complete the tutor application form in the "Join Us" section.</li>
+    <li><strong>Review:</strong> Applications are reviewed to ensure quality.</li>
+    <li><strong>Approval:</strong> Approved tutors can start sessions.</li>
+  </ol>
+</section>
+
+<section class="student-info container my-5">
+  <h3>🎓 For Students: Affordable Tutoring</h3>
+  <p>
+    Access peer tutors for subjects like English at a nominal fee of 100 JPY (less than $1 USD).
+  </p>
+  <h4>How It Works</h4>
+  <ol>
+    <li><strong>Purchase:</strong> Buy a session from the home page.</li>
+    <li><strong>Purchase Code:</strong> Receive a unique Purchase Code via email.</li>
+    <li><strong>Select Tutor:</strong> Browse tutor profiles and copy their ID.</li>
+    <li><strong>Redeem:</strong> Use the "Redeem Session" form to book your session.</li>
+    <li><strong>Schedule:</strong> Coordinate directly with your tutor.</li>
+    <li><strong>Confirm:</strong> Complete the "Session Confirmation" form post-lesson.</li>
+  </ol>
+</section>
+
+<section class="support-info container my-5">
+  <h3>💬 Support</h3>
+  <p>
+    Need help? Contact us via the email on our "Contact Us" page.
+  </p>
+</section>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+  const sections = document.querySelectorAll('section');
+  sections.forEach(section => {
+    section.addEventListener('mouseenter', () => {
+    section.style.transform = 'scale(1.02)';
+    section.style.transition = 'transform 0.3s ease';
+    });
+    section.addEventListener('mouseleave', () => {
+    section.style.transform = 'scale(1)';
+    });
+  });
+  });
+</script>
+{% endblock %}
