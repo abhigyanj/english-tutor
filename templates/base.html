@@ -40,8 +40,10 @@
                             <li><a class="dropdown-item {% if request.path == '/purchase-session' %}active{% endif %}" href="/purchase-session">Purchase Session</a></li>
                             <li><a class="dropdown-item {% if request.path == '/redeem-session' %}active{% endif %}" href="/redeem-session">Redeem Session</a></li>
                             <li><a class="dropdown-item {% if request.path == '/complete-session' %}active{% endif %}" href="/complete-session">Complete Session</a></li>
-                            <li><a class="dropdown-item {% if request.path == '/contact-us' %}active{% endif %}" href="/contact-us">Contact Us</a></li>
                         </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == '/contact-us' %}active{% endif %}" href="/contact-us">Contact Us</a>
                     </li>
                 </ul>
             </div>
