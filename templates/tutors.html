@@ -14,6 +14,7 @@
             <hr>
             <ul class="list-unstyled">
               <li><strong>Time Zone:</strong> <span class="text-muted">{{ tutor[1] }}</span></li>
+              <li><strong>Current Time:</strong> <span class="current-time text-muted" data-timezone="{{ tutor[1] }}"></span></li>
               <li><strong>Bio:</strong> <span class="text-muted">{{ tutor[3] }}</span></li>
               <li><strong>Expertise:</strong> <span class="text-muted">{{ tutor[4] }}</span></li>
               <li><strong>Hours taught:</strong> <span class="text-muted">{{ tutor[5] }} hour(s)</span></li>
@@ -26,4 +27,25 @@
     {% endfor %}
   </div>
 </div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    function updateTimes() {
+      const timeElements = document.querySelectorAll('.current-time');
+      timeElements.forEach(el => {
+        const timezoneString = el.getAttribute('data-timezone');
+        const timezoneOffset = parseFloat(timezoneString.replace('UTC+', '').replace('UTC-', '-'));
+        const currentTime = new Date();
+        currentTime.setHours(currentTime.getHours() + timezoneOffset);
+        el.textContent = currentTime.toLocaleString('en-US', { weekday: 'long', hour: '2-digit', minute: '2-digit', hour12: false });
+      });
+    }
+
+    // Update times initially
+    updateTimes();
+
+    // Update times every minute
+    setInterval(updateTimes, 60000);
+  });
+</script>
 {% endblock %}
