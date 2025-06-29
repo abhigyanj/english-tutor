@@ -23,23 +23,25 @@
                     <li class="nav-item">
                         <a class="nav-link {% if request.path == '/' %}active{% endif %}" href="/">Home</a>
                     </li>
-                    <li class="nav-item"></li>
-                        <a class="nav-link {% if request.path == '/new-tutor' %}active{% endif %}" href="/new-tutor">Join Us</a>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle {% if request.path in ['/new-tutor', '/tutors'] %}active{% endif %}" href="#" id="tutorsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Tutors
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="tutorsDropdown">
+                            <li><a class="dropdown-item {% if request.path == '/new-tutor' %}active{% endif %}" href="/new-tutor">Join Us</a></li>
+                            <li><a class="dropdown-item {% if request.path == '/tutors' %}active{% endif %}" href="/tutors">Our Tutors</a></li>
+                        </ul>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.path == '/tutors' %}active{% endif %}" href="/tutors">Our Tutors</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.path == '/purchase-session' %}active{% endif %}" href="/purchase-session">Purchase Session</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.path == '/redeem-session' %}active{% endif %}" href="/redeem-session">Redeem Session</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.path == '/complete-session' %}active{% endif %}" href="/complete-session">Complete Session</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.path == '/contact-us' %}active{% endif %}" href="/contact-us">Contact Us</a>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle {% if request.path in ['/purchase-session', '/redeem-session', '/complete-session', '/contact-us'] %}active{% endif %}" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Sessions
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+                            <li><a class="dropdown-item {% if request.path == '/purchase-session' %}active{% endif %}" href="/purchase-session">Purchase Session</a></li>
+                            <li><a class="dropdown-item {% if request.path == '/redeem-session' %}active{% endif %}" href="/redeem-session">Redeem Session</a></li>
+                            <li><a class="dropdown-item {% if request.path == '/complete-session' %}active{% endif %}" href="/complete-session">Complete Session</a></li>
+                            <li><a class="dropdown-item {% if request.path == '/contact-us' %}active{% endif %}" href="/contact-us">Contact Us</a></li>
+                        </ul>
                     </li>
                 </ul>
             </div>
