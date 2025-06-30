@@ -24,7 +24,9 @@ def send_mail(email, subject, content, html=False):
 		else:
 			flow = InstalledAppFlow.from_client_secrets_file(
 				'./secret.json', SCOPES)
-			creds = flow.run_local_server(port=0)
+			# creds = flow.run_local_server(port=0)
+			print("Invalid creds")
+			return
 		with open('token.pickle', 'wb') as token:
 			pickle.dump(creds, token)
 
