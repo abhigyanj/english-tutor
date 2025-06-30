@@ -3,15 +3,15 @@
 {% block title %}Tutors{% endblock %}
 
 {% block content %}
-<div class="container my-4">
-  <h2 class="text-center mb-4 text-primary">List of Tutors</h2>
+<div class="container my-5">
+  <h2 class="text-center mb-5 text-primary">Meet Our Tutors</h2>
   <div class="row">
     {% for tutor in tutors %}
-      <div class="col-md-6 mb-4">
-        <div class="card h-100" style="background: linear-gradient(to bottom right, #f5f8f9, #f4fdf4);">
-            <div class="card-body">
-            <h3 class="card-title">{{ tutor[0] }}</h3>
-            <hr>
+      <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100 shadow-sm border-0" style="border-radius: 15px; overflow: hidden;">
+          <div class="card-body p-4" style="background: linear-gradient(to bottom right, #e3f2fd, #e8f5e9);">
+            <h4 class="card-title text-dark font-weight-bold">{{ tutor[0] }}</h4>
+            <hr class="my-3">
             <ul class="list-unstyled">
               <li><strong>Time Zone:</strong> <span class="text-muted">{{ tutor[1] }}</span></li>
               <li><strong>Time at their Location:</strong> <span class="current-time text-muted" data-timezone="{{ tutor[1] }}"></span></li>
@@ -21,6 +21,9 @@
               <li><strong>Availability:</strong> <span class="text-muted">{{ tutor[6] }}</span></li>
               <li><strong>ID:</strong> <span class="text-muted">{{ tutor[7] }}</span></li>
             </ul>
+          </div>
+            <div class="card-footer text-center bg-light">
+              <button class="btn btn-outline-primary btn-sm copy-id-btn" data-id="{{ tutor[7] }}">Copy ID</button>
             </div>
         </div>
       </div>
@@ -38,7 +41,7 @@
         const now = new Date();
         const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
         const targetTime = new Date(utc + (timezoneOffset * 3600000));
-        el.textContent = targetTime.toLocaleString('en-US', { weekday: 'long', hour: '2-digit', minute: '2-digit', hour12: false });
+        el.textContent = targetTime.toLocaleString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
       });
     }
 
@@ -48,5 +51,31 @@
     // Update times every minute
     setInterval(updateTimes, 60000);
   });
+
+  document.addEventListener('DOMContentLoaded', function () {
+      const copyButtons = document.querySelectorAll('.copy-id-btn');
+      copyButtons.forEach(button => {
+        // Initialize bootstrap popover
+        const popover = new bootstrap.Popover(button, {
+          content: 'ID copied!',
+          trigger: 'manual',
+          placement: 'top'
+        });
+        
+        button.addEventListener('click', function () {
+          const tutorId = this.getAttribute('data-id');
+          
+          navigator.clipboard.writeText(tutorId).then(() => {
+        popover.show();
+        
+        setTimeout(() => {
+          popover.hide();
+        }, 2000);
+          }).catch(err => {
+        console.error('Failed to copy ID: ', err);
+          });
+        });
+      });
+    });
 </script>
 {% endblock %}

@@ -119,9 +119,13 @@ def new_tutor_page():
 
 @app.route('/new-tutor', methods=['POST'])
 def new_tutor_db():
+    timezone = request.form["timezone"]
+    if timezone[0] != "-":
+        timezone = f"+{timezone}"
+
     Tutor(
         request.form["name"], 
-        f"UTC+{request.form["timezone"]}", 
+        f"UTC{timezone}", 
         request.form["email"],
         request.form["about"],
         request.form["content"],
@@ -195,5 +199,5 @@ def create_checkout_session():
     return redirect(checkout_session.url, code=303)
 
 if __name__ == '__main__':
-    app.run()
+    app.run(debug=True)
 
