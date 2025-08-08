@@ -1,0 +1,16 @@
+# robots.txt for english-tutor
+# Allow crawling of the site while keeping non-canonical/transactional pages out of the index.
+
+User-agent: *
+Allow: /
+
+# Keep render-critical assets accessible
+Allow: /static/
+
+# Block success/receipt and error endpoints from being indexed
+Disallow: /success-*
+Disallow: /invalid-*
+Disallow: /cancel-order
+
+# Sitemap (update to absolute URL if you have a canonical domain)
+Sitemap: https://englishtutoring.tech/sitemap.xml

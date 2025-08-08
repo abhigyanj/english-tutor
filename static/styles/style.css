@@ -17,47 +17,27 @@
 /* Dark mode support */
 @media (prefers-color-scheme: dark) {
   :root {
-    --surface: rgba(17, 24, 39, 0.6);
-    --surface-strong: rgba(17, 24, 39, 0.8);
-    --border: rgba(255,255,255,0.12);
-    --nav-bg: rgba(17, 24, 39, 0.85);
-    --text-primary: #e5e7eb;
-    --text-secondary: #d1d5db;
+    /* Stronger surfaces for better contrast on dark backgrounds */
+    --surface: rgba(255,255,255,0.12);
+    --surface-strong: rgba(255,255,255,0.20);
+    --border: rgba(255,255,255,0.22);
+    --nav-bg: rgba(17, 24, 39, 0.78);
+    --text-primary: #e6eaf2;   /* slightly brighter */
+    --text-secondary: #cbd5e1; /* readable secondary */
   }
-  
-  body { 
-    color: #e5e7eb; 
+
+  /* Force readable text colors */
+  body, h1, h2, h3, h4, h5, h6, p, li, a {
+    color: var(--text-primary) !important;
   }
-  
-  .navbar-light .navbar-brand { 
-    color: #e5e7eb !important; 
-  }
-  
-  .navbar-light .navbar-nav .nav-link { 
-    color: #d1d5db !important; 
-  }
-  
-  .navbar-light .navbar-nav .nav-link:hover { 
-    color: var(--brand-2) !important; 
-  }
-  
-  .navbar-light .navbar-nav .nav-link.active { 
-    color: var(--brand-1) !important; 
-  }
-  
-  .dropdown-menu { 
-    background-color: var(--surface-strong) !important; 
-    border: 1px solid var(--border) !important; 
-  }
-  
-  .dropdown-item { 
-    color: #e5e7eb !important; 
-  }
-  
-  .dropdown-item:hover { 
-    background-color: rgba(108,92,231,0.1) !important; 
-    color: var(--brand-2) !important; 
-  }
+  .text-secondary { color: var(--text-secondary) !important; opacity: 1 !important; }
+
+  /* Cards/Hero use stronger surface in dark to avoid washout */
+  .glass-card, .intro-hero { background: var(--surface-strong) !important; }
+
+  /* Navbar link colors in dark */
+  .navbar .nav-link { color: var(--text-secondary) !important; }
+  .navbar .nav-link.active { color: #fff !important; }
 }
 
 /* Base body styling with gradient background */
@@ -68,8 +48,8 @@ body {
     linear-gradient(180deg, #f8fafc, #eef2ff 40%, #f8fafc);
   background-attachment: fixed;
   min-height: 100vh;
-  padding-left: 10px;
-  padding-right: 10px;
+  padding-left: 0;   /* remove extra side padding */
+  padding-right: 0;  /* remove extra side padding */
   color: var(--text-primary);
 }
 
@@ -85,17 +65,30 @@ body {
 /* ========================================
    Navigation Styling
    ======================================== */
-.navbar {
-  /* Use a subtle gradient tint over the glass background so it blends with the page gradient */
-  background: linear-gradient(135deg, rgba(108, 92, 231, 0.02), rgba(0, 210, 255, 0.02)), var(--nav-bg) !important;
+/* --- Navbar surface aligned to page gutters --- */
+.navbar { 
+  background: transparent !important; 
+  border: none !important; 
+  box-shadow: none !important;
+  --bs-navbar-padding-x: 0; 
+  padding-left: 0 !important; 
+  padding-right: 0 !important;
+}
+.navbar > .container {
+  background: linear-gradient(135deg, rgba(108, 92, 231, 0.06), rgba(0, 210, 255, 0.06)), var(--nav-bg) !important;
   backdrop-filter: saturate(140%) blur(20px);
   -webkit-backdrop-filter: saturate(140%) blur(20px);
-  border: 1px solid var(--border); /* full border to support rounded corners */
-  border-radius: 1rem;             /* rounded navbar corners */
-  box-shadow: 0 6px 24px rgba(2, 8, 23, 0.10); /* slightly stronger to sell the glass look */
-  position: relative;
-  z-index: 1050;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  box-shadow: 0 6px 24px rgba(2, 8, 23, 0.10);
   margin-top: 10px;
+  padding-inline: clamp(16px, 3vw, 32px);
+  padding-block: 10px; /* add a bit of top/bottom padding */
+}
+@media (prefers-color-scheme: dark) {
+  .navbar > .container {
+    background: linear-gradient(135deg, rgba(108, 92, 231, 0.14), rgba(0, 210, 255, 0.12)), var(--nav-bg) !important;
+  }
 }
 
 .navbar-brand {
@@ -282,6 +275,11 @@ section.container.bg-white {
   font-size: 1.1rem;
 }
 
+/* Ensure hero glows stay behind content to avoid washing out text */
+.intro-hero::before,
+.intro-hero::after { z-index: 0; }
+.intro-hero > * { position: relative; z-index: 1; }
+
 /* ========================================
    Form Elements
    ======================================== */
@@ -377,7 +375,7 @@ a:not(.btn):hover {
 
 @media (prefers-color-scheme: dark) {
   .list-group-item {
-    background: rgba(255,255,255,0.06);
+    background: rgba(255,255,255,0.08);
   }
 }
 
@@ -508,18 +506,16 @@ button:disabled { opacity: 0.8; cursor: default; }
    ======================================== */
 @media (max-width: 768px) {
   body {
-    padding-left: 5px;
-    padding-right: 5px;
+    padding-left: 0;  /* keep uniform with desktop */
+    padding-right: 0;
   }
-  
+}
+
+/* Ensure Bootstrap-like uniform container gutters on small screens (override earlier rule) */
+@media (max-width: 768px) {
   .container {
-    padding-left: 1rem;
-    padding-right: 1rem;
-  }
-  
-  .intro-hero::before,
-  .intro-hero::after {
-    display: none;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
   }
 }
 

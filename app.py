@@ -3,7 +3,7 @@ import random
 import logging
 
 import stripe
-from flask import Flask, redirect, render_template, request
+from flask import Flask, redirect, render_template, request, send_from_directory
 
 from tutor import Tutor, get_tutors, tutor_exists
 from order import Order, email_sent, order_exists, store, update, get
@@ -197,6 +197,12 @@ def create_checkout_session():
         return str(e)
 
     return redirect(checkout_session.url, code=303)
+
+@app.route('/robots.txt')
+@app.route('/sitemap.xml')
+def static_from_root():
+    return send_from_directory(app.static_folder, request.path[1:])
+
 
 if __name__ == '__main__':
     app.run(debug=True)
