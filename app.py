@@ -10,6 +10,7 @@ from order import Order, email_sent, order_exists, store, update, get
 
 from email_tools import send_mail
 from session import book, complete_session, booking_exists
+from flask import Response
 
 stripe.api_key = os.getenv("STRIPE_KEY")
 app = Flask(__name__)
@@ -199,9 +200,14 @@ def create_checkout_session():
     return redirect(checkout_session.url, code=303)
 
 @app.route('/robots.txt')
-@app.route('/sitemap.xml')
 def static_from_root():
     return send_from_directory(app.static_folder, request.path[1:])
+
+@app.route('/sitemap.xml')
+def sitemap():
+    response = send_from_directory(app.static_folder, request.path[1:])
+    response.headers['Content-Type'] = 'application/xml'
+    return response
 
 
 if __name__ == '__main__':
