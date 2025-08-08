@@ -1,8 +1,650 @@
-.form-padding {
-    padding: 20px;
+/* ========================================
+   Modern Design System for English Tutor
+   ======================================== */
+
+/* CSS Variables for consistent theming */
+:root {
+  --brand-1: #6c5ce7;
+  --brand-2: #4fb3ff; /* toned-down cyan to reduce brightness */
+  --surface: rgba(255,255,255,0.75);
+  --surface-strong: rgba(255,255,255,0.9);
+  --border: rgba(99,102,241,0.2);
+  --nav-bg: rgba(255,255,255,0.85);
+  --text-primary: #1f2937;
+  --text-secondary: #6b7280;
 }
 
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: rgba(17, 24, 39, 0.6);
+    --surface-strong: rgba(17, 24, 39, 0.8);
+    --border: rgba(255,255,255,0.12);
+    --nav-bg: rgba(17, 24, 39, 0.85);
+    --text-primary: #e5e7eb;
+    --text-secondary: #d1d5db;
+  }
+  
+  body { 
+    color: #e5e7eb; 
+  }
+  
+  .navbar-light .navbar-brand { 
+    color: #e5e7eb !important; 
+  }
+  
+  .navbar-light .navbar-nav .nav-link { 
+    color: #d1d5db !important; 
+  }
+  
+  .navbar-light .navbar-nav .nav-link:hover { 
+    color: var(--brand-2) !important; 
+  }
+  
+  .navbar-light .navbar-nav .nav-link.active { 
+    color: var(--brand-1) !important; 
+  }
+  
+  .dropdown-menu { 
+    background-color: var(--surface-strong) !important; 
+    border: 1px solid var(--border) !important; 
+  }
+  
+  .dropdown-item { 
+    color: #e5e7eb !important; 
+  }
+  
+  .dropdown-item:hover { 
+    background-color: rgba(108,92,231,0.1) !important; 
+    color: var(--brand-2) !important; 
+  }
+}
+
+/* Base body styling with gradient background */
 body {
-    padding-left: 10px;
-    padding-right: 10px;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(108,92,231,0.16), transparent 60%),
+    radial-gradient(800px 400px at 110% 10%, rgba(0,210,255,0.10), transparent 60%),
+    linear-gradient(180deg, #f8fafc, #eef2ff 40%, #f8fafc);
+  background-attachment: fixed;
+  min-height: 100vh;
+  padding-left: 10px;
+  padding-right: 10px;
+  color: var(--text-primary);
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background:
+      radial-gradient(1000px 500px at -10% -10%, rgba(108,92,231,0.20), transparent 60%),
+      radial-gradient(800px 400px at 110% 10%, rgba(0,210,255,0.14), transparent 60%),
+      linear-gradient(180deg, #0b1020, #0c1424 50%, #0b1020);
+  }
+}
+
+/* ========================================
+   Navigation Styling
+   ======================================== */
+.navbar {
+  /* Use a subtle gradient tint over the glass background so it blends with the page gradient */
+  background: linear-gradient(135deg, rgba(108, 92, 231, 0.02), rgba(0, 210, 255, 0.02)), var(--nav-bg) !important;
+  backdrop-filter: saturate(140%) blur(20px);
+  -webkit-backdrop-filter: saturate(140%) blur(20px);
+  border: 1px solid var(--border); /* full border to support rounded corners */
+  border-radius: 1rem;             /* rounded navbar corners */
+  box-shadow: 0 6px 24px rgba(2, 8, 23, 0.10); /* slightly stronger to sell the glass look */
+  position: relative;
+  z-index: 1050;
+  margin-top: 10px;
+}
+
+.navbar-brand {
+  font-weight: 700;
+  font-size: 1.4rem;
+  color: var(--brand-1) !important;
+  letter-spacing: -0.02em;
+}
+
+.navbar-nav .nav-link {
+  font-weight: 500;
+  transition: all 0.2s ease;
+  border-radius: 0.5rem;
+  margin: 0 0.2rem;
+  padding: 0.5rem 1rem !important;
+}
+
+.navbar-nav .nav-link:hover {
+  background: rgba(108,92,231,0.1);
+  color: var(--brand-1) !important;
+  transform: translateY(-1px);
+}
+
+.navbar-nav .nav-link.active {
+  background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+  color: white !important;
+  box-shadow: 0 4px 12px rgba(108,92,231,0.3);
+}
+
+@media (prefers-color-scheme: dark) {
+  .navbar {
+    background: linear-gradient(135deg, rgba(108, 92, 231, 0.18), rgba(0, 210, 255, 0.16)), var(--nav-bg) !important;
+  }
+}
+
+/* ========================================
+   Dropdown Styling
+   ======================================== */
+.dropdown-menu {
+  background: var(--surface-strong);
+  backdrop-filter: saturate(140%) blur(20px);
+  -webkit-backdrop-filter: saturate(140%) blur(20px);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  box-shadow: 0 12px 40px rgba(2, 8, 23, 0.15);
+  margin-top: 0.5rem;
+  overflow: hidden;
+  padding: 0.35rem 0.5rem; /* add inner padding so item backgrounds never touch/bleed past the rounded edge */
+}
+
+.dropdown-item {
+  border-radius: 0.75rem;
+  margin: 0;                 /* use menu padding for spacing to prevent bleed */
+  padding: 0.6rem 1rem;
+  transition: all 0.2s ease;
+  position: relative;
+  display: block;            /* ensure full clickable width within padding */
+  width: 100%;
+}
+
+/* add vertical spacing between items without affecting container edges */
+.dropdown-menu .dropdown-item + .dropdown-item {
+  margin-top: 0.25rem;
+}
+
+/* Apply hover shift only to non-active items to keep rounded edges intact */
+.dropdown-item:hover:not(.active) {
+  background: rgba(108,92,231,0.1);
+  color: var(--brand-1) !important;
+}
+
+/* Ensure active item does not shift on hover */
+.dropdown-item.active:hover {
+  transform: none !important;
+}
+
+.dropdown-item.active {
+  background: linear-gradient(135deg, var(--brand-1), var(--brand-2)) !important;
+  color: white !important;
+  border-radius: 0 !important; /* remove rounded edges on selected item */
+  margin: 0 !important;
+  border: none !important;
+  -webkit-border-radius: 0 !important;
+  -moz-border-radius: 0 !important;
+}
+
+.dropdown-item.active::before,
+.dropdown-item.active::after {
+  display: none !important;
+}
+
+/* Remove rounding on active even when first/last */
+.dropdown-item:first-child.active,
+.dropdown-item:last-child.active {
+  border-radius: 0 !important;
+  -webkit-border-radius: 0 !important;
+  -moz-border-radius: 0 !important;
+}
+
+/* Override Bootstrap's default first/last child styling */
+.dropdown-menu .dropdown-item:first-child {
+  border-top-left-radius: 0.75rem !important;
+  border-top-right-radius: 0.75rem !important;
+}
+
+.dropdown-menu .dropdown-item:last-child {
+  border-bottom-left-radius: 0.75rem !important;
+  border-bottom-right-radius: 0.75rem !important;
+}
+
+/* Stronger override: keep active square even after first/last rules */
+.dropdown-menu .dropdown-item.active,
+.dropdown-menu .dropdown-item:first-child.active,
+.dropdown-menu .dropdown-item:last-child.active {
+  border-radius: 0 !important;
+}
+
+/* ========================================
+   Content Area Styling
+   ======================================== */
+.container, section.container {
+  position: relative;
+  z-index: 1;
+}
+
+.content-wrapper {
+  min-height: calc(100vh - 76px);
+  padding-bottom: 2rem;
+}
+
+/* ========================================
+   Cards and Surfaces
+   ======================================== */
+.card, 
+.bg-white,
+section.container.bg-white {
+  background: var(--surface) !important;
+  backdrop-filter: saturate(140%) blur(10px);
+  -webkit-backdrop-filter: saturate(140%) blur(10px);
+  border: 1px solid var(--border) !important;
+  border-radius: 1rem !important;
+  box-shadow: 0 12px 40px rgba(2, 8, 23, 0.08) !important;
+}
+
+/* Hero sections styling */
+.intro-hero {
+  background: var(--surface-strong) !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.intro-hero::before,
+.intro-hero::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(40px);
+  opacity: 0.25;
+  pointer-events: none;
+}
+
+.intro-hero::before {
+  width: 420px; 
+  height: 420px;
+  right: -140px; 
+  top: -120px;
+  background: radial-gradient(circle at center, var(--brand-2), transparent 60%);
+}
+
+.intro-hero::after {
+  width: 380px; 
+  height: 380px;
+  left: -120px; 
+  bottom: -100px;
+  background: radial-gradient(circle at center, var(--brand-1), transparent 60%);
+}
+
+.intro-hero h2 {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.intro-hero p {
+  font-size: 1.1rem;
+}
+
+/* ========================================
+   Form Elements
+   ======================================== */
+.form-control, .form-select {
+  background: rgba(255,255,255,0.8);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  transition: all 0.2s ease;
+}
+
+@media (prefers-color-scheme: dark) {
+  .form-control, .form-select {
+    background: rgba(255,255,255,0.1);
+    color: #e5e7eb;
+  }
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: var(--brand-1);
+  box-shadow: 0 0 0 0.2rem rgba(108,92,231,0.25);
+  background: rgba(255,255,255,0.95);
+}
+
+.form-padding {
+  padding: 20px;
+}
+
+/* ========================================
+   Buttons
+   ======================================== */
+.btn-primary {
+  background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+  border: none;
+  border-radius: 0.75rem;
+  font-weight: 600;
+  padding: 0.75rem 1.5rem;
+  transition: all 0.2s ease;
+  color: #fff !important; /* keep text readable on gradient */
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(108,92,231,0.3);
+  background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+  color: #fff !important; /* prevent global link hover from changing this */
+}
+
+.btn.btn-link { 
+  color: var(--brand-1); 
+}
+
+.btn.btn-link:hover { 
+  color: var(--brand-2); 
+}
+
+/* ========================================
+   Typography and Links
+   ======================================== */
+h1, h2, h3, h4, h5, h6 {
+  color: var(--text-primary);
+  scroll-margin-top: 6rem;
+}
+
+.text-primary {
+  color: var(--brand-1) !important;
+}
+
+.text-secondary {
+  color: var(--text-secondary) !important;
+}
+
+a {
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+  transition: all 0.2s ease;
+}
+
+a:not(.btn):hover { 
+  text-decoration-thickness: 2px;
+  color: var(--brand-2) !important; 
+}
+
+/* ========================================
+   Lists
+   ======================================== */
+.list-group-item {
+  background: rgba(255,255,255,0.6);
+  border: 0;
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+  border-radius: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  .list-group-item {
+    background: rgba(255,255,255,0.06);
+  }
+}
+
+.list-group-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(2,8,23,0.08);
+  background: rgba(255,255,255,0.8);
+}
+
+/* ========================================
+   Tables
+   ======================================== */
+.table {
+  background: var(--surface);
+  border-radius: 1rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.table th {
+  background: rgba(108,92,231,0.1);
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+}
+
+.table td {
+  border-bottom: 1px solid var(--border);
+}
+
+/* ========================================
+   Alerts
+   ======================================== */
+.alert {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 1rem !important;
+  backdrop-filter: saturate(140%) blur(10px);
+  -webkit-backdrop-filter: saturate(140%) blur(10px);
+}
+
+.alert-success {
+  border-color: rgba(34, 197, 94, 0.3) !important;
+  color: #059669 !important;
+}
+
+.alert-danger {
+  border-color: rgba(239, 68, 68, 0.3) !important;
+  color: #dc2626 !important;
+}
+
+.alert-warning {
+  border-color: rgba(245, 158, 11, 0.3) !important;
+  color: #d97706 !important;
+}
+
+.alert-info {
+  border-color: var(--border) !important;
+  color: var(--brand-1) !important;
+}
+
+/* ========================================
+   Tutors Page UX Helpers
+   ======================================== */
+.avatar-initials {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+  color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 800; letter-spacing: -0.02em;
+  box-shadow: 0 6px 18px rgba(2,8,23,0.15);
+}
+
+.soft-divider {
+  height: 1px; width: 100%;
+  background: linear-gradient(90deg, rgba(0,0,0,0), rgba(99,102,241,0.25), rgba(0,0,0,0));
+  border: 0;
+}
+
+.meta .label {
+  font-size: 0.8rem; font-weight: 600;
+  color: var(--text-primary);
+  opacity: 0.75;
+  margin-bottom: 0.15rem;
+}
+
+.meta .value { font-size: 0.95rem; }
+
+/* Clamp long text with an expandable state */
+.clamp-3 {
+  display: -webkit-box;
+  display: box; /* fallback */
+  -webkit-line-clamp: 3;
+  line-clamp: 3; /* standard property */
+  -webkit-box-orient: vertical;
+  box-orient: vertical; /* fallback */
+  overflow: hidden;
+  margin-bottom: 0 !important; /* remove gap before the Show more link */
+}
+
+/* Remove utility margin beneath clamped paragraphs even with Bootstrap .mb-2 */
+.clamp-3.mb-2 { 
+  margin-bottom: 0 !important; 
+}
+
+/* Ensure the Show more/less link sits tight and inline */
+.toggle-more {
+  margin-top: 0 !important;
+  display: inline-block;
+}
+
+.clamp-3.expanded {
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+  display: block;
+}
+
+/* Monospace helper for IDs */
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+/* Small visual feedback on disabled button after copy */
+button:disabled { opacity: 0.8; cursor: default; }
+
+/* ========================================
+   Responsive Design
+   ======================================== */
+@media (max-width: 768px) {
+  body {
+    padding-left: 5px;
+    padding-right: 5px;
+  }
+  
+  .container {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  
+  .intro-hero::before,
+  .intro-hero::after {
+    display: none;
+  }
+}
+
+/* ========================================
+   Utility Classes
+   ======================================== */
+.glass-card {
+  background: var(--surface) !important;
+  backdrop-filter: saturate(140%) blur(10px);
+  -webkit-backdrop-filter: saturate(140%) blur(10px);
+  border: 1px solid var(--border) !important;
+  border-radius: 1rem !important;
+  box-shadow: 0 12px 40px rgba(2, 8, 23, 0.08) !important;
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, var(--brand-1), var(--brand-2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: 700;
+}
+
+.hover-lift {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hover-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(2, 8, 23, 0.15);
+}
+
+/* Home page lists */
+.feature-list {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+.feature-list li {
+  position: relative;
+  padding-left: 1.1rem; /* tighter */
+  margin-bottom: 0.25rem;
+}
+.feature-list li::before {
+  content: "";
+  position: absolute; left: 0; top: 0.7rem;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: rgba(108,92,231,0.22); /* muted brand dot */
+  box-shadow: none; /* remove glow */
+}
+
+.steps {
+  counter-reset: step;
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+.steps li {
+  counter-increment: step;
+  padding-left: 1.75rem; /* tighter */
+  position: relative;
+  margin-bottom: 0.35rem;
+}
+.steps li::before {
+  content: counter(step);
+  position: absolute; left: 0; top: 0.15rem;
+  width: 1.25rem; height: 1.25rem;
+  border-radius: 0.4rem;
+  color: var(--brand-1);
+  background: rgba(108,92,231,0.10); /* subtle tint */
+  border: 1px solid var(--border);   /* light outline */
+  box-shadow: none;                   /* remove heavy shadow */
+  font-size: 0.8rem;
+  display: grid !important;
+  place-items: center;
+  padding: 0;
+  text-align: center;
+  line-height: 1;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums; /* better centering for digits */
+}
+
+/* ========================================
+   Animated Network Section
+   ======================================== */
+.network-card { overflow: hidden; }
+
+.network-canvas-wrap {
+  position: relative;
+  border-radius: 1rem;
+  overflow: hidden;
+  background:
+    radial-gradient(600px 300px at 15% 20%, rgba(108,92,231,0.08), transparent 60%),
+    radial-gradient(600px 300px at 85% 80%, rgba(0,210,255,0.08), transparent 60%),
+    linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.4));
+}
+
+/* subtle grid overlay (lighter + larger cells) */
+.network-canvas-wrap::before {
+  content: "";
+  position: absolute; inset: 0;
+  border-radius: inherit;     /* match rounded corners */
+  background-image:
+    linear-gradient(rgba(99,102,241,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(99,102,241,0.05) 1px, transparent 1px);
+  background-size: 60px 60px; /* larger spacing for calmer look */
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+.network-canvas { display: block; width: 100%; height: auto; }
+
+@media (prefers-color-scheme: dark) {
+  .network-canvas-wrap {
+    background:
+      radial-gradient(600px 300px at 15% 20%, rgba(108,92,231,0.18), transparent 60%),
+      radial-gradient(600px 300px at 85% 80%, rgba(0,210,255,0.18), transparent 60%),
+      linear-gradient(180deg, rgba(17,24,39,0.7), rgba(17,24,39,0.6));
+  }
+  .network-canvas-wrap::before {
+    border-radius: inherit;   /* ensure dark mode overlay also rounded */
+    background-image:
+      linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
 }

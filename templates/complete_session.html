@@ -3,10 +3,18 @@
 {% block title %}Complete Session{% endblock %}
 
 {% block content %}
+<section class="container my-5 p-5 glass-card intro-hero">
+    <div class="text-center">
+        <h1 class="display-5 gradient-text mb-4 fw-bold">Complete Session</h1>
+        <p class="text-secondary fs-5">
+            Use your purchase code to complete your tutoring session
+        </p>
+    </div>
+</section>
+
+
 <div class="container mt-5">
     <form action="/complete-session" method="POST" class="form-padding">
-        <h2 class="text-center mb-4">Complete Session</h2>
-
         <div class="mb-3">
             <label for="id" class="form-label">Purchase Code:</label>
             <input type="text" id="id" name="id" required class="form-control">

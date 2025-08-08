@@ -3,27 +3,43 @@
 {% block title %}Redeem Session{% endblock %}
 
 {% block content %}
-<div class="container mt-5">
-    <form action="/redeem-session" method="POST" class="form-padding">
-        <h2 class="text-center mb-4">Redeem Session</h2>
+<section class="container my-5 p-5 glass-card intro-hero">
+    <div class="text-center">
+        <h1 class="display-5 gradient-text mb-4 fw-bold">Redeem Session</h1>
+        <p class="text-secondary fs-5">
+            Use your purchase code to book a session with your chosen tutor
+        </p>
+    </div>
+</section>
 
-        <div class="mb-3">
-            <label for="id" class="form-label">Purchase Code:</label>
-            <input type="text" id="id" name="id" required class="form-control">
+<div class="container my-5">
+    <form action="/redeem-session" method="POST" class="glass-card p-5 hover-lift">
+        <h2 class="text-center text-primary mb-4">Session Booking Form</h2>
+
+        <div class="mb-4">
+            <label for="id" class="form-label text-primary">Purchase Code:</label>
+            <input type="text" id="id" name="id" required class="form-control" placeholder="Enter the code you received via email">
+            <small class="text-secondary">Check your email for the purchase confirmation code</small>
         </div>
 
-        <div class="mb-3">
-            <label for="id" class="form-label">Tutor ID:</label>
-            <input type="text" id="tutor_id" name="tutor_id" required class="form-control">
+        <div class="mb-4">
+            <label for="tutor_id" class="form-label text-primary">Tutor ID:</label>
+            <input type="text" id="tutor_id" name="tutor_id" required class="form-control" placeholder="Copy the tutor ID from the tutors page">
+            <small class="text-secondary">Visit the <a href="/tutors">Tutors page</a> to find and copy a tutor ID</small>
         </div>
         
-        <div class="mb-3">
-            <label for="notes" class="form-label">Notes:</label>
-            <textarea id="notes" name="notes" class="form-control" rows="3"></textarea>
+        <div class="mb-4">
+            <label for="notes" class="form-label text-primary">Notes (Optional):</label>
+            <textarea id="notes" name="notes" class="form-control" rows="4" placeholder="Any specific topics you'd like to discuss or preferences for the session..."></textarea>
         </div>
 
-        <div class="text-center px-3">
-            <button type="submit" class="btn btn-primary">Submit</button>
+        <div class="text-center">
+            <button type="submit" class="btn btn-primary btn-lg px-5">
+                Book Session
+            </button>
+            <p class="text-secondary mt-3 small">
+                Your tutor will receive your booking details and contact you to schedule the session
+            </p>
         </div>
     </form>
 </div>

@@ -4,23 +4,43 @@
 
 {% block content %}
 
-<section class="tutoring-section container my-5">
-    <p class="alert alert-warning text-center">
-        <b>The email associated with the purchase is important as it will be used for support and to receive the code for the tutoring session.</b>
-    </p>
+<section class="container my-5 p-5 glass-card intro-hero">
+    <div class="text-center">
+        <h1 class="display-5 gradient-text mb-4 fw-bold">Purchase Session</h1>
+        <p class="text-secondary fs-5">
+            Get started with affordable English conversation practice
+        </p>
+    </div>
+</section>
 
-    <div class="card border-0">
-        <div class="card-body text-center">
-            <h3 class="card-title fw-bold">1 Hour Conversation Session</h3>
-            <h5 class="card-subtitle mb-3 text-muted">¥100</h5>
-            <form action="/create-checkout-session" method="POST" class="d-inline">
-                <button type="submit" id="checkout-button" class="btn btn-primary btn-lg px-4">Purchase</button>
-            </form>
-            <p class="text-muted mt-3">
+<section class="container my-4">
+    <div class="alert alert-warning glass-card text-center">
+        <strong>Important:</strong> The email associated with the purchase is important as it will be used for support and to receive the code for the tutoring session.
+    </div>
+</section>
+
+<section class="container my-5">
+    <div class="glass-card text-center p-5 hover-lift">
+        <div class="mb-4">
+            <h3 class="text-primary fw-bold mb-2">1 Hour Conversation Session</h3>
+            <div class="d-flex justify-content-center align-items-center mb-3">
+                <span class="display-4 gradient-text fw-bold">¥100</span>
+                <small class="text-secondary ms-2">≈ $0.67 USD</small>
+            </div>
+        </div>
+        
+        <form action="/create-checkout-session" method="POST" class="d-inline">
+            <button type="submit" id="checkout-button" class="btn btn-primary btn-lg px-5 py-3">
+                Purchase Session
+            </button>
+        </form>
+        
+        <div class="mt-4">
+            <p class="text-secondary">
                 All purchases are securely processed through Stripe, a safe and trusted platform.
             </p>
             <p class="mt-3">
-                <a href="/disclosure" class="text-muted">View our Commerce Disclosure</a>
+                <a href="/disclosure" class="btn btn-link">View our Commerce Disclosure</a>
             </p>
         </div>
     </div>

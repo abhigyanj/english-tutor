@@ -3,55 +3,96 @@
 {% block title %}Home{% endblock %}
 
 {% block content %}
-<section class="container my-5 p-4 bg-white rounded shadow">
-  <h2 class="text-primary">🗣️ English Conversation Practice Platform</h2>
-  <p class="text-secondary">
+
+<section class="container my-5 p-5 intro-hero glass-card">
+  <h2 class="text-primary mb-2">English Conversation Practice Platform</h2>
+  <p class="text-secondary mb-0">
     Connect with peers worldwide to practice English conversation. Our mission is to make language learning engaging and accessible.
   </p>
+  
+  <!-- Embedded animated global tutor map inside hero -->
+  <div class="mt-4 network-card">
+    <div class="network-canvas-wrap">
+      <canvas id="tutorNetworkCanvas" class="network-canvas" aria-label="Animated map of tutors" role="img"></canvas>
+    </div>
+  </div>
 </section>
 
-<section class="container my-5 p-4 bg-white rounded shadow">
-  <h3 class="text-success">🌟 For IBDP Tutors: Earn CAS Hours</h3>
-  <p class="text-secondary">
-    Share your knowledge, develop leadership skills, and earn CAS hours through structured and meaningful service.
-  </p>
-  <h4 class="text-dark">Why Join?</h4>
-  <ul class="list-group">
-    <li class="list-group-item">Earn official CAS reports for every tutoring hour.</li>
-    <li class="list-group-item">Contribute to the community.</li>
-  </ul>
-  <h4 class="text-dark mt-4">How to Register</h4>
-  <ol class="list-group list-group-numbered">
-    <li class="list-group-item"><strong>Apply:</strong> Complete the <a href="/new-tutor">tutor application form</a> in the "Tutors" > "Join Us" section.</li>
-    <li class="list-group-item"><strong>Review:</strong> Applications are reviewed to ensure quality.</li>
-    <li class="list-group-item"><strong>Approval:</strong> Approved tutors can start sessions.</li>
-  </ol>
-</section>
+<div class="container my-5">
+  <div class="row g-4">
+    <div class="col-md-6">
+      <div class="glass-card p-4 h-100 hover-lift">
+        <h3 class="text-primary mb-2">For IBDP Tutors: Earn CAS Hours</h3>
+        <p class="text-secondary mb-3">
+          Share your knowledge, develop leadership skills, and earn CAS hours through structured and meaningful service.
+        </p>
 
-<section class="container my-5 p-4 bg-white rounded shadow">
-  <h3 class="text-info">🎓 For Students: English Conversation Practice</h3>
-  <p class="text-secondary">
-    Practice English conversation with peer tutors for just 100 JPY (less than $1 USD) per session.
-  </p>
-  <h4 class="text-dark">How It Works</h4>
-  <ol class="list-group list-group-numbered">
-    <li class="list-group-item"><strong>Purchase:</strong> Buy a session from <a href="/purchase-session">"Session" > "Purchase Session"</a>.</li>
-    <li class="list-group-item"><strong>Receive Code:</strong> Receive a unique Purchase Code via email.</li>
-    <li class="list-group-item"><strong>Select Tutor:</strong> Browse <a href="/tutors">tutor profiles</a> and copy their ID.</li>
-    <li class="list-group-item"><strong>Redeem:</strong> Use <a href="/redeem-session">"Session" > "Redeem Session"</a> form to book your session.</li>
-    <li class="list-group-item"><strong>Schedule:</strong> Coordinate directly with your tutor for a conversation session.</li>
-    <li class="list-group-item"><strong>Confirm:</strong> Complete the <a href="/complete-session">"Session" > "Complete Session"</a> form post-lesson.</li>
-  </ol>
-</section>
+        <div class="soft-divider my-3"></div>
 
-<section class="container my-5 p-4 bg-white rounded shadow">
-  <h3 class="text-warning">💬 Support</h3>
-  <p class="text-secondary">
-    Need help? Contact us via the email on our <a href="/contact-us">"Contact Us"</a> page.
-  </p>
-</section>
+        <h5 class="mb-2">Why Join?</h5>
+        <ul class="feature-list mb-3">
+          <li>Earn official CAS reports for every tutoring hour.</li>
+          <li>Contribute to the community.</li>
+        </ul>
+
+        <h5 class="mb-2">How It Works?</h5>
+        <ol class="steps mb-3">
+          <li>When a tutee chooses you (using your Tutor ID), you will receive an email with their request.</li>
+          <li>Coordinate a time and platform together directly.</li>
+          <li>After the session, the tutee submits the completion form.</li>
+          <li>For official CAS reports, please <a href="/contact-us">contact us</a>.</li>
+        </ol>
+
+        <div class="d-flex gap-2">
+          <a href="/new-tutor" class="btn btn-primary">Become a Tutor</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="glass-card p-4 h-100 hover-lift">
+        <h3 class="text-primary mb-2">For Students: English Conversation Practice</h3>
+        <p class="text-secondary mb-3">
+          Practice English conversation with peer tutors for just 100 JPY (less than $1 USD) per session.
+        </p>
+
+        <div class="soft-divider my-3"></div>
+
+        <h5 class="mb-2">How It Works?</h5>
+        <ol class="steps mb-3">
+          <li>Purchase a session from <a href="/purchase-session">Sessions → Purchase Session</a>.</li>
+          <li>Receive a unique Purchase Code via email.</li>
+          <li>Browse <a href="/tutors">tutor profiles</a> and copy a Tutor ID.</li>
+          <li>Redeem your code via <a href="/redeem-session">Sessions → Redeem Session</a> to book.</li>
+          <li>Meet your tutor and complete the session.</li>
+          <li>Confirm using <a href="/complete-session">Sessions → Complete Session</a> after the lesson.</li>
+        </ol>
+
+        <div class="d-flex gap-2">
+          <a href="/purchase-session" class="btn btn-primary">Get Started</a>
+          <a href="/tutors" class="btn btn-link">Meet Our Tutors</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container my-4">
+  <div class="glass-card p-4 text-center">
+    <h3 class="text-primary mb-2">Support</h3>
+    <p class="text-secondary mb-3">
+      Need help? Contact us via the email on our Contact page.
+    </p>
+    <a href="/contact-us" class="btn btn-primary">Contact Us</a>
+  </div>
+</div>
 
 <div class="text-center mt-4">
   <a href="/disclosure" class="btn btn-link">Commerce Disclosure</a>
 </div>
+
+<!-- External libs for real map projection + great-circle arcs -->
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+<script src="{{ url_for('static', filename='scripts/script.js') }}"></script>
 {% endblock %}
