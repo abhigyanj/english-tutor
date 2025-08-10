@@ -73,6 +73,8 @@ body {
   --bs-navbar-padding-x: 0; 
   padding-left: 0 !important; 
   padding-right: 0 !important;
+  position: relative;           /* create stacking context */
+  z-index: 1100;                /* sit above sections/cards and their glows */
 }
 .navbar > .container {
   background: linear-gradient(135deg, rgba(108, 92, 231, 0.06), rgba(0, 210, 255, 0.06)), var(--nav-bg) !important;
@@ -137,6 +139,7 @@ body {
   margin-top: 0.5rem;
   overflow: hidden;
   padding: 0.35rem 0.5rem; /* add inner padding so item backgrounds never touch/bleed past the rounded edge */
+  z-index: 1200; /* ensure above hero sections and canvas */
 }
 
 .dropdown-item {
@@ -168,42 +171,22 @@ body {
 .dropdown-item.active {
   background: linear-gradient(135deg, var(--brand-1), var(--brand-2)) !important;
   color: white !important;
-  border-radius: 0 !important; /* remove rounded edges on selected item */
+  border-radius: 0.75rem !important; /* was 0 */
   margin: 0 !important;
   border: none !important;
-  -webkit-border-radius: 0 !important;
-  -moz-border-radius: 0 !important;
 }
 
-.dropdown-item.active::before,
-.dropdown-item.active::after {
-  display: none !important;
-}
-
-/* Remove rounding on active even when first/last */
+/* Keep rounding even when active item is first/last */
 .dropdown-item:first-child.active,
 .dropdown-item:last-child.active {
-  border-radius: 0 !important;
-  -webkit-border-radius: 0 !important;
-  -moz-border-radius: 0 !important;
+  border-radius: 0.75rem !important; /* was 0 */
 }
 
-/* Override Bootstrap's default first/last child styling */
-.dropdown-menu .dropdown-item:first-child {
-  border-top-left-radius: 0.75rem !important;
-  border-top-right-radius: 0.75rem !important;
-}
-
-.dropdown-menu .dropdown-item:last-child {
-  border-bottom-left-radius: 0.75rem !important;
-  border-bottom-right-radius: 0.75rem !important;
-}
-
-/* Stronger override: keep active square even after first/last rules */
+/* Ensure no conflicting override keeps active square */
 .dropdown-menu .dropdown-item.active,
 .dropdown-menu .dropdown-item:first-child.active,
 .dropdown-menu .dropdown-item:last-child.active {
-  border-radius: 0 !important;
+  border-radius: 0.75rem !important; /* was 0 */
 }
 
 /* ========================================
@@ -295,6 +278,12 @@ section.container.bg-white {
     background: rgba(255,255,255,0.1);
     color: #e5e7eb;
   }
+}
+
+/* Improve placeholder visibility */
+.form-control::placeholder { color: rgba(71, 85, 105, 0.7); } /* slate-600 */
+@media (prefers-color-scheme: dark) {
+  .form-control::placeholder { color: rgba(226, 232, 240, 0.6); } /* slate-200 */
 }
 
 .form-control:focus, .form-select:focus {
@@ -643,4 +632,30 @@ button:disabled { opacity: 0.8; cursor: default; }
       linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
     background-size: 60px 60px;
   }
+}
+
+/* Dark-mode hamburger icon visibility */
+@media (prefers-color-scheme: dark) {
+  .navbar .navbar-toggler {
+    border-color: rgba(255,255,255,0.35);
+  }
+  .navbar .navbar-toggler-icon {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Cpath stroke='rgba(255,255,255,0.85)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3E%3C/svg%3E");
+  }
+  /* Strengthen toggler button affordance in dark */
+  .navbar .navbar-toggler {
+    background-color: rgba(255,255,255,0.06);
+    border-color: rgba(255,255,255,0.35);
+    border-radius: 0.75rem;
+  }
+  .navbar .navbar-toggler:focus {
+    box-shadow: 0 0 0 2px rgba(255,255,255,0.25);
+  }
+}
+
+/* Improve select field readability and placeholder-like styling */
+.form-select { color: #1f2937; }
+@media (prefers-color-scheme: dark) {
+  .form-select { color: #e5e7eb; background-color: rgba(255,255,255,0.1); }
+  .form-select option[disabled] { color: rgba(226,232,240,0.6); }
 }
