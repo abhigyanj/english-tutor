@@ -1,93 +1,76 @@
-# React + Tailwind Migration Plan
+# SPA Migration Plan (Current + Next)
 
-## Target Architecture
-- Keep Flask as backend/API layer.
-- Move UI from Jinja templates to React (`web/`) with Tailwind CSS.
-- Expose backend capabilities through JSON endpoints under `/api/*`.
-- In production, serve `web/dist` via Flask (phase 2/3).
+This plan tracks migration from legacy template-first flows to SPA-first architecture as of the current codebase.
 
-## Why this approach
-- Low-risk: existing Flask pages keep working during migration.
-- Faster iteration: modern component-based frontend.
-- Future-proof: API-first backend allows mobile app or admin panel reuse.
+## 1) Current migration status
 
-## Route Migration Map
+Completed:
 
-| Current route | Current rendering | React route (new) | API needed |
-|---|---|---|---|
-| `/` | Jinja | `/` | Optional metrics/content API |
-| `/about-us` | Jinja | `/about-us` | none |
-| `/tutors` | Jinja | `/tutors` | `/api/tutors` ✅ |
-| `/new-tutor` | Jinja form | `/new-tutor` | `/api/tutors` `POST` |
-| `/purchase-session` | Jinja + Stripe redirect | `/purchase-session` | `/api/create-checkout-session` |
-| `/redeem-session` | Jinja form | `/redeem-session` | `/api/redeem-session` |
-| `/complete-session` | Jinja form | `/complete-session` | `/api/complete-session` |
-| `/contact-us` | Jinja | `/contact-us` | Optional ticket API |
-| `/disclosure` | Jinja | `/disclosure` | none |
+- Flask backend is package-based (`backend/*`) with route/domain/repo layering.
+- React SPA exists and is primary UI (`web/src/App.jsx`).
+- Core APIs for tutor/session lifecycle are implemented under `/api/*`.
+- Versioned API exists under `/api/v1/*` with OpenAPI output endpoint.
+- SPA serving is integrated via `USE_SPA_FRONTEND` config.
+- Legacy form redirects are partially controlled with `CLEAN_LEGACY`.
 
-## Recommended Migration Phases
+Partially complete:
 
-### Phase 1: Foundation (now)
-- ✅ Create React + Vite app in `web/`.
-- ✅ Add Tailwind CSS.
-- ✅ Add React Router route skeleton.
-- ✅ Add API base endpoints (`/api/health`, `/api/tutors`).
-- ✅ Move Flask app into package-based architecture (`backend/*`) with app factory.
+- Admin console page exists in SPA, but not all expected admin `/api/*` endpoints are implemented.
 
-### Phase 2: Core user flows
-1. ✅ Implement purchase flow page with Stripe checkout trigger.
-2. ✅ Implement redeem flow with form validation + success/error states.
-3. ✅ Implement complete flow with validation + status updates.
-4. ✅ Replace tutor onboarding form (`/new-tutor`) with React form and backend API.
-5. ✅ Migrate `/about-us`, `/contact-us`, `/disclosure` from placeholders to React pages.
+## 2) Route migration reality
 
-### Phase 3: Production integration
-1. ✅ Build frontend (`npm run build` in `web/`).
-2. ✅ Configure Flask to serve built assets and SPA fallback route.
-3. ✅ Keep legacy Jinja routes behind a feature flag for rollback.
-4. ✅ Add monitoring/error foundations (request IDs, structured request logs, API error envelope).
+Most public flows are implemented in React and/or API.
 
-### Phase 4: Quality and scale
-- [ ] Add tests (frontend unit + backend API integration).
-- [ ] Add auth/admin moderation features.
-- [x] Add analytics dashboard.
-- ✅ Add repository layer (`backend/repos`) and separate DB access from domain logic.
-- ✅ Add request payload validation helpers for API routes.
+Still important:
 
-## Backend API checklist
-- [x] `GET /api/health`
-- [x] `GET /api/tutors`
-- [x] `POST /api/tutors`
-- [x] `POST /api/create-checkout-session`
-- [x] `POST /api/redeem-session`
-- [x] `POST /api/complete-session`
-- [x] `GET /api/analytics/funnel`
-- [x] unified success/error format (`ok`, `data`, `message`, `error.code`, `error.message`)
-- [x] centralized API error handlers
-- [x] request payload validation helpers
-- [x] request ID propagation (`X-Request-ID`)
+- Legacy compatibility routes (`/success-order`, `/cancel-order`) are intentionally retained.
+- Some page behavior depends on explicit Flask routes in `pages.py` when deployed behind Flask.
 
-## Design system guidelines
-- Use Tailwind utility classes only in React UI.
-- Extract repeated patterns into shared components (`Button`, `Card`, `SectionHeader`, `FormField`).
-- Define tokens in Tailwind theme for spacing, radius, typography scale, and brand colors.
-- Keep responsive breakpoints mobile-first.
+## 3) Feature flag behavior
 
-## Definition of Done for full migration
-- All public pages are React routes.
-- All forms submit to backend JSON APIs.
-- Bootstrap/Jinja user flows can be toggled off via SPA feature flag (`USE_SPA_FRONTEND=1`).
-- Lighthouse performance/accessibility targets are met.
-- Legacy templates can be removed safely.
+- `USE_SPA_FRONTEND=1` (default): many public page routes serve SPA `index.html`.
+- `USE_SPA_FRONTEND=0`: those routes render Jinja templates.
+- `CLEAN_LEGACY=1`: disables legacy POST processing for selected forms by redirecting to SPA routes.
 
-## Current rollout status
-- Backend is fully package-based with route, domain, repo, service, API, and observability layers.
-- React routes are implemented for home, tutors, tutor onboarding, purchase, redeem, complete, about, contact, and disclosure.
-- API endpoints used by React are implemented and standardized.
-- SPA rollout is now controlled by `USE_SPA_FRONTEND`:
-	- default is SPA-first (`USE_SPA_FRONTEND=1`)
-	- `USE_SPA_FRONTEND=0` → legacy Jinja pages
-	- `USE_SPA_FRONTEND=1` → Flask serves React build (`web/dist`) for public routes
-- Legacy template outcome routes can be phased out with `CLEAN_LEGACY=1`:
-	- legacy template-only responses redirect to SPA routes
-	- old form POST entrypoints redirect to SPA pages
+## 4) Remaining migration work (high priority)
+
+1. Complete admin backend parity with SPA expectations:
+	- implement/restore `/api/admin/reports`
+	- implement/restore `/api/admin/tutors` (+ update/delete by ID)
+	- implement/restore `/api/admin/disputes` (+ status update)
+2. Decide final strategy for SPA deep-link handling:
+	- explicit Flask route mapping vs catch-all fallback to SPA index.
+3. Add test coverage for:
+	- core API happy paths and validation errors
+	- purchase/redeem/complete flow
+	- reminder processing behavior
+4. Finalize deprecation criteria for remaining template fallbacks.
+
+## 5) Legacy cleanup milestones
+
+Milestone A (stabilize):
+
+- ensure every SPA route needed in production is reachable from Flask deployment.
+
+Milestone B (parity):
+
+- complete missing admin API surface.
+
+Milestone C (deprecation):
+
+- set `CLEAN_LEGACY=1` in production after parity and tests.
+- remove any remaining dead template-only routes/files.
+
+## 6) Deployment checklist
+
+1. Build SPA: `cd web && npm run build`
+2. Run Flask with production env flags.
+3. Verify `USE_SPA_FRONTEND`/`CLEAN_LEGACY` values.
+4. Smoke-test routes:
+	- public pages
+	- tutor/session flows
+	- admin/moderation pages
+5. Verify API health:
+	- `/api/health`
+	- `/api/v1/health`
+	- `/api/v1/openapi.json`

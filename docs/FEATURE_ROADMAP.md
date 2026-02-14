@@ -1,60 +1,50 @@
-# Feature Roadmap (Post-Migration)
+# Feature Roadmap (From Current Code)
+
+This roadmap assumes the current implementation state and focuses on closing known product/engineering gaps.
 
 ## Product goals
-- Improve booking reliability.
-- Increase tutor quality and response speed.
-- Make operations measurable.
 
-## Prioritized feature set
+- Improve end-to-end session conversion (purchase → redeem → complete).
+- Reduce operational risk in admin/moderation tooling.
+- Increase confidence in production behavior through tests and observability.
 
-## P0 (High impact, build first)
-1. Session status timeline
-   - States: purchased → redeemed → scheduled → completed.
-   - Users can track where their session is in real time.
-2. Tutor availability slots
-   - Structured availability instead of free-text schedule.
-   - Reduces booking friction and back-and-forth email.
-3. Booking confirmation + reminders
-   - Email reminder 24h and 1h before session.
-   - Improves completion rates.
-4. Unified error/success UX
-   - Consistent validation and error messages across forms.
+## P0 (must-have next)
 
-## P1 (Retention + quality)
-1. Tutor profile quality score
-   - Profile completeness + response rate + session completion history.
-2. Student feedback after session
-   - 1–5 rating and optional note.
-3. Redeem code helper
-   - Code format validation and “copy ID” support.
-4. Session history dashboard
-   - Students and tutors can see past sessions.
+1. Admin API parity for SPA admin console
+   - Implement missing `/api/admin/reports`, `/api/admin/tutors`, `/api/admin/disputes` route set expected by frontend.
+2. SPA route reliability in Flask deployment
+   - Ensure deep links are consistently served (explicit routes or catch-all strategy).
+3. Core test baseline
+   - Add API integration tests for purchase/redeem/complete/session-status.
+4. Reminder flow validation
+   - Add tests/monitoring around 24h and 1h reminder send behavior.
 
-## P2 (Scale + operations)
-1. Admin console
-   - Manage tutors, review reports, resolve disputes.
-2. Tutor moderation workflow
-   - Approve/reject new tutor applications.
-3. Analytics dashboard
-   - Funnel: purchase → redeem → complete.
-4. Waitlist and tutor matching
-   - Recommend best-fit tutor by timezone + availability.
+## P1 (quality + maintainability)
 
-## Suggested technical enablers
-- API versioning (`/api/v1/*`).
-- Event logging for key actions.
-- Background jobs for async email/reminders.
-- Form schema validation (frontend + backend).
-- Typed API contracts (TypeScript or OpenAPI).
+1. API contract hardening
+   - Keep `/api/v1/*` OpenAPI in sync with implemented request/response shapes.
+2. Observability upgrades
+   - Add structured error metrics dashboards and route-level failure alarms.
+3. Data migration hygiene
+   - Replace runtime schema patch patterns with explicit migrations where practical.
+4. Frontend modularization
+   - Split very large `web/src/App.jsx` into route-level modules/components.
 
-## Milestones
-- Milestone 1 (2 weeks): Complete P0 core flows in React.
-- Milestone 2 (2–3 weeks): Add P1 quality and retention.
-- Milestone 3 (3+ weeks): Admin + analytics from P2.
+## P2 (growth)
+
+1. Admin auth model beyond shared key
+   - Move from static `ADMIN_API_KEY` toward role-based auth/session model.
+2. Booking intelligence improvements
+   - Smarter waitlist matching and recommendation explanations.
+3. Reporting expansion
+   - Add trend charts and cohort-based completion metrics.
+4. User communications
+   - Expand transactional email templates and delivery tracking.
 
 ## Success metrics
-- Redeem completion rate.
-- Session completion rate.
-- Tutor response time.
-- Repeat booking rate.
-- Support ticket volume per 100 sessions.
+
+- Purchase → redeem conversion rate.
+- Redeem → complete conversion rate.
+- Reminder delivery success rate.
+- Admin task resolution time.
+- API error rate by endpoint.

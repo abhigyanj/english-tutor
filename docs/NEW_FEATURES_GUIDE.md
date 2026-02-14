@@ -1,158 +1,185 @@
-# New Features Guide
+# Feature Guide (As Implemented)
 
-This guide documents the recently completed features in the SPA and how they work.
+This document maps user-facing features to the exact frontend pages and backend APIs that currently exist.
 
-## 1) Session Status Timeline
+## 1) Tutor discovery
 
-### Route
-- `/session-status`
+Frontend:
 
-### What it does
-- Accepts a Purchase Code (`cs_test_...` or `cs_live_...`).
-- Fetches timeline state from backend.
-- Shows step-by-step status:
-  - purchased
-  - redeemed
-  - scheduled
-  - completed
+- Route: `/tutors`
+- File: `web/src/App.jsx` (`TutorsPage`)
 
-### Backend API
+Backend:
+
+- `GET /api/tutors`
+- `GET /api/tutors/<tutor_id>`
+
+Notes:
+
+- Tutor payload includes quality scoring (`score`, `completeness`, `response_rate`, `completion_history`).
+
+## 2) Tutor onboarding
+
+Frontend:
+
+- Route: `/new-tutor`
+- File: `web/src/App.jsx` (`NewTutorPage`)
+
+Backend:
+
+- `POST /api/tutors`
+- v1 equivalent: `POST /api/v1/tutors`
+
+Notes:
+
+- Supports structured `availability_slots`; falls back to `schedule` when needed.
+- New tutor records are created with `pending` moderation status.
+
+## 3) Session purchase flow
+
+Frontend:
+
+- Route: `/purchase-session`
+- File: `web/src/App.jsx` (`PurchaseSessionPage`)
+
+Backend:
+
+- `POST /api/create-checkout-session`
+- v1 equivalent: `POST /api/v1/create-checkout-session`
+
+Legacy support:
+
+- `/success-order` and `/cancel-order` still exist in page routes for Stripe redirect compatibility.
+
+## 4) Session redemption + scheduling
+
+Frontend:
+
+- Route: `/redeem-session`
+- File: `web/src/App.jsx` (`RedeemSessionPage`)
+
+Backend:
+
+- `POST /api/redeem-session`
+- v1 equivalent: `POST /api/v1/redeem-session`
+
+Behavior:
+
+- Validates purchase code and tutor ID.
+- Persists booking with `session_start_utc`.
+- Sends booking confirmation emails to learner and tutor.
+
+## 5) Session completion + feedback
+
+Frontend:
+
+- Route: `/complete-session`
+- File: `web/src/App.jsx` (`CompleteSessionPage`)
+
+Backend:
+
+- `POST /api/complete-session`
+- v1 equivalent: `POST /api/v1/complete-session`
+
+Behavior:
+
+- Accepts rating (1–5) and optional note in `/api/*`.
+- Marks order as completed and updates tutor hour metrics.
+
+## 6) Session status timeline
+
+Frontend:
+
+- Route: `/session-status`
+- File: `web/src/App.jsx` (`SessionStatusPage`)
+
+Backend:
+
 - `GET /api/session-status/<purchase_code>`
+- v1 equivalent: `GET /api/v1/session-status/<purchase_code>`
 
----
+Timeline states:
 
-## 2) Session History Dashboard
+- purchased → redeemed → scheduled → completed
 
-### Route
-- `/session-history`
+## 7) Session history dashboard
 
-### What it does
-- Student view: lookup by Purchase Code.
-- Tutor view: lookup by Tutor ID.
-- Displays session progress and schedule/completion details.
+Frontend:
 
-### Backend APIs
+- Route: `/session-history`
+- File: `web/src/App.jsx` (`SessionHistoryPage`)
+
+Backend:
+
 - `GET /api/session-history/student/<purchase_code>`
 - `GET /api/session-history/tutor/<tutor_id>`
 
----
+## 8) Analytics dashboard
 
-## 3) Analytics Dashboard
+Frontend:
 
-### Route
-- `/analytics-dashboard`
+- Route: `/analytics-dashboard`
+- File: `web/src/App.jsx` (`AnalyticsDashboardPage`)
 
-### What it does
-- Shows funnel metrics:
-  - Purchased
-  - Redeemed
-  - Completed
-- Shows conversion rates and drop-off:
-  - Purchase → Redeem
-  - Redeem → Complete
-  - Purchase → Complete
+Backend:
 
-### Backend API
 - `GET /api/analytics/funnel`
 
----
+Metrics:
 
-## 4) Tutor Moderation Workflow
+- Purchased, redeemed, completed counts
+- Conversion rates and drop-off totals
 
-### Route
-- `/moderate-tutors`
+## 9) Waitlist matching
 
-### What it does
-- Lists pending tutor applications.
-- Allows Approve/Reject actions.
-- Shows approved and rejected lists.
+Frontend:
 
-### Backend APIs
+- Route: `/waitlist`
+- File: `web/src/App.jsx` (`WaitlistPage`)
+
+Backend:
+
+- `POST /api/waitlist`
+- `GET /api/waitlist/<entry_id>/matches`
+
+Matching strategy:
+
+- Availability overlap in UTC week minutes, then timezone distance, then tutor name.
+
+## 10) Tutor moderation
+
+Frontend:
+
+- Route: `/moderate-tutors`
+- File: `web/src/App.jsx` (`TutorModerationPage`)
+
+Backend:
+
 - `GET /api/admin/tutor-applications?status=pending|approved|rejected`
 - `POST /api/admin/tutor-applications/<tutor_id>/approve`
 - `POST /api/admin/tutor-applications/<tutor_id>/reject`
 
----
+## 11) Admin console status
 
-## 5) Admin Console
+Frontend:
 
-### Route
-- `/admin`
+- Route: `/admin`
+- File: `web/src/App.jsx` (`AdminConsolePage`)
 
-### What it does
-- Loads reports summary.
-- Lists tutors with inline edit/delete.
-- Lists disputes with status/notes update.
+Current backend state:
 
-### Backend APIs
-- `GET /api/admin/reports`
-- `GET /api/admin/tutors`
-- `PATCH /api/admin/tutors/<tutor_id>`
-- `DELETE /api/admin/tutors/<tutor_id>`
-- `GET /api/admin/disputes`
-- `PATCH /api/admin/disputes/<dispute_id>`
+- Frontend expects routes like `/api/admin/reports`, `/api/admin/tutors`, `/api/admin/disputes`.
+- Those specific `/api/*` admin endpoints are not currently implemented in `backend/routes/api_v2.py`.
 
-### Auth
-- Requires `ADMIN_API_KEY`.
-- Send key as header: `X-Admin-Key: <ADMIN_API_KEY>`.
-- SPA supports using query param on first load:
-  - `/admin?admin_key=<ADMIN_API_KEY>`
+Implication:
 
----
+- Admin UI route exists in SPA, but complete data operations depend on endpoints that are not yet wired.
 
-## 6) Access Guard for Admin/Moderation Nav
+## 12) Feature verification checklist
 
-### Behavior
-- `Admin` and `Moderate` navigation links are only shown when an admin key is present:
-  - in URL query (`admin_key`) or
-  - in browser local storage (stored from prior admin login).
-
-### How it works
-1. Open `/admin?admin_key=<ADMIN_API_KEY>` once.
-2. SPA stores key in local storage.
-3. Admin/Moderation links remain visible in nav for that browser.
-4. Use **Sign out Admin** in `/admin` to clear local key and hide Admin/Moderation links.
-
----
-
-## 7) Completed Partial Features
-
-### Complete Session Feedback
-- Route: `/complete-session`
-- Added fields:
-  - Rating (1-5)
-  - Optional feedback note
-- Sent to backend in completion request.
-
-Backend API:
-- `POST /api/complete-session`
-
-### Structured Tutor Availability in Signup
-- Route: `/new-tutor`
-- Replaced free-text schedule with availability slots:
-  - day, start, end
-  - add/remove slots
-  - client-side validation for valid ranges
-
-Backend support:
-- `POST /api/tutors` accepts `availability_slots`
-- `POST /api/v1/tutors` now accepts `availability_slots` or `schedule`
-
----
-
-## 8) Quick Test Checklist
-
-1. Build frontend:
-   - `cd web && npm run build`
-2. Open routes and verify:
-   - `/session-status`
-   - `/session-history`
-   - `/analytics-dashboard`
-   - `/moderate-tutors`
-   - `/admin`
-3. For admin pages:
-   - open with `/admin?admin_key=<ADMIN_API_KEY>`
-   - verify reports/tutors/disputes load
-4. Verify nav guard:
-   - remove local storage key and reload
-   - Admin/Moderate links should hide
+1. Run backend (`python app.py`) and frontend (`cd web && npm run dev`).
+2. Verify tutor list + onboarding.
+3. Verify purchase → redeem → complete flow with valid purchase codes.
+4. Verify session status and history views.
+5. Verify analytics and waitlist pages.
+6. Verify tutor moderation approve/reject actions.

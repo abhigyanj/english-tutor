@@ -1,17 +1,18 @@
-# Docs Index
+# Documentation Index
 
-Project documentation lives in this folder.
+This folder is the source of truth for how the project works today.
 
-## Available Documents
+## Start here
 
-- [Feature Roadmap](FEATURE_ROADMAP.md)
-- [New Features Guide](NEW_FEATURES_GUIDE.md)
-- [Migration Plan](MIGRATION_PLAN.md)
-- [Backend Structure](BACKEND_STRUCTURE.md)
+1. [Codebase Guide](CODEBASE_GUIDE.md) — full architecture, route map, API map, data flow, and operations.
+2. [Backend Structure](BACKEND_STRUCTURE.md) — backend package responsibilities and request lifecycle.
+3. [New Features Guide](NEW_FEATURES_GUIDE.md) — user-visible features and where they are implemented.
+4. [Migration Plan](MIGRATION_PLAN.md) — SPA migration status and remaining legacy cleanup work.
+5. [Feature Roadmap](FEATURE_ROADMAP.md) — prioritized next milestones based on current implementation.
 
-## Suggested Reading Order
+## Reader goals
 
-1. [Feature Roadmap](FEATURE_ROADMAP.md)
-2. [New Features Guide](NEW_FEATURES_GUIDE.md)
-3. [Migration Plan](MIGRATION_PLAN.md)
-4. [Backend Structure](BACKEND_STRUCTURE.md)
+- New contributor: read 1 → 2.
+- Product owner / QA: read 1 → 3.
+- Deployment / operations: read 1 → 4.
+- Planning: read 1 → 5.
