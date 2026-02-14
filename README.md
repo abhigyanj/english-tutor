@@ -11,23 +11,17 @@ Tutoring platform using a Flask backend and React + Tailwind frontend (SPA).
 - `app.py` — app entrypoint (`app = create_app()`)
 - `backend/` — package-based backend (routes, domain, repos, services, api helpers)
 - `web/` — React frontend
-- `openapi/v1.json` — OpenAPI contract for `/api/v1/*`
 - `static/` — shared static assets (favicon, robots, sitemap)
 
-## API Versioning + Contracts
-- Legacy API remains at `/api/*`.
-- Versioned API is available at `/api/v1/*`.
-- Live OpenAPI endpoint: `/api/v1/openapi.json`
-- Checked-in OpenAPI spec: `openapi/v1.json`
+## API
+- Primary API is available at `/api/*`.
 
 ## Validation
-- Backend schema validation for v1 API payloads is implemented in `backend/api/schemas.py`.
+- Backend request validation is implemented in `backend/api/validation.py`.
 
 ## Background Jobs
 - Reminder polling runs in a background worker (`backend/services/reminders.py`) and processes due reminders.
 - Email sending is queued through `backend/jobs.py` (thread pool), so API/request paths do not block on Gmail API latency.
-- Manual reminder trigger endpoint: `POST /api/v1/jobs/reminders/run`
-	- If `ADMIN_API_KEY` is set, provide `X-Admin-Key` header.
 
 ## Environment Variables
 Use a local `.env` file (already supported by the app). See `.env.example`.
@@ -40,9 +34,8 @@ Required:
 
 Recommended:
 - `APP_ENV=development|production|testing`
-- `ADMIN_API_KEY` (required to access admin console and admin APIs)
+- `ADMIN_API_KEY` (required to access protected admin APIs)
 - `REMINDER_POLL_SECONDS=60` (background reminder interval)
-- Optional `ADMIN_API_KEY=...` (protects manual jobs endpoint)
 
 ## Local Development
 
@@ -85,7 +78,7 @@ Set these in Render dashboard:
 
 ## Frontend Serving
 - Flask serves the built React SPA for public page routes.
-- Backend APIs remain under `/api/*` and `/api/v1/*`.
+- Backend APIs are under `/api/*`.
 
 ## Stripe Webhook
 - Checkout completion is finalized by Stripe webhook event handling.

@@ -2,10 +2,11 @@
 set -euo pipefail
 
 PORT="${1:-5000}"
+FRONTEND_PORT="${2:-5173}"
 FORWARD_URL="http://127.0.0.1:${PORT}/api/stripe/webhook"
 ENV_FILE=".env"
-BACKEND_LOG_FILE=".local_backend.log"
 BACKEND_PID=""
+FRONTEND_PID=""
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
@@ -21,13 +22,18 @@ if ! command -v stripe >/dev/null 2>&1; then
   exit 1
 fi
 
-if ! stripe whoami >/dev/null 2>&1; then
+if ! stripe config --list 2>/dev/null | grep -q "account_id"; then
   echo "Stripe CLI is not authenticated yet. Run: stripe login"
   exit 1
 fi
 
 if ! command -v curl >/dev/null 2>&1; then
   echo "curl is required but not found."
+  exit 1
+fi
+
+if ! command -v npm >/dev/null 2>&1; then
+  echo "npm is required but not found. Install Node.js first."
   exit 1
 fi
 
@@ -90,6 +96,11 @@ cleanup() {
     echo "Stopping local backend (PID ${BACKEND_PID})..."
     kill "${BACKEND_PID}" >/dev/null 2>&1 || true
   fi
+
+  if [[ -n "${FRONTEND_PID}" ]] && kill -0 "${FRONTEND_PID}" >/dev/null 2>&1; then
+    echo "Stopping local frontend (PID ${FRONTEND_PID})..."
+    kill "${FRONTEND_PID}" >/dev/null 2>&1 || true
+  fi
 }
 
 trap cleanup EXIT INT TERM
@@ -108,7 +119,7 @@ upsert_env_var "STRIPE_WEBHOOK_SECRET" "${SECRET}"
 
 echo "Using Python command: ${PYTHON_CMD}"
 echo "Starting backend on port ${PORT}..."
-"${PYTHON_CMD}" app.py > "${BACKEND_LOG_FILE}" 2>&1 &
+"${PYTHON_CMD}" app.py >/dev/null 2>&1 &
 BACKEND_PID=$!
 
 echo "Waiting for backend health endpoint..."
@@ -121,16 +132,38 @@ done
 
 if ! curl -sS "http://127.0.0.1:${PORT}/api/health" >/dev/null 2>&1; then
   echo "Backend failed to start on port ${PORT}."
-  echo "Check logs: ${PROJECT_ROOT}/${BACKEND_LOG_FILE}"
+  exit 1
+fi
+
+if [[ ! -d "web/node_modules" ]]; then
+  echo "Installing frontend dependencies (first run only)..."
+  (cd web && npm install) >/dev/null
+fi
+
+echo "Starting frontend on port ${FRONTEND_PORT}..."
+(cd web && npm run dev -- --host 127.0.0.1 --port "${FRONTEND_PORT}") >/dev/null 2>&1 &
+FRONTEND_PID=$!
+
+echo "Waiting for frontend..."
+for _ in $(seq 1 60); do
+  if curl -sS "http://127.0.0.1:${FRONTEND_PORT}" >/dev/null 2>&1; then
+    break
+  fi
+  sleep 0.5
+done
+
+if ! curl -sS "http://127.0.0.1:${FRONTEND_PORT}" >/dev/null 2>&1; then
+  echo "Frontend failed to start on port ${FRONTEND_PORT}."
   exit 1
 fi
 
 echo "Updated ${ENV_FILE} with STRIPE_WEBHOOK_SECRET=${SECRET}"
 echo
 echo "Backend is running (PID ${BACKEND_PID})."
+echo "Frontend is running (PID ${FRONTEND_PID})."
+echo "Local website: http://127.0.0.1:${FRONTEND_PORT}"
 echo "Starting Stripe listener and forwarding to ${FORWARD_URL}"
 echo "Press Ctrl+C to stop."
-echo "Backend logs: ${PROJECT_ROOT}/${BACKEND_LOG_FILE}"
 echo
 
 exec stripe listen --forward-to "${FORWARD_URL}"

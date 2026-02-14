@@ -22,7 +22,7 @@ This roadmap assumes the current implementation state and focuses on closing kno
 ## P1 (quality + maintainability)
 
 1. API contract hardening
-   - Keep `/api/v1/*` OpenAPI in sync with implemented request/response shapes.
+   - Keep `/api/*` request/response contracts documented and in sync with implementation.
 2. Observability upgrades
    - Add structured error metrics dashboards and route-level failure alarms.
 3. Data migration hygiene

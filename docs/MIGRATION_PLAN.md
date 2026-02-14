@@ -9,7 +9,6 @@ Completed:
 - Flask backend is package-based (`backend/*`) with route/domain/repo layering.
 - React SPA exists and is primary UI (`web/src/App.jsx`).
 - Core APIs for tutor/session lifecycle are implemented under `/api/*`.
-- Versioned API exists under `/api/v1/*` with OpenAPI output endpoint.
 - SPA-only page serving is enabled from Flask routes.
 - Legacy Jinja template files were removed.
 
@@ -71,5 +70,4 @@ Milestone C (deprecation):
 	- admin/moderation pages
 5. Verify API health:
 	- `/api/health`
-	- `/api/v1/health`
-	- `/api/v1/openapi.json`
+	- `/api/tutors`

@@ -1,4 +1,5 @@
 import random
+from hmac import compare_digest
 
 import stripe
 from flask import Blueprint, current_app, request
@@ -19,11 +20,44 @@ from backend.domain.session_timeline import build_session_timeline
 from backend.domain.tutor import Tutor, get_tutor_by_id, get_tutors, moderate_tutor_application, tutor_exists
 from backend.domain.waitlist import build_waitlist_matches, create_waitlist_entry, get_waitlist_entry
 from backend.integrations.email_tools import send_mail
+from backend.repos.admin_repo import (
+    ALLOWED_DISPUTE_STATUSES,
+    get_admin_report_summary,
+    get_all_disputes,
+    get_dispute_by_id,
+    update_dispute_status,
+)
+from backend.repos.tutor_repo import delete_tutor, update_tutor
 
 from ..services.payments import create_checkout_session
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 register_api_error_handlers(api_bp)
+
+
+def _require_admin_key():
+    configured_api_key = str(current_app.config.get("ADMIN_API_KEY") or "").strip()
+    if not configured_api_key:
+        return None
+
+    provided_api_key = str(request.headers.get("X-Admin-Key") or "").strip()
+    if not compare_digest(provided_api_key, configured_api_key):
+        return error_response("Unauthorized", code=401, error_code="UNAUTHORIZED")
+
+    return None
+
+
+def _serialize_dispute(row):
+    return {
+        "id": row[0],
+        "purchase_code": row[1],
+        "reporter_email": row[2],
+        "description": row[3],
+        "status": row[4],
+        "created_at": row[5],
+        "updated_at": row[6],
+        "resolution_notes": row[7],
+    }
 
 
 @api_bp.route("/health")
@@ -245,6 +279,126 @@ def api_tutor_applications():
     ]
 
     return success_response({"status": status, "tutors": tutors})
+
+
+@api_bp.route("/admin/reports", methods=["GET"])
+def api_admin_reports():
+    admin_error = _require_admin_key()
+    if admin_error:
+        return admin_error
+
+    summary = get_admin_report_summary()
+    return success_response({"summary": summary})
+
+
+@api_bp.route("/admin/tutors", methods=["GET"])
+def api_admin_tutors():
+    admin_error = _require_admin_key()
+    if admin_error:
+        return admin_error
+
+    tutors = [
+        {
+            "name": tutor.name,
+            "timezone": tutor.timezone,
+            "email": tutor.email,
+            "about": tutor.about,
+            "content": tutor.content,
+            "schedule": tutor.availability_text,
+            "availability_slots": tutor.availability_slots,
+            "id": tutor.id,
+            "status": tutor.status,
+            "quality": tutor.quality,
+        }
+        for tutor in get_tutors(status=None)
+    ]
+
+    return success_response({"tutors": tutors})
+
+
+@api_bp.route("/admin/tutors/<tutor_id>", methods=["PATCH"])
+def api_admin_update_tutor(tutor_id):
+    admin_error = _require_admin_key()
+    if admin_error:
+        return admin_error
+
+    payload, payload_error = parse_json_payload(request)
+    if payload_error:
+        return payload_error
+
+    values, values_error = read_required_string_fields(
+        payload,
+        ["name", "timezone", "email", "about", "content", "schedule"],
+    )
+    if values_error:
+        return values_error
+
+    if not tutor_exists(tutor_id, status=None):
+        return error_response("Tutor not found", code=404, error_code="TUTOR_NOT_FOUND")
+
+    update_tutor(
+        tutor_id,
+        values["name"],
+        values["timezone"],
+        values["email"],
+        values["about"],
+        values["content"],
+        values["schedule"],
+    )
+
+    return success_response({"tutor_id": tutor_id}, message="Tutor updated")
+
+
+@api_bp.route("/admin/tutors/<tutor_id>", methods=["DELETE"])
+def api_admin_delete_tutor(tutor_id):
+    admin_error = _require_admin_key()
+    if admin_error:
+        return admin_error
+
+    if not tutor_exists(tutor_id, status=None):
+        return error_response("Tutor not found", code=404, error_code="TUTOR_NOT_FOUND")
+
+    delete_tutor(tutor_id)
+    return success_response({"tutor_id": tutor_id}, message="Tutor deleted")
+
+
+@api_bp.route("/admin/disputes", methods=["GET"])
+def api_admin_disputes():
+    admin_error = _require_admin_key()
+    if admin_error:
+        return admin_error
+
+    disputes = [_serialize_dispute(dispute) for dispute in get_all_disputes()]
+    return success_response({"disputes": disputes})
+
+
+@api_bp.route("/admin/disputes/<int:dispute_id>", methods=["PATCH"])
+def api_admin_update_dispute(dispute_id):
+    admin_error = _require_admin_key()
+    if admin_error:
+        return admin_error
+
+    payload, payload_error = parse_json_payload(request)
+    if payload_error:
+        return payload_error
+
+    status = str(payload.get("status") or "").strip()
+    resolution_notes = str(payload.get("resolution_notes") or "").strip()
+
+    if status not in ALLOWED_DISPUTE_STATUSES:
+        return error_response(
+            "Invalid dispute status",
+            code=400,
+            error_code="VALIDATION_ERROR",
+            details={"allowed": sorted(ALLOWED_DISPUTE_STATUSES)},
+        )
+
+    dispute = get_dispute_by_id(dispute_id)
+    if not dispute:
+        return error_response("Dispute not found", code=404, error_code="DISPUTE_NOT_FOUND")
+
+    update_dispute_status(dispute_id, status, resolution_notes)
+    return success_response({"dispute_id": dispute_id}, message="Dispute updated")
 
 
 def _api_moderate_tutor(tutor_id, status):

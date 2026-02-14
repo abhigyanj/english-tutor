@@ -28,7 +28,6 @@ Frontend:
 Backend:
 
 - `POST /api/tutors`
-- v1 equivalent: `POST /api/v1/tutors`
 
 Notes:
 
@@ -45,7 +44,6 @@ Frontend:
 Backend:
 
 - `POST /api/create-checkout-session`
-- v1 equivalent: `POST /api/v1/create-checkout-session`
 - `POST /api/stripe/webhook` (finalizes checkout completion and purchase-code email delivery)
 
 Flow:
@@ -63,7 +61,6 @@ Frontend:
 Backend:
 
 - `POST /api/redeem-session`
-- v1 equivalent: `POST /api/v1/redeem-session`
 
 Behavior:
 
@@ -81,7 +78,6 @@ Frontend:
 Backend:
 
 - `POST /api/complete-session`
-- v1 equivalent: `POST /api/v1/complete-session`
 
 Behavior:
 
@@ -98,7 +94,6 @@ Frontend:
 Backend:
 
 - `GET /api/session-status/<purchase_code>`
-- v1 equivalent: `GET /api/v1/session-status/<purchase_code>`
 
 Timeline states:
 

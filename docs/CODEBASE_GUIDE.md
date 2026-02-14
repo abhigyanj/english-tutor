@@ -36,8 +36,7 @@ Tutor Website is a Flask + React application for:
 - App factory: `backend/__init__.py`.
 - Registered blueprints:
   - pages: `backend/routes/pages.py`
-  - v2-style API: `backend/routes/api_v2.py` mounted at `/api/*`
-  - versioned API: `backend/routes/api_v1.py` mounted at `/api/v1/*`
+  - API: `backend/routes/api_v2.py` mounted at `/api/*`
 
 ## 4) Configuration model
 
@@ -45,7 +44,7 @@ All config is centralized in `backend/config.py` and loaded from `.env`.
 
 Key flags:
 
-- `ADMIN_API_KEY`: required for protected v1 job endpoint.
+- `ADMIN_API_KEY`: required for protected admin APIs (`X-Admin-Key` header).
 - `REMINDER_POLL_SECONDS`: reminder worker polling interval.
 - `JOB_SCHEDULER_ENABLED`, `JOB_REMINDER_POLL_SECONDS`: scheduler controls for `backend/jobs.py` path.
 
@@ -102,18 +101,6 @@ Primary mapped routes:
 - `GET /api/analytics/funnel`
 - `GET /api/session-history/student/<purchase_code>`
 - `GET /api/session-history/tutor/<tutor_id>`
-
-### `/api/v1/*` (from `backend/routes/api_v1.py`)
-
-- `GET /api/v1/health`
-- `GET /api/v1/openapi.json`
-- `GET /api/v1/tutors`
-- `POST /api/v1/tutors`
-- `POST /api/v1/create-checkout-session`
-- `POST /api/v1/redeem-session`
-- `POST /api/v1/complete-session`
-- `GET /api/v1/session-status/<id_>`
-- `POST /api/v1/jobs/reminders/run` (protected by `X-Admin-Key` when `ADMIN_API_KEY` is set)
 
 ## 8) API response format
 

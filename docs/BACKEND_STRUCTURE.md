@@ -5,10 +5,9 @@ This backend is organized as a layered Flask application.
 ## 1) Entry and app factory
 
 - `app.py` creates the app through `create_app()`.
-- `backend/__init__.py` configures Flask and registers three blueprints:
+- `backend/__init__.py` configures Flask and registers two blueprints:
 	- `pages_bp` (`backend/routes/pages.py`)
 	- `api_bp` (`backend/routes/api_v2.py`) at `/api/*`
-	- `api_v1_bp` (`backend/routes/api_v1.py`) at `/api/v1/*`
 
 It also starts the reminder background worker (`backend/services/reminders.py`).
 
@@ -27,16 +26,13 @@ It also starts the reminder background worker (`backend/services/reminders.py`).
 
 - HTTP parsing, validation orchestration, and response shaping.
 - `pages.py` serves SPA entry/deep links and keeps compatibility redirects for Stripe/legacy URLs.
-- `api_v2.py` is the main API consumed by React under `/api/*`.
-- `api_v1.py` is versioned/contract-first API under `/api/v1/*`.
+- `api_v2.py` is the API consumed by React under `/api/*`.
 
 ### API helpers (`backend/api/*`)
 
 - `responses.py`: consistent success/error envelope.
 - `errors.py`: blueprint-level exception handlers.
 - `validation.py`: lightweight required-field validation.
-- `schemas.py`: richer v1 payload schema validation.
-- `openapi.py`: generated OpenAPI spec for v1.
 
 ### Domain layer (`backend/domain/*`)
 
@@ -79,12 +75,12 @@ It also starts the reminder background worker (`backend/services/reminders.py`).
 
 - Public page routes return SPA `index.html`.
 - SPA assets are served from `web/dist/assets`.
-- API routes remain explicit under `/api/*` and `/api/v1/*`.
+- API routes remain explicit under `/api/*`.
 
 ## 6) Practical debugging map
 
 - Route errors: start in `backend/routes/*`.
-- Validation shape errors: `backend/api/validation.py` and `backend/api/schemas.py`.
+- Validation shape errors: `backend/api/validation.py`.
 - Business outcome bugs: `backend/domain/*`.
 - Data inconsistencies: `backend/repos/*` and table schema.
 - Email/payment issues: `backend/integrations/email_tools.py` + `backend/services/payments.py`.
