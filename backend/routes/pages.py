@@ -286,15 +286,6 @@ def spa_assets(filename):
     return send_from_directory(assets_dir, filename)
 
 
-@pages_bp.route("/vite.svg")
-def spa_vite_svg():
-    if not _spa_enabled():
-        abort(404)
-
-    dist_dir = current_app.config.get("SPA_DIST_DIR")
-    return send_from_directory(dist_dir, "vite.svg")
-
-
 @pages_bp.route("/new-tutor", methods=["POST"])
 def new_tutor_db():
     if _cleanup_legacy_enabled():
