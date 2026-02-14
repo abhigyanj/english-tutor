@@ -14,21 +14,41 @@ async function parseApiResponse(response) {
   return payload
 }
 
-const navItems = [
-  { to: '/', label: 'Home' },
-  { to: '/about-us', label: 'About' },
-  { to: '/tutors', label: 'Tutors' },
-  { to: '/session-status', label: 'Status' },
-  { to: '/session-history', label: 'History' },
-  { to: '/waitlist', label: 'Waitlist' },
-  { to: '/new-tutor', label: 'Join as Tutor' },
-  { to: '/purchase-session', label: 'Purchase' },
-  { to: '/redeem-session', label: 'Redeem' },
-  { to: '/complete-session', label: 'Complete' },
-  { to: '/analytics-dashboard', label: 'Analytics' },
-  { to: '/moderate-tutors', label: 'Moderate' },
-  { to: '/admin', label: 'Admin' },
-  { to: '/contact-us', label: 'Contact' },
+const navSections = [
+  {
+    label: 'Explore',
+    items: [
+      { to: '/', label: 'Home' },
+      { to: '/about-us', label: 'About' },
+      { to: '/tutors', label: 'Tutors' },
+      { to: '/contact-us', label: 'Contact' },
+    ],
+  },
+  {
+    label: 'Sessions',
+    items: [
+      { to: '/session-status', label: 'Status' },
+      { to: '/session-history', label: 'History' },
+      { to: '/purchase-session', label: 'Purchase' },
+      { to: '/redeem-session', label: 'Redeem' },
+      { to: '/complete-session', label: 'Complete' },
+    ],
+  },
+  {
+    label: 'Community',
+    items: [
+      { to: '/waitlist', label: 'Waitlist' },
+      { to: '/new-tutor', label: 'Join as Tutor' },
+      { to: '/analytics-dashboard', label: 'Analytics' },
+    ],
+  },
+  {
+    label: 'Admin',
+    items: [
+      { to: '/moderate-tutors', label: 'Moderate' },
+      { to: '/admin', label: 'Admin' },
+    ],
+  },
 ]
 
 const inputClassName =
@@ -110,6 +130,7 @@ function PageIntro({ badge, title, description, actions }) {
 function Layout({ children }) {
   const location = useLocation()
   const [hasAdminAccess, setHasAdminAccess] = useState(false)
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false)
 
   useEffect(() => {
     const queryAdminKey = new URLSearchParams(location.search).get('admin_key') || ''
@@ -123,12 +144,21 @@ function Layout({ children }) {
     setHasAdminAccess(Boolean(activeAdminKey))
   }, [location.search])
 
-  const visibleNavItems = navItems.filter((item) => {
-    if (item.to === '/admin' || item.to === '/moderate-tutors') {
-      return hasAdminAccess
-    }
-    return true
-  })
+  useEffect(() => {
+    setIsMobileNavOpen(false)
+  }, [location.pathname, location.search])
+
+  const visibleNavSections = navSections
+    .map((section) => ({
+      ...section,
+      items: section.items.filter((item) => {
+        if (item.to === '/admin' || item.to === '/moderate-tutors') {
+          return hasAdminAccess
+        }
+        return true
+      }),
+    }))
+    .filter((section) => section.items.length > 0)
 
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-slate-50 text-slate-900">
@@ -138,28 +168,72 @@ function Layout({ children }) {
       </div>
 
       <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/80 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3 sm:gap-3">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <Link to="/" className="text-base font-semibold tracking-tight text-slate-900 sm:text-lg">
             English Conversation Practice
           </Link>
-          <nav className="flex flex-wrap items-center gap-1.5 text-sm sm:gap-2">
-            {visibleNavItems.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className={({ isActive }) =>
-                  `rounded-full px-3.5 py-1.5 font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 focus-visible:ring-offset-2 ${
-                    isActive
-                      ? 'bg-slate-900 text-white shadow-sm'
-                      : 'text-slate-600 hover:bg-white hover:text-slate-900'
-                  }`
-                }
-              >
-                {item.label}
-              </NavLink>
+          <button
+            type="button"
+            className="inline-flex items-center rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 focus-visible:ring-offset-2 lg:hidden"
+            aria-expanded={isMobileNavOpen}
+            aria-controls="site-mobile-nav"
+            onClick={() => setIsMobileNavOpen((current) => !current)}
+          >
+            {isMobileNavOpen ? 'Close' : 'Menu'}
+          </button>
+
+          <nav className="hidden items-center gap-2 text-sm lg:flex">
+            {visibleNavSections.map((section) => (
+              <div key={section.label} className="flex items-center gap-1 rounded-2xl border border-slate-200 bg-white/75 px-2 py-1">
+                <span className="px-2 text-xs font-semibold uppercase tracking-wide text-slate-400">{section.label}</span>
+                {section.items.map((item) => (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    className={({ isActive }) =>
+                      `rounded-full px-3 py-1.5 font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 focus-visible:ring-offset-2 ${
+                        isActive
+                          ? 'bg-slate-900 text-white shadow-sm'
+                          : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                      }`
+                    }
+                  >
+                    {item.label}
+                  </NavLink>
+                ))}
+              </div>
             ))}
           </nav>
         </div>
+
+        {isMobileNavOpen ? (
+          <nav id="site-mobile-nav" className="border-t border-slate-200/80 px-4 pb-4 pt-3 lg:hidden">
+            <div className="mx-auto grid max-w-6xl gap-3">
+              {visibleNavSections.map((section) => (
+                <div key={section.label} className="rounded-2xl border border-slate-200 bg-white/85 p-3">
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">{section.label}</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {section.items.map((item) => (
+                      <NavLink
+                        key={item.to}
+                        to={item.to}
+                        className={({ isActive }) =>
+                          `rounded-full px-3 py-1.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 focus-visible:ring-offset-2 ${
+                            isActive
+                              ? 'bg-slate-900 text-white shadow-sm'
+                              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                          }`
+                        }
+                      >
+                        {item.label}
+                      </NavLink>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </nav>
+        ) : null}
       </header>
 
       <main className="relative mx-auto max-w-6xl px-4 py-6 sm:py-10">{children}</main>
@@ -180,8 +254,9 @@ function HomePage() {
   return (
     <div className="space-y-6">
       <PageIntro
+        badge="Conversation platform"
         title="Practice English with confidence"
-        description="Simple 1-on-1 conversation sessions designed for learners and volunteer tutors. Fast checkout, clean booking flow, and clear steps from purchase to completion."
+        description="A simple platform for learners and volunteer tutors to run affordable 1-on-1 English speaking sessions. Students can purchase quickly, get matched with a tutor, and track each step from checkout to completion."
         actions={[
           <Link key="purchase" className={primaryButtonClassName} to="/purchase-session">
             Start with a session
@@ -198,18 +273,64 @@ function HomePage() {
 
       <div className="grid gap-6 md:grid-cols-2">
         <SectionCard title="For Tutors">
-          <p className="mb-4 text-sm leading-6 text-slate-600">Join, receive booking requests, and log completed sessions.</p>
+          <p className="mb-4 text-sm leading-6 text-slate-600">
+            Apply as a volunteer tutor, receive student requests, schedule sessions, and log completions in one place.
+          </p>
           <Link className={primaryButtonClassName} to="/new-tutor">
             Become a Tutor
           </Link>
         </SectionCard>
         <SectionCard title="For Students">
-          <p className="mb-4 text-sm leading-6 text-slate-600">Purchase, redeem, and complete low-cost speaking sessions.</p>
+          <p className="mb-4 text-sm leading-6 text-slate-600">
+            Buy a session, redeem your code, connect with a tutor, and complete practical conversation practice at low cost.
+          </p>
           <Link className={primaryButtonClassName} to="/purchase-session">
             Purchase Session
           </Link>
         </SectionCard>
       </div>
+
+      <SectionCard title="How the website works">
+        <div className="grid gap-4 md:grid-cols-3">
+          <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4">
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Step 1</p>
+            <h3 className="mt-2 text-base font-semibold text-slate-900">Purchase</h3>
+            <p className="mt-1 text-sm text-slate-700">Students purchase a session and receive a secure session code.</p>
+          </div>
+          <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4">
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Step 2</p>
+            <h3 className="mt-2 text-base font-semibold text-slate-900">Redeem & connect</h3>
+            <p className="mt-1 text-sm text-slate-700">Students redeem the code and get tutor details to arrange a time.</p>
+          </div>
+          <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4">
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Step 3</p>
+            <h3 className="mt-2 text-base font-semibold text-slate-900">Complete & track</h3>
+            <p className="mt-1 text-sm text-slate-700">After the session, completion is recorded so progress is transparent.</p>
+          </div>
+        </div>
+      </SectionCard>
+
+      <SectionCard title="CAS / IB information for tutors">
+        <p className="text-sm leading-6 text-slate-600">
+          Many tutors join through an IB mindset of service. If your school accepts tutoring as CAS service, you can use your completed tutoring records here to support reflections and supervisor discussions.
+        </p>
+        <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-slate-700">
+          <li>Log each completed conversation session through the platform flow.</li>
+          <li>Use your session history as supporting evidence for consistency and impact.</li>
+          <li>Confirm requirements with your own school CAS coordinator before submission.</li>
+        </ul>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <Link className={primaryButtonClassName} to="/new-tutor">
+            Join as a Tutor
+          </Link>
+          <Link
+            className="inline-flex items-center justify-center rounded-2xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:text-slate-900"
+            to="/session-history"
+          >
+            View Session History
+          </Link>
+        </div>
+      </SectionCard>
     </div>
   )
 }
