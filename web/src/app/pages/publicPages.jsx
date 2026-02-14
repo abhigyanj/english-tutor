@@ -14,6 +14,14 @@ import {
   secondaryButtonClassName,
   weekDays,
 } from '../shared'
+import aboutMissionImage from '../../assets/images/about-mission.jpg'
+import communityImage from '../../assets/images/community.jpg'
+import contactSupportImage from '../../assets/images/contact-support.jpg'
+import conversationImage from '../../assets/images/conversation.jpg'
+import homeHeroImage from '../../assets/images/home-hero.jpg'
+import journeyStepsImage from '../../assets/images/journey-steps.jpg'
+import tutorDirectoryImage from '../../assets/images/tutor-directory.jpg'
+import waitlistMatchImage from '../../assets/images/waitlist-match.jpg'
 
 const timezoneSuggestions = (() => {
   const utcOffsets = []
@@ -101,13 +109,13 @@ const parseScheduleTextToSlots = (value) => {
   return slots
 }
 
-const tutorHasTimeMatch = (tutor, selectedTime) => {
-  if (!selectedTime) {
+const tutorMatchesAvailability = (tutor, selectedDay, selectedTime) => {
+  if (!selectedDay && !selectedTime) {
     return true
   }
 
   const targetMinutes = timeValueToMinutes(selectedTime)
-  if (targetMinutes == null) {
+  if (selectedTime && targetMinutes == null) {
     return true
   }
 
@@ -116,6 +124,15 @@ const tutorHasTimeMatch = (tutor, selectedTime) => {
     : parseScheduleTextToSlots(tutor.schedule)
 
   return slots.some((slot) => {
+    const matchesDay = !selectedDay || slot.day === selectedDay
+    if (!matchesDay) {
+      return false
+    }
+
+    if (!selectedTime) {
+      return true
+    }
+
     const startMinutes = timeValueToMinutes(slot.start)
     const endMinutes = timeValueToMinutes(slot.end)
 
@@ -237,6 +254,40 @@ export function HomePage() {
         ]}
       />
 
+      <section className="grid gap-4 md:grid-cols-[1.4fr_1fr]">
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <img
+            src={homeHeroImage}
+            alt="Student practicing spoken English with a tutor"
+            className="h-56 w-full object-cover sm:h-72"
+            loading="eager"
+          />
+          <div className="border-t border-slate-100 px-4 py-3">
+            <p className="text-sm font-medium text-slate-700">Human conversation sessions designed for steady fluency growth.</p>
+          </div>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-1">
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <img
+              src={journeyStepsImage}
+              alt="Learning materials prepared for an English session"
+              className="h-36 w-full object-cover"
+              loading="lazy"
+            />
+            <p className="px-4 py-3 text-sm text-slate-600">Simple steps from purchase to session completion.</p>
+          </div>
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <img
+              src={conversationImage}
+              alt="Focused one-on-one conversation practice"
+              className="h-36 w-full object-cover"
+              loading="lazy"
+            />
+            <p className="px-4 py-3 text-sm text-slate-600">Consistent speaking practice builds real confidence.</p>
+          </div>
+        </div>
+      </section>
+
       <SectionCard title="Session Journey">
         <SessionFlow currentStep={activeJourneyStep} onStepSelect={setActiveJourneyStep} />
 
@@ -282,6 +333,12 @@ export function HomePage() {
 
       <div className="grid gap-6 md:grid-cols-2">
         <SectionCard title="For Tutors">
+          <img
+            src={communityImage}
+            alt="Tutors collaborating and sharing guidance"
+            className="mb-4 h-40 w-full rounded-xl object-cover"
+            loading="lazy"
+          />
           <p className="mb-4 text-sm leading-6 text-slate-600">
             Apply as a volunteer tutor, receive student requests, schedule sessions, and log completions in one place.
           </p>
@@ -290,6 +347,12 @@ export function HomePage() {
           </Link>
         </SectionCard>
         <SectionCard title="For Students">
+          <img
+            src={tutorDirectoryImage}
+            alt="Student browsing tutor profiles and options"
+            className="mb-4 h-40 w-full rounded-xl object-cover"
+            loading="lazy"
+          />
           <p className="mb-4 text-sm leading-6 text-slate-600">
             Buy a session, redeem your code, connect with a tutor, and complete practical conversation practice at low cost.
           </p>
@@ -346,6 +409,7 @@ export function TutorsPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
   const [copiedTutorId, setCopiedTutorId] = useState('')
+  const [availabilityDay, setAvailabilityDay] = useState('')
   const [availabilityTime, setAvailabilityTime] = useState('')
 
   useEffect(() => {
@@ -356,7 +420,7 @@ export function TutorsPage() {
       .finally(() => setIsLoading(false))
   }, [])
 
-  const filteredTutors = tutors.filter((tutor) => tutorHasTimeMatch(tutor, availabilityTime))
+  const filteredTutors = tutors.filter((tutor) => tutorMatchesAvailability(tutor, availabilityDay, availabilityTime))
 
   return (
     <div className="space-y-6">
@@ -374,9 +438,34 @@ export function TutorsPage() {
         ]}
       />
 
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <img
+          src={tutorDirectoryImage}
+          alt="Tutor directory and matching in progress"
+          className="h-52 w-full object-cover"
+          loading="lazy"
+        />
+      </div>
+
       <SectionCard title="Available Tutors">
         {!isLoading && !error && tutors.length > 0 ? (
           <div className="mb-4 flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3">
+            <div className="min-w-[180px]">
+              <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500" htmlFor="tutor-day-filter">
+                Day
+              </label>
+              <select
+                id="tutor-day-filter"
+                className={`${inputClassName} mt-1`}
+                value={availabilityDay}
+                onChange={(event) => setAvailabilityDay(event.target.value)}
+              >
+                <option value="">Any day</option>
+                {weekDays.map((day) => (
+                  <option key={day} value={day}>{day}</option>
+                ))}
+              </select>
+            </div>
             <div className="min-w-[240px] flex-1">
               <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500" htmlFor="tutor-time-filter">
                 Available at
@@ -414,7 +503,7 @@ export function TutorsPage() {
         ) : null}
 
         {!isLoading && !error && tutors.length > 0 && filteredTutors.length === 0 ? (
-          <EmptyState title="No tutors match this time" description="Try another time to see more available tutors." />
+          <EmptyState title="No tutors match this filter" description="Try another day or time to see more available tutors." />
         ) : null}
 
         {!isLoading && !error && filteredTutors.length > 0 ? (
@@ -614,6 +703,15 @@ export function WaitlistPage() {
         ]}
       />
 
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <img
+          src={waitlistMatchImage}
+          alt="Coordinating available times between students and tutors"
+          className="h-52 w-full object-cover"
+          loading="lazy"
+        />
+      </div>
+
       <SectionCard title="Waitlist Form">
         <form className="space-y-4" onSubmit={handleSubmit}>
           <div className="grid gap-4 md:grid-cols-2">
@@ -800,6 +898,12 @@ export function AboutPage() {
       />
 
       <SectionCard title="Our Mission">
+        <img
+          src={aboutMissionImage}
+          alt="Learning workspace set up for an English lesson"
+          className="mb-4 h-52 w-full rounded-xl object-cover"
+          loading="lazy"
+        />
         <p className="text-sm leading-6 text-slate-600">
           We provide high-quality, accessible, and affordable English conversation practice to learners worldwide,
           helping build confidence and fluency.
@@ -840,6 +944,12 @@ export function AboutPage() {
       </SectionCard>
 
       <SectionCard title="Our Commitment">
+        <img
+          src={conversationImage}
+          alt="Conversation-focused study with clear speaking goals"
+          className="mb-4 h-44 w-full rounded-xl object-cover"
+          loading="lazy"
+        />
         <p className="text-sm leading-6 text-slate-600">
           Session fees support platform sustainability, reliability, and spam prevention for a better learning experience.
         </p>
@@ -871,6 +981,15 @@ export function ContactPage() {
         title="We’re happy to help"
         description="Reach out for support with sessions, tutor onboarding, or platform questions."
       />
+
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <img
+          src={contactSupportImage}
+          alt="Support desk helping learners and tutors"
+          className="h-52 w-full object-cover"
+          loading="lazy"
+        />
+      </div>
 
       <SectionCard title="Contact Us">
         <div className="mb-4 grid gap-2 sm:grid-cols-3">
