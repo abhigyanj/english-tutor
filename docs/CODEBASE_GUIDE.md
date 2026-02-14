@@ -45,8 +45,6 @@ All config is centralized in `backend/config.py` and loaded from `.env`.
 
 Key flags:
 
-- `USE_SPA_FRONTEND` (default true): when true, many public routes return SPA `index.html`.
-- `CLEAN_LEGACY` (default false): disables some legacy POST page handlers by redirecting to SPA routes.
 - `ADMIN_API_KEY`: required for protected v1 job endpoint.
 - `REMINDER_POLL_SECONDS`: reminder worker polling interval.
 - `JOB_SCHEDULER_ENABLED`, `JOB_REMINDER_POLL_SECONDS`: scheduler controls for `backend/jobs.py` path.
@@ -73,18 +71,14 @@ Implemented SPA routes include:
 - `/contact-us`
 - `/disclosure`
 
-Also includes legacy-success aliases (for transition UX), such as `/success-order`, `/cancel-order`, etc.
-
-## 6) Server-rendered page routes (Flask pages blueprint)
+## 6) Page routes (Flask pages blueprint)
 
 Defined in `backend/routes/pages.py`.
 
 Primary mapped routes:
 
-- `/`, `/about-us`, `/disclosure`, `/contact-us`, `/analytics-dashboard`, `/purchase-session`, `/complete-session`, `/session-history`, `/redeem-session`, `/new-tutor` (render template or SPA depending on flag)
-- `/session-status` and `/tutors` still render template directly when SPA mode is off
-- `/assets/<path:filename>` serves built SPA assets when SPA mode is on
-- `/success-order`, `/cancel-order`, `/create-checkout-session` preserve legacy checkout flow compatibility
+- `/`, `/about-us`, `/disclosure`, `/contact-us`, `/analytics-dashboard`, `/purchase-session`, `/complete-session`, `/session-history`, `/redeem-session`, `/new-tutor`, `/waitlist`, `/moderate-tutors`, `/admin` (serve SPA index)
+- `/assets/<path:filename>` serves built SPA assets
 - `/robots.txt`, `/sitemap.xml`
 
 ## 7) API inventory (actual implemented endpoints)
@@ -101,6 +95,7 @@ Primary mapped routes:
 - `POST /api/admin/tutor-applications/<tutor_id>/approve`
 - `POST /api/admin/tutor-applications/<tutor_id>/reject`
 - `POST /api/create-checkout-session`
+- `POST /api/stripe/webhook`
 - `POST /api/redeem-session`
 - `POST /api/complete-session`
 - `GET /api/session-status/<id_>`

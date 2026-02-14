@@ -27,6 +27,7 @@ def _env_int(name, default):
 
 class BaseConfig:
     STRIPE_KEY = os.getenv("STRIPE_KEY")
+    STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET", "")
     PRICE_ID = os.getenv("PRICE_ID")
     SQLITE_CLOUD_STRING = os.getenv("SQLITE_CLOUD_STRING")
     DEBUG = False
@@ -34,8 +35,6 @@ class BaseConfig:
     PROJECT_ROOT = PROJECT_ROOT
     SPA_DIST_DIR = str(PROJECT_ROOT / "web" / "dist")
     SPA_ASSETS_DIR = str(PROJECT_ROOT / "web" / "dist" / "assets")
-    USE_SPA_FRONTEND = _env_bool("USE_SPA_FRONTEND", default=True)
-    CLEAN_LEGACY = _env_bool("CLEAN_LEGACY", default=False)
     JOB_SCHEDULER_ENABLED = _env_bool("JOB_SCHEDULER_ENABLED", default=True)
     JOB_REMINDER_POLL_SECONDS = _env_int("JOB_REMINDER_POLL_SECONDS", default=300)
     REMINDER_POLL_SECONDS = int(os.getenv("REMINDER_POLL_SECONDS", "60"))

@@ -46,10 +46,12 @@ Backend:
 
 - `POST /api/create-checkout-session`
 - v1 equivalent: `POST /api/v1/create-checkout-session`
+- `POST /api/stripe/webhook` (finalizes checkout completion and purchase-code email delivery)
 
-Legacy support:
+Flow:
 
-- `/success-order` and `/cancel-order` still exist in page routes for Stripe redirect compatibility.
+- Stripe redirects back to `/purchase-session` with query status.
+- Server-side fulfillment runs through Stripe webhook events.
 
 ## 4) Session redemption + scheduling
 

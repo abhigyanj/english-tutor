@@ -14,6 +14,6 @@ def create_checkout_session(base_url, price_id):
             }
         ],
         mode="payment",
-        success_url=base_url + "success-order?session_id={CHECKOUT_SESSION_ID}",
-        cancel_url=base_url + "cancel-order",
+        success_url=base_url + "purchase-session?status=success&session_id={CHECKOUT_SESSION_ID}",
+        cancel_url=base_url + "purchase-session?status=cancel",
     )

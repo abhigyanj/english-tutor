@@ -577,13 +577,7 @@ function PurchaseSessionPage() {
   const [copyFeedback, setCopyFeedback] = useState('')
 
   const params = new URLSearchParams(location.search)
-  let status = params.get('status')
-  if (!status && location.pathname === '/success-order') {
-    status = 'success'
-  }
-  if (!status && location.pathname === '/cancel-order') {
-    status = 'cancel'
-  }
+  const status = params.get('status')
   const sessionId = params.get('session_id')
 
   const handleCheckout = async () => {
@@ -2202,8 +2196,6 @@ function App() {
         <Route path="/new-tutor" element={<NewTutorPage />} />
         <Route path="/tutor-success" element={<NewTutorPage />} />
         <Route path="/purchase-session" element={<PurchaseSessionPage />} />
-        <Route path="/success-order" element={<PurchaseSessionPage />} />
-        <Route path="/cancel-order" element={<PurchaseSessionPage />} />
         <Route path="/redeem-session" element={<RedeemSessionPage />} />
         <Route path="/success-redeem" element={<RedeemSessionPage />} />
         <Route path="/invalid-redeem" element={<RedeemSessionPage />} />

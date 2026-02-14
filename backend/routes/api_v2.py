@@ -7,7 +7,7 @@ from backend.api.errors import register_api_error_handlers
 from backend.api.responses import error_response, success_response
 from backend.api.validation import parse_json_payload, read_required_string_fields
 from backend.domain.availability import parse_slots_from_payload, serialize_slots
-from backend.domain.order import funnel_metrics, get, order_exists, update
+from backend.domain.order import Order, email_sent, funnel_metrics, get, order_exists, store, update
 from backend.domain.session import (
     book,
     booking_exists,
@@ -18,6 +18,7 @@ from backend.domain.session import (
 from backend.domain.session_timeline import build_session_timeline
 from backend.domain.tutor import Tutor, get_tutor_by_id, get_tutors, moderate_tutor_application, tutor_exists
 from backend.domain.waitlist import build_waitlist_matches, create_waitlist_entry, get_waitlist_entry
+from backend.integrations.email_tools import send_mail
 
 from ..services.payments import create_checkout_session
 
@@ -280,6 +281,51 @@ def api_create_checkout_session():
         return error_response(str(error), code=500, error_code="CHECKOUT_SESSION_ERROR")
 
     return success_response({"checkout_url": checkout_session.url})
+
+
+@api_bp.route("/stripe/webhook", methods=["POST"])
+def api_stripe_webhook():
+    payload = request.get_data()
+    signature = request.headers.get("Stripe-Signature", "")
+    webhook_secret = current_app.config.get("STRIPE_WEBHOOK_SECRET")
+
+    if not webhook_secret:
+        current_app.logger.error("STRIPE_WEBHOOK_SECRET is not configured")
+        return "Webhook secret is not configured", 500
+
+    try:
+        event = stripe.Webhook.construct_event(payload, signature, webhook_secret)
+    except ValueError:
+        return "Invalid payload", 400
+    except stripe.error.SignatureVerificationError:
+        return "Invalid signature", 400
+
+    event_type = event.get("type")
+    if event_type not in {"checkout.session.completed", "checkout.session.async_payment_succeeded"}:
+        return "", 200
+
+    session = event.get("data", {}).get("object", {})
+    session_id = str(session.get("id") or "").strip()
+    email = str((session.get("customer_details") or {}).get("email") or "").strip()
+
+    if not session_id:
+        return "Missing session id", 400
+
+    if not order_exists(session_id):
+        store(Order(session_id, 0, 0, 0))
+
+    if email and not email_sent(session_id):
+        send_mail(
+            email,
+            "Purchase Code for 1 hour session",
+            f"The Purchase Code for the purchased session is: {session_id}",
+        )
+        order = get(session_id)
+        if order:
+            order.email_sent = 1
+            update(order)
+
+    return "", 200
 
 
 @api_bp.route("/redeem-session", methods=["POST"])

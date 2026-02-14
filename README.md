@@ -1,6 +1,6 @@
 # Tutor Website
 
-Modernized tutoring platform using a Flask backend and React + Tailwind frontend.
+Tutoring platform using a Flask backend and React + Tailwind frontend (SPA).
 
 ## Stack
 - Backend: Flask, Stripe, SQLite Cloud
@@ -12,7 +12,7 @@ Modernized tutoring platform using a Flask backend and React + Tailwind frontend
 - `backend/` — package-based backend (routes, domain, repos, services, api helpers)
 - `web/` — React frontend
 - `openapi/v1.json` — OpenAPI contract for `/api/v1/*`
-- `templates/`, `static/` — legacy Flask template/static files (kept for rollback compatibility)
+- `static/` — shared static assets (favicon, robots, sitemap)
 
 ## API Versioning + Contracts
 - Legacy API remains at `/api/*`.
@@ -34,13 +34,12 @@ Use a local `.env` file (already supported by the app). See `.env.example`.
 
 Required:
 - `STRIPE_KEY`
+- `STRIPE_WEBHOOK_SECRET`
 - `PRICE_ID`
 - `SQLITE_CLOUD_STRING`
 
 Recommended:
 - `APP_ENV=development|production|testing`
-- `USE_SPA_FRONTEND=1` (default; serves React build from Flask)
-- `CLEAN_LEGACY=0|1` (enable stricter SPA-only behavior)
 - `ADMIN_API_KEY` (required to access admin console and admin APIs)
 - `REMINDER_POLL_SECONDS=60` (background reminder interval)
 - Optional `ADMIN_API_KEY=...` (protects manual jobs endpoint)
@@ -79,16 +78,19 @@ Leave empty (unless you later add migrations/jobs).
 ### Render Environment Variables
 Set these in Render dashboard:
 - `STRIPE_KEY`
+- `STRIPE_WEBHOOK_SECRET`
 - `PRICE_ID`
 - `SQLITE_CLOUD_STRING`
 - `APP_ENV=production`
-- `USE_SPA_FRONTEND=1`
-- Optional: `CLEAN_LEGACY=1`
 
-## Rollout / Fallback Behavior
-- `USE_SPA_FRONTEND=1`: Flask serves React SPA for public routes.
-- `USE_SPA_FRONTEND=0`: fallback to legacy Jinja pages.
-- `CLEAN_LEGACY=1`: redirects legacy template-only outcomes to SPA routes.
+## Frontend Serving
+- Flask serves the built React SPA for public page routes.
+- Backend APIs remain under `/api/*` and `/api/v1/*`.
+
+## Stripe Webhook
+- Checkout completion is finalized by Stripe webhook event handling.
+- Configure Stripe webhook endpoint: `POST /api/stripe/webhook`.
+- Subscribe to at least `checkout.session.completed` (and optionally `checkout.session.async_payment_succeeded`).
 
 ## Notes
 - Do not commit `.env`.

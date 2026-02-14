@@ -17,8 +17,7 @@ It also starts the reminder background worker (`backend/services/reminders.py`).
 `backend/config.py` reads environment variables and exposes:
 
 - Stripe + DB settings (`STRIPE_KEY`, `PRICE_ID`, `SQLITE_CLOUD_STRING`)
-- SPA serving controls (`USE_SPA_FRONTEND`, `SPA_DIST_DIR`, `SPA_ASSETS_DIR`)
-- legacy control (`CLEAN_LEGACY`)
+- SPA asset locations (`SPA_DIST_DIR`, `SPA_ASSETS_DIR`)
 - job controls (`JOB_SCHEDULER_ENABLED`, `JOB_REMINDER_POLL_SECONDS`, `REMINDER_POLL_SECONDS`)
 - admin key (`ADMIN_API_KEY`)
 
@@ -27,7 +26,7 @@ It also starts the reminder background worker (`backend/services/reminders.py`).
 ### Route layer (`backend/routes/*`)
 
 - HTTP parsing, validation orchestration, and response shaping.
-- `pages.py` mixes legacy form endpoints and SPA index serving.
+- `pages.py` serves SPA entry/deep links and keeps compatibility redirects for Stripe/legacy URLs.
 - `api_v2.py` is the main API consumed by React under `/api/*`.
 - `api_v1.py` is versioned/contract-first API under `/api/v1/*`.
 
@@ -76,11 +75,11 @@ It also starts the reminder background worker (`backend/services/reminders.py`).
 6. Response helper formats JSON envelope.
 7. After-request hook logs event and attaches `X-Request-ID`.
 
-## 5) Legacy + SPA behavior
+## 5) SPA behavior
 
-- `USE_SPA_FRONTEND=1`: many page routes return SPA `index.html`.
-- `USE_SPA_FRONTEND=0`: corresponding routes render Jinja templates.
-- `CLEAN_LEGACY=1`: legacy POST handlers redirect to SPA pages instead of old form processing.
+- Public page routes return SPA `index.html`.
+- SPA assets are served from `web/dist/assets`.
+- API routes remain explicit under `/api/*` and `/api/v1/*`.
 
 ## 6) Practical debugging map
 

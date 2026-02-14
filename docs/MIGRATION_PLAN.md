@@ -10,8 +10,8 @@ Completed:
 - React SPA exists and is primary UI (`web/src/App.jsx`).
 - Core APIs for tutor/session lifecycle are implemented under `/api/*`.
 - Versioned API exists under `/api/v1/*` with OpenAPI output endpoint.
-- SPA serving is integrated via `USE_SPA_FRONTEND` config.
-- Legacy form redirects are partially controlled with `CLEAN_LEGACY`.
+- SPA-only page serving is enabled from Flask routes.
+- Legacy Jinja template files were removed.
 
 Partially complete:
 
@@ -23,14 +23,14 @@ Most public flows are implemented in React and/or API.
 
 Still important:
 
-- Legacy compatibility routes (`/success-order`, `/cancel-order`) are intentionally retained.
+- Checkout success is finalized by Stripe webhook processing (`/api/stripe/webhook`).
 - Some page behavior depends on explicit Flask routes in `pages.py` when deployed behind Flask.
 
-## 3) Feature flag behavior
+## 3) Frontend serving behavior
 
-- `USE_SPA_FRONTEND=1` (default): many public page routes serve SPA `index.html`.
-- `USE_SPA_FRONTEND=0`: those routes render Jinja templates.
-- `CLEAN_LEGACY=1`: disables legacy POST processing for selected forms by redirecting to SPA routes.
+- Public page routes serve SPA `index.html`.
+- Deep-link fallback is handled in `pages.py` for non-API paths.
+- Stripe checkout redirects directly to SPA page query-state.
 
 ## 4) Remaining migration work (high priority)
 
@@ -39,7 +39,7 @@ Still important:
 	- implement/restore `/api/admin/tutors` (+ update/delete by ID)
 	- implement/restore `/api/admin/disputes` (+ status update)
 2. Decide final strategy for SPA deep-link handling:
-	- explicit Flask route mapping vs catch-all fallback to SPA index.
+	- keep catch-all fallback to SPA index for non-API paths.
 3. Add test coverage for:
 	- core API happy paths and validation errors
 	- purchase/redeem/complete flow
@@ -58,14 +58,13 @@ Milestone B (parity):
 
 Milestone C (deprecation):
 
-- set `CLEAN_LEGACY=1` in production after parity and tests.
-- remove any remaining dead template-only routes/files.
+- remove any remaining dead legacy POST-only routes/files (if no external callers rely on them).
 
 ## 6) Deployment checklist
 
 1. Build SPA: `cd web && npm run build`
 2. Run Flask with production env flags.
-3. Verify `USE_SPA_FRONTEND`/`CLEAN_LEGACY` values.
+3. Verify `APP_ENV` and API/env credentials are configured.
 4. Smoke-test routes:
 	- public pages
 	- tutor/session flows
