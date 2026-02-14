@@ -1,86 +1,185 @@
 import os
+from datetime import datetime, timedelta, timezone
 
 import stripe
 
 from backend.repos.booking_repo import (
     booking_exists as repo_booking_exists,
+    get_bookings_for_reminders,
+    mark_reminder_sent,
     get_tutor_id_by_redeem_id,
     insert_booking,
+    get_booking_by_redeem_id,
+    get_bookings_by_tutor_id,
 )
+from backend.repos.feedback_repo import upsert_session_feedback
+from backend.domain.order import get as get_order
 from backend.domain.tutor import get_tutor_by_id, increase_hours
 from backend.integrations.email_tools import send_mail
 
 stripe.api_key = os.getenv("STRIPE_KEY")
-
+from backend.jobs import enqueue_email
 
 def booking_exists(redeem_id):
     return repo_booking_exists(redeem_id)
 
 
-def add_booking_to_db(redeem_id, tutor_id):
-    insert_booking(redeem_id, tutor_id)
+def _parse_session_start_utc(session_start, timezone_offset_minutes=None):
+    session_start = str(session_start or "").strip()
+    if not session_start:
+        raise ValueError("Session start time is required")
+
+    normalized = session_start.replace("Z", "+00:00")
+    parsed_dt = datetime.fromisoformat(normalized)
+
+    if parsed_dt.tzinfo is None:
+        if timezone_offset_minutes is None:
+            return parsed_dt.replace(tzinfo=timezone.utc)
+        return (parsed_dt + timedelta(minutes=int(timezone_offset_minutes))).replace(
+            tzinfo=timezone.utc
+        )
+
+    return parsed_dt.astimezone(timezone.utc)
+
+
+def _format_utc_for_email(session_start_utc):
+    return session_start_utc.strftime("%Y-%m-%d %H:%M UTC")
+
+
+def add_booking_to_db(redeem_id, tutor_id, session_start_utc):
+    insert_booking(redeem_id, tutor_id, session_start_utc.isoformat())
 
 
 def redeem_id_to_tutor_id(redeem_id):
     return get_tutor_id_by_redeem_id(redeem_id)
 
 
-def book(redeem_id, tutor_id, notes):
+def book(redeem_id, tutor_id, notes, session_start, timezone_offset_minutes=None):
     checkout_session = stripe.checkout.Session.retrieve(redeem_id)
     email = checkout_session.get("customer_details", {}).get("email")
     tutor = get_tutor_by_id(tutor_id)
+    session_start_utc = _parse_session_start_utc(session_start, timezone_offset_minutes)
+    session_start_label = _format_utc_for_email(session_start_utc)
 
-    send_mail(
+    enqueue_email(
         email,
-        "New session",
+        "Session booking confirmed",
         f"""
                 <p>
-                Thanks for redeeming with your id of: {redeem_id}.
+                Your session is confirmed.
+                <br>
+                Purchase code: {redeem_id}
+                <br>
+                Session start: {session_start_label}
                 <br>
                 This is a copy of your notes: {notes}.
                 <br><br>
                 The tutor's email is {tutor.email}.
                 <br>
-                We have sent the tutor and email with your email id and notes, please discuss and plan the 1 hour lesson with them.
+                We have sent the tutor your details and notes.
+                <br>
+                Reminder emails will be sent 24 hours and 1 hour before your session.
                 <br>
                 After the lesson, please complete the 'Complete Session' form on the website.
                 <br><br>
                 For help, contact us at: ibdpenglishtutor@gmail.com.</p>""",
         html=True,
+        metadata={"type": "booking_confirmation", "redeem_id": redeem_id},
     )
-    send_mail(
+    enqueue_email(
         tutor.email,
-        "New session",
+        "New session booking confirmed",
         f"""
                 <p>
                 Tutee email: {email}
                 <br>
+                Session start: {session_start_label}
+                <br>
                 Notes: {notes}.
                 <br>
                 <br>
-                Please discuss with them to arrange the session.
+                Reminder emails will be sent 24 hours and 1 hour before the session.
                 <br>
                 <br>
                 For help, contact us at: ibdpenglishtutor@gmail.com.
                 </p>
                 """,
         html=True,
+        metadata={"type": "booking_notification", "redeem_id": redeem_id, "tutor_id": tutor_id},
     )
 
-    add_booking_to_db(redeem_id, tutor_id)
+    add_booking_to_db(redeem_id, tutor_id, session_start_utc)
 
     return tutor.email
 
 
-def complete_session(redeem_id):
+def process_due_reminders(now_utc=None):
+    now_utc = now_utc or datetime.now(timezone.utc)
+    bookings = get_bookings_for_reminders()
+    reminder_count = 0
+
+    for booking in bookings:
+        try:
+            redeem_id, tutor_id, session_start_utc_raw, reminder_24_sent, reminder_1_sent = booking
+            if not session_start_utc_raw:
+                continue
+
+            session_start_utc = _parse_session_start_utc(session_start_utc_raw)
+            if session_start_utc <= now_utc:
+                continue
+
+            checkout_session = stripe.checkout.Session.retrieve(redeem_id)
+            tutee_email = checkout_session.get("customer_details", {}).get("email")
+            tutor = get_tutor_by_id(tutor_id)
+            session_start_label = _format_utc_for_email(session_start_utc)
+
+            if int(reminder_24_sent or 0) == 0 and now_utc >= session_start_utc - timedelta(hours=24):
+                enqueue_email(
+                    tutee_email,
+                    "Session reminder: 24 hours to go",
+                    f"Your tutoring session (purchase code: {redeem_id}) starts at {session_start_label}.",
+                    metadata={"type": "reminder_24", "redeem_id": redeem_id},
+                )
+                enqueue_email(
+                    tutor.email,
+                    "Session reminder: 24 hours to go",
+                    f"Your tutoring session with {tutee_email} starts at {session_start_label}.",
+                    metadata={"type": "reminder_24", "redeem_id": redeem_id, "tutor_id": tutor_id},
+                )
+                mark_reminder_sent(redeem_id, 24)
+                reminder_count += 1
+
+            if int(reminder_1_sent or 0) == 0 and now_utc >= session_start_utc - timedelta(hours=1):
+                enqueue_email(
+                    tutee_email,
+                    "Session reminder: 1 hour to go",
+                    f"Your tutoring session (purchase code: {redeem_id}) starts at {session_start_label}.",
+                    metadata={"type": "reminder_1", "redeem_id": redeem_id},
+                )
+                enqueue_email(
+                    tutor.email,
+                    "Session reminder: 1 hour to go",
+                    f"Your tutoring session with {tutee_email} starts at {session_start_label}.",
+                    metadata={"type": "reminder_1", "redeem_id": redeem_id, "tutor_id": tutor_id},
+                )
+                mark_reminder_sent(redeem_id, 1)
+                reminder_count += 1
+        except Exception:
+            continue
+
+    return reminder_count
+
+
+def complete_session(redeem_id, rating=5, note=""):
     tutor_id = redeem_id_to_tutor_id(redeem_id)
     increase_hours(tutor_id, 1)
+    upsert_session_feedback(redeem_id, rating, note)
 
     checkout_session = stripe.checkout.Session.retrieve(redeem_id)
     email = checkout_session.get("customer_details", {}).get("email")
     tutor = get_tutor_by_id(tutor_id)
 
-    send_mail(
+    enqueue_email(
         email,
         "Completed session",
         f"""
@@ -89,8 +188,9 @@ def complete_session(redeem_id):
                 <br><br>
                 For any further help, contact us at: ibdpenglishtutor@gmail.com.</p>""",
         html=True,
+        metadata={"type": "session_completed", "redeem_id": redeem_id},
     )
-    send_mail(
+    enqueue_email(
         tutor.email,
         "Completed session",
         f"""
@@ -102,4 +202,58 @@ def complete_session(redeem_id):
                 </p>
                 """,
         html=True,
+        metadata={"type": "session_completed", "redeem_id": redeem_id, "tutor_id": tutor_id},
     )
+
+
+def get_student_session_history(redeem_id):
+    order = get_order(redeem_id)
+    if not order:
+        return None
+
+    booking = get_booking_by_redeem_id(redeem_id)
+    tutor_id = booking["tutor_id"] if booking else None
+    tutor = get_tutor_by_id(tutor_id) if tutor_id else None
+
+    return {
+        "purchase_code": redeem_id,
+        "redeemed": bool(order.redeemed == 1),
+        "scheduled": bool(booking),
+        "completed": bool(order.completed == 1),
+        "session_start_utc": booking["session_start_utc"] if booking else None,
+        "tutor_id": tutor_id,
+        "tutor_name": tutor.name if tutor else None,
+        "tutor_email": tutor.email if tutor else None,
+    }
+
+
+def get_tutor_session_history(tutor_id):
+    tutor = get_tutor_by_id(tutor_id)
+    if not tutor:
+        return None
+
+    bookings = get_bookings_by_tutor_id(tutor_id)
+    sessions = []
+
+    for booking in bookings:
+        redeem_id = booking["redeem_id"]
+        order = get_order(redeem_id)
+
+        sessions.append(
+            {
+                "purchase_code": redeem_id,
+                "redeemed": bool(order and order.redeemed == 1),
+                "scheduled": True,
+                "completed": bool(order and order.completed == 1),
+                "session_start_utc": booking.get("session_start_utc"),
+            }
+        )
+
+    return {
+        "tutor_id": tutor.id,
+        "tutor_name": tutor.name,
+        "tutor_email": tutor.email,
+        "total_sessions": len(sessions),
+        "completed_sessions": sum(1 for session in sessions if session["completed"]),
+        "sessions": sessions,
+    }

@@ -1,5 +1,6 @@
 from backend.repos.order_repo import (
     get_order_row,
+    get_funnel_metrics,
     insert_order,
     is_email_sent,
     order_exists as repo_order_exists,
@@ -37,3 +38,7 @@ def order_exists(id_):
 
 def email_sent(id_):
     return is_email_sent(id_)
+
+
+def funnel_metrics():
+    return get_funnel_metrics()

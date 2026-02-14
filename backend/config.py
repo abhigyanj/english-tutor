@@ -15,6 +15,16 @@ def _env_bool(name, default=False):
     return value.strip().lower() in {"1", "true", "yes", "on"}
 
 
+def _env_int(name, default):
+    value = os.getenv(name)
+    if value is None:
+        return default
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
+
 class BaseConfig:
     STRIPE_KEY = os.getenv("STRIPE_KEY")
     PRICE_ID = os.getenv("PRICE_ID")
@@ -26,6 +36,10 @@ class BaseConfig:
     SPA_ASSETS_DIR = str(PROJECT_ROOT / "web" / "dist" / "assets")
     USE_SPA_FRONTEND = _env_bool("USE_SPA_FRONTEND", default=True)
     CLEAN_LEGACY = _env_bool("CLEAN_LEGACY", default=False)
+    JOB_SCHEDULER_ENABLED = _env_bool("JOB_SCHEDULER_ENABLED", default=True)
+    JOB_REMINDER_POLL_SECONDS = _env_int("JOB_REMINDER_POLL_SECONDS", default=300)
+    REMINDER_POLL_SECONDS = int(os.getenv("REMINDER_POLL_SECONDS", "60"))
+    ADMIN_API_KEY = os.getenv("ADMIN_API_KEY", "")
 
 
 class DevelopmentConfig(BaseConfig):

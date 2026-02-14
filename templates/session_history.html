@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+
+{% block title %}Session History{% endblock %}
+
+{% block meta_description %}View tutoring session history by Purchase Code (students) or Tutor ID (tutors), including status and completion progress.{% endblock %}
+
+{% block content %}
+<section class="container my-5 p-5 glass-card intro-hero">
+    <div class="text-center">
+        <h1 class="display-5 gradient-text mb-4 fw-bold">Session History Dashboard</h1>
+        <p class="text-secondary fs-5">
+            Students can search by Purchase Code and tutors can search by Tutor ID.
+        </p>
+    </div>
+</section>
+
+<section class="container my-4">
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="glass-card p-4 h-100">
+                <h3 class="text-primary mb-3">Student View</h3>
+                <p class="text-secondary">Enter a Purchase Code to check tutor match and session progress.</p>
+                <form id="studentHistoryForm" class="mt-3">
+                    <div class="mb-3">
+                        <label for="studentPurchaseCode" class="form-label">Purchase Code</label>
+                        <input type="text" id="studentPurchaseCode" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Get Student History</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="glass-card p-4 h-100">
+                <h3 class="text-primary mb-3">Tutor View</h3>
+                <p class="text-secondary">Enter a Tutor ID to list all booked sessions and completion status.</p>
+                <form id="tutorHistoryForm" class="mt-3">
+                    <div class="mb-3">
+                        <label for="tutorIdLookup" class="form-label">Tutor ID</label>
+                        <input type="text" id="tutorIdLookup" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Get Tutor History</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container my-4">
+    <div id="historyError" class="alert alert-danger d-none"></div>
+
+    <div id="studentResult" class="glass-card p-4 d-none"></div>
+
+    <div id="tutorResult" class="glass-card p-4 d-none mt-4"></div>
+</section>
+
+<script>
+    const studentForm = document.getElementById('studentHistoryForm');
+    const tutorForm = document.getElementById('tutorHistoryForm');
+    const errorBox = document.getElementById('historyError');
+    const studentResult = document.getElementById('studentResult');
+    const tutorResult = document.getElementById('tutorResult');
+
+    function showError(message) {
+        errorBox.textContent = message || 'Something went wrong while loading session history.';
+        errorBox.classList.remove('d-none');
+    }
+
+    function clearError() {
+        errorBox.classList.add('d-none');
+        errorBox.textContent = '';
+    }
+
+    function boolBadge(value) {
+        return value
+            ? '<span class="badge text-bg-success">Yes</span>'
+            : '<span class="badge text-bg-secondary">No</span>';
+    }
+
+    function renderStudent(data) {
+        studentResult.innerHTML = `
+            <h4 class="text-primary mb-3">Student Session Summary</h4>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <tbody>
+                        <tr><th>Purchase Code</th><td>${data.purchase_code}</td></tr>
+                        <tr><th>Tutor ID</th><td>${data.tutor_id || '-'}</td></tr>
+                        <tr><th>Tutor Name</th><td>${data.tutor_name || '-'}</td></tr>
+                        <tr><th>Tutor Email</th><td>${data.tutor_email || '-'}</td></tr>
+                        <tr><th>Session Start (UTC)</th><td>${data.session_start_utc || '-'}</td></tr>
+                        <tr><th>Redeemed</th><td>${boolBadge(data.redeemed)}</td></tr>
+                        <tr><th>Scheduled</th><td>${boolBadge(data.scheduled)}</td></tr>
+                        <tr><th>Completed</th><td>${boolBadge(data.completed)}</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        `;
+        studentResult.classList.remove('d-none');
+    }
+
+    function renderTutor(data) {
+        const rows = (data.sessions || []).map((session) => `
+            <tr>
+                <td>${session.purchase_code}</td>
+                <td>${session.session_start_utc || '-'}</td>
+                <td>${boolBadge(session.redeemed)}</td>
+                <td>${boolBadge(session.scheduled)}</td>
+                <td>${boolBadge(session.completed)}</td>
+            </tr>
+        `).join('');
+
+        tutorResult.innerHTML = `
+            <h4 class="text-primary mb-3">Tutor Session Summary</h4>
+            <div class="mb-3">
+                <strong>Tutor:</strong> ${data.tutor_name} (${data.tutor_id})<br>
+                <strong>Email:</strong> ${data.tutor_email}<br>
+                <strong>Total Sessions:</strong> ${data.total_sessions}<br>
+                <strong>Completed Sessions:</strong> ${data.completed_sessions}
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Purchase Code</th>
+                            <th>Session Start (UTC)</th>
+                            <th>Redeemed</th>
+                            <th>Scheduled</th>
+                            <th>Completed</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rows || '<tr><td colspan="5" class="text-secondary">No sessions found for this tutor.</td></tr>'}
+                    </tbody>
+                </table>
+            </div>
+        `;
+        tutorResult.classList.remove('d-none');
+    }
+
+    async function fetchHistory(url) {
+        const response = await fetch(url);
+        const payload = await response.json();
+
+        if (!response.ok || !payload.ok) {
+            throw new Error(payload?.error?.message || 'Unable to load history.');
+        }
+
+        return payload.data;
+    }
+
+    studentForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        clearError();
+        tutorResult.classList.add('d-none');
+
+        const purchaseCode = document.getElementById('studentPurchaseCode').value.trim();
+        if (!purchaseCode) {
+            showError('Purchase Code is required.');
+            return;
+        }
+
+        try {
+            const data = await fetchHistory(`/api/session-history/student/${encodeURIComponent(purchaseCode)}`);
+            renderStudent(data);
+        } catch (error) {
+            studentResult.classList.add('d-none');
+            showError(error.message);
+        }
+    });
+
+    tutorForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        clearError();
+        studentResult.classList.add('d-none');
+
+        const tutorId = document.getElementById('tutorIdLookup').value.trim();
+        if (!tutorId) {
+            showError('Tutor ID is required.');
+            return;
+        }
+
+        try {
+            const data = await fetchHistory(`/api/session-history/tutor/${encodeURIComponent(tutorId)}`);
+            renderTutor(data);
+        } catch (error) {
+            tutorResult.classList.add('d-none');
+            showError(error.message);
+        }
+    });
+</script>
+{% endblock %}

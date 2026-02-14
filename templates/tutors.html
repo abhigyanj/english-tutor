@@ -20,13 +20,25 @@
         <div class="glass-card h-100 hover-lift p-4">
           <div class="d-flex align-items-center justify-content-between mb-3">
             <div class="d-flex align-items-center gap-3">
-              <div class="avatar-initials">{{ tutor[0][0] }}</div>
+              <div class="avatar-initials">{{ tutor.name[0] }}</div>
               <div>
-                <h5 class="mb-0 text-primary fw-bold">{{ tutor[0] }}</h5>
-                <small class="text-secondary">Tutor ID: <span class="mono">{{ tutor[7] }}</span></small>
+                <h5 class="mb-0 text-primary fw-bold">{{ tutor.name }}</h5>
+                <small class="text-secondary">Tutor ID: <span class="mono">{{ tutor.id }}</span></small>
               </div>
             </div>
-            <button class="btn btn-primary btn-sm copy-id-btn" data-id="{{ tutor[7] }}">Copy ID</button>
+            <button class="btn btn-primary btn-sm copy-id-btn" data-id="{{ tutor.id }}">Copy ID</button>
+          </div>
+
+          <div class="glass-card p-3 mb-3">
+            <div class="d-flex justify-content-between align-items-center">
+              <div class="label">Profile Quality Score</div>
+              <div class="fw-bold text-primary">{{ tutor.quality.score }}/100</div>
+            </div>
+            <div class="row g-2 mt-1 small text-secondary">
+              <div class="col-12">Completeness: {{ tutor.quality.completeness }}%</div>
+              <div class="col-12">Response Rate: {{ tutor.quality.response_rate }}%</div>
+              <div class="col-12">Completion History: {{ tutor.quality.completion_history }}%</div>
+            </div>
           </div>
 
           <div class="soft-divider my-3"></div>
@@ -35,36 +47,44 @@
             <div class="col-12 col-sm-6">
               <div class="meta">
                 <div class="label">Time Zone</div>
-                <div class="value text-secondary">{{ tutor[1] }}</div>
+                <div class="value text-secondary">{{ tutor.timezone }}</div>
               </div>
             </div>
             <div class="col-12 col-sm-6">
               <div class="meta">
                 <div class="label">Current Time</div>
-                <div class="value text-secondary current-time" data-timezone="{{ tutor[1] }}"></div>
+                <div class="value text-secondary current-time" data-timezone="{{ tutor.timezone }}"></div>
               </div>
             </div>
           </div>
 
           <div class="mt-3">
             <div class="label">About</div>
-            <p class="text-secondary mb-2 clamp-3" id="about-{{ idx }}">{{ tutor[3] }}</p>
-            {% if tutor[3] and (tutor[3]|length > 220) %}
+            <p class="text-secondary mb-2 clamp-3" id="about-{{ idx }}">{{ tutor.about }}</p>
+            {% if tutor.about and (tutor.about|length > 220) %}
               <button class="btn btn-link p-0 small toggle-more" data-target="about-{{ idx }}">Show more</button>
             {% endif %}
           </div>
 
           <div class="mt-3">
             <div class="label">Message to Students</div>
-            <p class="text-secondary mb-2 clamp-3" id="msg-{{ idx }}">{{ tutor[4] }}</p>
-            {% if tutor[4] and (tutor[4]|length > 220) %}
+            <p class="text-secondary mb-2 clamp-3" id="msg-{{ idx }}">{{ tutor.content }}</p>
+            {% if tutor.content and (tutor.content|length > 220) %}
               <button class="btn btn-link p-0 small toggle-more" data-target="msg-{{ idx }}">Show more</button>
             {% endif %}
           </div>
 
           <div class="mt-3">
             <div class="label">Availability</div>
-            <p class="text-secondary mb-0">{{ tutor[6] }}</p>
+            {% if tutor.availability_slots %}
+              <ul class="text-secondary mb-0 ps-3">
+                {% for slot in tutor.availability_slots %}
+                  <li>{{ slot.day }} {{ slot.start }} - {{ slot.end }}</li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <p class="text-secondary mb-0">{{ tutor.schedule }}</p>
+            {% endif %}
           </div>
         </div>
       </div>

@@ -50,7 +50,7 @@
 ### Phase 4: Quality and scale
 - [ ] Add tests (frontend unit + backend API integration).
 - [ ] Add auth/admin moderation features.
-- [ ] Add analytics dashboard.
+- [x] Add analytics dashboard.
 - ✅ Add repository layer (`backend/repos`) and separate DB access from domain logic.
 - ✅ Add request payload validation helpers for API routes.
 
@@ -61,6 +61,7 @@
 - [x] `POST /api/create-checkout-session`
 - [x] `POST /api/redeem-session`
 - [x] `POST /api/complete-session`
+- [x] `GET /api/analytics/funnel`
 - [x] unified success/error format (`ok`, `data`, `message`, `error.code`, `error.message`)
 - [x] centralized API error handlers
 - [x] request payload validation helpers

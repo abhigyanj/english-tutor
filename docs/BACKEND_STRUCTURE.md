@@ -10,7 +10,8 @@ The backend now uses a package-based Flask architecture.
 - `backend/domain/*`: domain/business modules for orders, tutors, and sessions.
 - `backend/integrations/*`: external service adapters (email/Gmail).
 - `backend/routes/pages.py`: server-rendered page routes and legacy form redirects.
-- `backend/routes/api.py`: JSON API routes used by React frontend.
+- `backend/routes/api_v2.py`: primary JSON API routes used by the React frontend.
+- `backend/routes/api_v1.py`: legacy/compatibility API surface retained during migration.
 - `backend/services/payments.py`: Stripe setup and checkout-session creation helper.
 - `app.py`: lightweight entrypoint that imports `create_app()`.
 

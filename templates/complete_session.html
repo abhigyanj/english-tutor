@@ -14,18 +14,96 @@
     </div>
 </section>
 
+{% include '_form_feedback.html' %}
+
 
 <div class="container mt-5">
     <form action="/complete-session" method="POST" class="form-padding">
         <div class="mb-3">
             <label for="id" class="form-label">Purchase Code:</label>
-            <input type="text" id="id" name="id" required class="form-control">
+            <input type="text" id="id" name="id" required class="form-control" autocomplete="off" spellcheck="false" placeholder="Enter your purchase code">
+            <small id="complete-code-hint" class="text-secondary d-block mt-1">Format: <span class="mono">cs_test_...</span> or <span class="mono">cs_live_...</span></small>
+            <small id="complete-code-feedback" class="text-danger d-none mt-1">Invalid code format. Use the full Purchase Code from your email.</small>
         </div>
+        
+            <div class="mb-3">
+                <label for="rating" class="form-label">Session Rating (1-5):</label>
+                <select id="rating" name="rating" required class="form-control">
+                    <option value="" disabled selected>Select a rating</option>
+                    <option value="1">1 - Poor</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5 - Excellent</option>
+                </select>
+            </div>
+        
+            <div class="mb-3">
+                <label for="note" class="form-label">Feedback Note (optional):</label>
+                <textarea id="note" name="note" rows="4" class="form-control" placeholder="Share anything helpful about your session..."></textarea>
+            </div>
 
         <div class="text-center px-3">
             <button type="submit" class="btn btn-primary">Submit</button>
+            <p class="mt-2 mb-0">
+                <a href="/session-status" class="btn btn-link">Track Session Status</a>
+            </p>
         </div>
     </form>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const completeForm = document.querySelector('form[action="/complete-session"]');
+        const codeInput = document.getElementById('id');
+        const codeFeedback = document.getElementById('complete-code-feedback');
+        const codePattern = /^cs_(test|live)_[A-Za-z0-9]+$/;
+
+        if (!completeForm || !codeInput || !codeFeedback) {
+            return;
+        }
+
+        function validateCode(showError) {
+            const code = (codeInput.value || '').trim();
+
+            if (!code) {
+                codeInput.classList.remove('is-invalid');
+                codeInput.setCustomValidity('');
+                codeFeedback.classList.add('d-none');
+                return true;
+            }
+
+            const valid = codePattern.test(code);
+            if (!valid && showError) {
+                codeInput.classList.add('is-invalid');
+                codeInput.setCustomValidity('Invalid Purchase Code format');
+                codeFeedback.classList.remove('d-none');
+            } else {
+                codeInput.classList.remove('is-invalid');
+                codeInput.setCustomValidity('');
+                codeFeedback.classList.add('d-none');
+            }
+
+            return valid;
+        }
+
+        codeInput.addEventListener('input', function () {
+            codeInput.value = codeInput.value.trim();
+            validateCode(false);
+        });
+
+        codeInput.addEventListener('blur', function () {
+            validateCode(true);
+        });
+
+        completeForm.addEventListener('submit', function (event) {
+            codeInput.value = codeInput.value.trim();
+            const valid = validateCode(true);
+            if (!valid) {
+                event.preventDefault();
+            }
+        });
+    });
+</script>
 
 {% endblock %}

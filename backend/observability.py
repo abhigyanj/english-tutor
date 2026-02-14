@@ -2,7 +2,7 @@ import json
 import time
 import uuid
 
-from flask import g, request
+from flask import current_app, g, request
 
 
 def register_request_observability(app):
@@ -35,3 +35,16 @@ def register_request_observability(app):
             response.headers["X-Request-ID"] = request_id
 
         return response
+
+
+def log_action_event(action, status="success", details=None):
+    event = {
+        "event": "action",
+        "action": action,
+        "status": status,
+        "request_id": getattr(g, "request_id", None),
+        "path": getattr(request, "path", None),
+        "method": getattr(request, "method", None),
+        "details": details or {},
+    }
+    current_app.logger.info(json.dumps(event))

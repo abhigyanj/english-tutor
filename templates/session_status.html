@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Session Status{% endblock %}
+
+{% block meta_description %}Track your session progress from purchased to redeemed, scheduled, and completed using your Purchase Code.{% endblock %}
+
+{% block content %}
+<section class="container my-5 p-5 glass-card intro-hero">
+    <div class="text-center">
+        <h1 class="display-5 gradient-text mb-4 fw-bold">Session Status</h1>
+        <p class="text-secondary fs-5">
+            Enter your Purchase Code to view the timeline for your session
+        </p>
+    </div>
+</section>
+
+<div class="container my-5">
+    <form action="/session-status" method="POST" class="glass-card p-4">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-9">
+                <label for="id" class="form-label text-primary">Purchase Code</label>
+                <input type="text" id="id" name="id" value="{{ purchase_code or '' }}" required class="form-control" placeholder="Enter your purchase code">
+                <small class="text-secondary d-block mt-1">Format: <span class="mono">cs_test_...</span> or <span class="mono">cs_live_...</span></small>
+                <small id="status-code-feedback" class="text-danger d-none mt-1">Invalid code format. Use the full Purchase Code from your email.</small>
+            </div>
+            <div class="col-md-3 d-grid">
+                <button type="submit" class="btn btn-primary">Check Status</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+{% if error %}
+<div class="container my-4">
+    <div class="alert alert-danger glass-card text-center">
+        {{ error }}
+    </div>
+</div>
+{% endif %}
+
+{% if timeline %}
+<div class="container my-4">
+    <section class="glass-card p-4">
+        <h2 class="text-primary mb-2">Timeline for {{ purchase_code }}</h2>
+        <p class="text-secondary mb-4">Current status: <strong>{{ timeline.current_state|capitalize }}</strong></p>
+
+        <ol class="status-timeline" aria-label="Session status timeline">
+            {% for step in timeline.steps %}
+            <li class="status-timeline-item {% if step.complete %}is-complete{% endif %} {% if timeline.current_state == step.state %}is-current{% endif %}">
+                <div class="status-marker" aria-hidden="true"></div>
+                <div class="status-content">
+                    <h3 class="status-label">{{ step.label }}</h3>
+                    <p class="status-value mb-0">
+                        {% if timeline.current_state == step.state %}
+                            Current Step
+                        {% elif step.complete %}
+                            Complete
+                        {% else %}
+                            Pending
+                        {% endif %}
+                    </p>
+                </div>
+            </li>
+            {% endfor %}
+        </ol>
+    </section>
+</div>
+{% endif %}
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.querySelector('form[action="/session-status"]');
+        const codeInput = document.getElementById('id');
+        const feedback = document.getElementById('status-code-feedback');
+        const codePattern = /^cs_(test|live)_[A-Za-z0-9]+$/;
+
+        if (!form || !codeInput || !feedback) {
+            return;
+        }
+
+        function validate(showError) {
+            const code = (codeInput.value || '').trim();
+            if (!code) {
+                codeInput.classList.remove('is-invalid');
+                codeInput.setCustomValidity('');
+                feedback.classList.add('d-none');
+                return true;
+            }
+
+            const valid = codePattern.test(code);
+            if (!valid && showError) {
+                codeInput.classList.add('is-invalid');
+                codeInput.setCustomValidity('Invalid Purchase Code format');
+                feedback.classList.remove('d-none');
+            } else {
+                codeInput.classList.remove('is-invalid');
+                codeInput.setCustomValidity('');
+                feedback.classList.add('d-none');
+            }
+            return valid;
+        }
+
+        codeInput.addEventListener('input', function () {
+            codeInput.value = codeInput.value.trim();
+            validate(false);
+        });
+
+        codeInput.addEventListener('blur', function () {
+            validate(true);
+        });
+
+        form.addEventListener('submit', function (event) {
+            codeInput.value = codeInput.value.trim();
+            const valid = validate(true);
+            if (!valid) {
+                event.preventDefault();
+            }
+        });
+    });
+</script>
+
+{% endblock %}

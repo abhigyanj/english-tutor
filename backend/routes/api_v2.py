@@ -1,0 +1,447 @@
+import random
+
+import stripe
+from flask import Blueprint, current_app, request
+
+from backend.api.errors import register_api_error_handlers
+from backend.api.responses import error_response, success_response
+from backend.api.validation import parse_json_payload, read_required_string_fields
+from backend.domain.availability import parse_slots_from_payload, serialize_slots
+from backend.domain.order import funnel_metrics, get, order_exists, update
+from backend.domain.session import (
+    book,
+    booking_exists,
+    complete_session,
+    get_student_session_history,
+    get_tutor_session_history,
+)
+from backend.domain.session_timeline import build_session_timeline
+from backend.domain.tutor import Tutor, get_tutor_by_id, get_tutors, moderate_tutor_application, tutor_exists
+from backend.domain.waitlist import build_waitlist_matches, create_waitlist_entry, get_waitlist_entry
+
+from ..services.payments import create_checkout_session
+
+api_bp = Blueprint("api", __name__, url_prefix="/api")
+register_api_error_handlers(api_bp)
+
+
+@api_bp.route("/health")
+def api_health():
+    return success_response({"status": "ok"})
+
+
+@api_bp.route("/tutors")
+def api_tutors():
+    tutors = [
+        {
+            "name": tutor.name,
+            "timezone": tutor.timezone,
+            "email": tutor.email,
+            "about": tutor.about,
+            "content": tutor.content,
+            "schedule": tutor.availability_text,
+            "availability_slots": tutor.availability_slots,
+            "id": tutor.id,
+            "quality": tutor.quality,
+        }
+        for tutor in get_tutors()
+    ]
+    return success_response({"tutors": tutors})
+
+
+@api_bp.route("/tutors/<tutor_id>", methods=["GET"])
+def api_tutor_by_id(tutor_id):
+    tutor = get_tutor_by_id(tutor_id)
+    if not tutor:
+        return error_response("Tutor not found", code=404, error_code="TUTOR_NOT_FOUND")
+
+    return success_response(
+        {
+            "tutor": {
+                "name": tutor.name,
+                "timezone": tutor.timezone,
+                "email": tutor.email,
+                "about": tutor.about,
+                "content": tutor.content,
+                "schedule": tutor.availability_text,
+                "availability_slots": tutor.availability_slots,
+                "id": tutor.id,
+                "status": tutor.status,
+                "quality": tutor.quality,
+            }
+        }
+    )
+
+
+@api_bp.route("/tutors", methods=["POST"])
+def api_new_tutor():
+    payload, payload_error = parse_json_payload(request)
+    if payload_error:
+        return payload_error
+
+    values, values_error = read_required_string_fields(
+        payload,
+        ["name", "timezone", "email", "about", "content"],
+    )
+    if values_error:
+        return values_error
+
+    name = values["name"]
+    timezone = values["timezone"]
+    email = values["email"]
+    about = values["about"]
+    content = values["content"]
+
+    try:
+        availability_slots = parse_slots_from_payload(payload)
+    except ValueError as error:
+        return error_response(str(error), code=400, error_code="VALIDATION_ERROR")
+
+    if availability_slots is None:
+        schedule_fallback = str(payload.get("schedule") or "").strip()
+        if not schedule_fallback:
+            return error_response(
+                "Missing required fields.",
+                code=400,
+                error_code="VALIDATION_ERROR",
+                details={"missing": ["availability_slots"]},
+            )
+        schedule = schedule_fallback
+    else:
+        schedule = serialize_slots(availability_slots)
+
+    if timezone[0] not in {"-", "+"}:
+        timezone = f"+{timezone}"
+
+    tutor_id = random.randint(1000000, 9999999)
+
+    Tutor(
+        name,
+        f"UTC{timezone}",
+        email,
+        about,
+        content,
+        0,
+        schedule,
+        tutor_id,
+        "pending",
+    ).store()
+
+    return success_response(
+        {
+            "tutor_id": tutor_id,
+            "status": "pending",
+        },
+        message="Tutor application submitted successfully and is pending review.",
+        code=201,
+    )
+
+
+@api_bp.route("/waitlist", methods=["POST"])
+def api_waitlist_create():
+    payload, payload_error = parse_json_payload(request)
+    if payload_error:
+        return payload_error
+
+    values, values_error = read_required_string_fields(payload, ["name", "email", "timezone"])
+    if values_error:
+        return values_error
+
+    try:
+        availability_slots = parse_slots_from_payload(payload)
+    except ValueError as error:
+        return error_response(str(error), code=400, error_code="VALIDATION_ERROR")
+
+    if availability_slots is None:
+        return error_response(
+            "Missing required fields.",
+            code=400,
+            error_code="VALIDATION_ERROR",
+            details={"missing": ["availability_slots"]},
+        )
+
+    notes = str(payload.get("notes") or "").strip()
+
+    try:
+        entry = create_waitlist_entry(
+            values["name"],
+            values["email"],
+            values["timezone"],
+            availability_slots,
+            notes,
+        )
+        matches = build_waitlist_matches(entry)
+    except ValueError as error:
+        return error_response(str(error), code=400, error_code="VALIDATION_ERROR")
+
+    return success_response(
+        {
+            "waitlist_entry": {
+                "id": entry.id,
+                "name": entry.name,
+                "email": entry.email,
+                "timezone": entry.timezone,
+                "availability_slots": entry.availability_slots,
+                "notes": entry.notes,
+                "status": entry.status,
+                "created_at": entry.created_at,
+            },
+            "matches": matches,
+        },
+        message="Added to waitlist and generated tutor matches.",
+        code=201,
+    )
+
+
+@api_bp.route("/waitlist/<entry_id>/matches", methods=["GET"])
+def api_waitlist_matches(entry_id):
+    entry = get_waitlist_entry(entry_id)
+    if not entry:
+        return error_response("Waitlist entry not found.", code=404, error_code="WAITLIST_NOT_FOUND")
+
+    try:
+        matches = build_waitlist_matches(entry)
+    except ValueError as error:
+        return error_response(str(error), code=400, error_code="VALIDATION_ERROR")
+
+    return success_response(
+        {
+            "waitlist_entry": {
+                "id": entry.id,
+                "name": entry.name,
+                "email": entry.email,
+                "timezone": entry.timezone,
+                "availability_slots": entry.availability_slots,
+                "notes": entry.notes,
+                "status": entry.status,
+                "created_at": entry.created_at,
+            },
+            "matches": matches,
+        }
+    )
+
+
+@api_bp.route("/admin/tutor-applications", methods=["GET"])
+def api_tutor_applications():
+    status = (request.args.get("status") or "pending").strip().lower()
+    allowed = {"pending", "approved", "rejected"}
+    if status not in allowed:
+        return error_response("Invalid status filter", code=400, error_code="INVALID_STATUS")
+
+    tutors = [
+        {
+            "name": tutor.name,
+            "timezone": tutor.timezone,
+            "email": tutor.email,
+            "about": tutor.about,
+            "content": tutor.content,
+            "schedule": tutor.availability_text,
+            "availability_slots": tutor.availability_slots,
+            "id": tutor.id,
+            "status": tutor.status,
+        }
+        for tutor in get_tutors(status=status)
+    ]
+
+    return success_response({"status": status, "tutors": tutors})
+
+
+def _api_moderate_tutor(tutor_id, status):
+    tutor = get_tutor_by_id(tutor_id, status=None)
+    if not tutor:
+        return error_response("Tutor not found", code=404, error_code="TUTOR_NOT_FOUND")
+
+    moderate_tutor_application(tutor_id, status)
+    return success_response(
+        {
+            "tutor_id": tutor_id,
+            "status": status,
+        },
+        message=f"Tutor application {status}",
+    )
+
+
+@api_bp.route("/admin/tutor-applications/<tutor_id>/approve", methods=["POST"])
+def api_approve_tutor(tutor_id):
+    return _api_moderate_tutor(tutor_id, "approved")
+
+
+@api_bp.route("/admin/tutor-applications/<tutor_id>/reject", methods=["POST"])
+def api_reject_tutor(tutor_id):
+    return _api_moderate_tutor(tutor_id, "rejected")
+
+
+@api_bp.route("/create-checkout-session", methods=["POST"])
+def api_create_checkout_session():
+    try:
+        checkout_session = create_checkout_session(request.host_url, current_app.config.get("PRICE_ID"))
+    except Exception as error:
+        current_app.logger.exception("Checkout session creation failed")
+        return error_response(str(error), code=500, error_code="CHECKOUT_SESSION_ERROR")
+
+    return success_response({"checkout_url": checkout_session.url})
+
+
+@api_bp.route("/redeem-session", methods=["POST"])
+def api_redeem_session():
+    payload, payload_error = parse_json_payload(request)
+    if payload_error:
+        return payload_error
+
+    values, values_error = read_required_string_fields(payload, ["id", "tutor_id", "session_start"])
+    if values_error:
+        return values_error
+
+    id_ = values["id"]
+    tutor_id = values["tutor_id"]
+    session_start = values["session_start"]
+    notes = str(payload.get("notes") or "").strip()
+    timezone_offset_minutes = payload.get("timezone_offset_minutes")
+
+    if not order_exists(id_):
+        return error_response("Invalid Redeem ID", code=400, error_code="INVALID_REDEEM_ID")
+
+    if not tutor_exists(tutor_id):
+        return error_response("Invalid Tutor ID", code=400, error_code="INVALID_TUTOR_ID")
+
+    order = get(id_)
+    if order.redeemed == 1:
+        return error_response("Already Redeemed", code=400, error_code="ALREADY_REDEEMED")
+
+    try:
+        tutor_email = book(id_, tutor_id, notes, session_start, timezone_offset_minutes)
+    except stripe.error.InvalidRequestError:
+        return error_response("Invalid Purchase Code", code=400, error_code="INVALID_PURCHASE_CODE")
+    except Exception as error:
+        current_app.logger.exception("Redeem session failed")
+        return error_response(str(error), code=500, error_code="REDEEM_SESSION_ERROR")
+
+    order.redeemed = 1
+    update(order)
+
+    timeline = build_session_timeline(order, scheduled=booking_exists(id_))
+
+    return success_response(
+        {
+            "tutor_email": tutor_email,
+            "purchase_code": id_,
+            "tutor_id": tutor_id,
+            "timeline": timeline,
+        },
+        message="Successfully redeemed",
+    )
+
+
+@api_bp.route("/complete-session", methods=["POST"])
+def api_complete_session():
+    payload, payload_error = parse_json_payload(request)
+    if payload_error:
+        return payload_error
+
+    values, values_error = read_required_string_fields(payload, ["id", "rating"])
+    if values_error:
+        return values_error
+
+    id_ = values["id"]
+    note = str(payload.get("note") or payload.get("notes") or "").strip()
+
+    try:
+        rating = int(values["rating"])
+    except ValueError:
+        return error_response("Rating must be an integer between 1 and 5", code=400, error_code="INVALID_RATING")
+
+    if rating < 1 or rating > 5:
+        return error_response("Rating must be between 1 and 5", code=400, error_code="INVALID_RATING")
+
+    if not booking_exists(id_):
+        return error_response("Invalid Purchase Code", code=400, error_code="INVALID_PURCHASE_CODE")
+
+    order = get(id_)
+    if order.completed == 1:
+        return error_response("Already Completed", code=400, error_code="ALREADY_COMPLETED")
+
+    try:
+        complete_session(id_, rating, note)
+    except stripe.error.InvalidRequestError:
+        return error_response("Invalid Purchase Code", code=400, error_code="INVALID_PURCHASE_CODE")
+    except Exception as error:
+        current_app.logger.exception("Complete session failed")
+        return error_response(str(error), code=500, error_code="COMPLETE_SESSION_ERROR")
+
+    order.completed = 1
+    update(order)
+
+    timeline = build_session_timeline(order, scheduled=booking_exists(id_))
+
+    return success_response(
+        {
+            "purchase_code": id_,
+            "timeline": timeline,
+        },
+        message="Successfully completed session",
+    )
+
+
+@api_bp.route("/session-status/<id_>", methods=["GET"])
+def api_session_status(id_):
+    if not id_ or not order_exists(id_):
+        return error_response("Invalid Purchase Code", code=404, error_code="INVALID_PURCHASE_CODE")
+
+    order = get(id_)
+    timeline = build_session_timeline(order, scheduled=booking_exists(id_))
+
+    return success_response(
+        {
+            "purchase_code": id_,
+            "current_state": timeline["current_state"],
+            "steps": timeline["steps"],
+        }
+    )
+
+
+@api_bp.route("/analytics/funnel", methods=["GET"])
+def api_analytics_funnel():
+    metrics = funnel_metrics()
+
+    purchased = metrics["purchased"]
+    redeemed = metrics["redeemed"]
+    completed = metrics["completed"]
+
+    purchase_to_redeem = round((redeemed / purchased) * 100, 2) if purchased else 0.0
+    redeem_to_complete = round((completed / redeemed) * 100, 2) if redeemed else 0.0
+    purchase_to_complete = round((completed / purchased) * 100, 2) if purchased else 0.0
+
+    return success_response(
+        {
+            "counts": metrics,
+            "rates": {
+                "purchase_to_redeem": purchase_to_redeem,
+                "redeem_to_complete": redeem_to_complete,
+                "purchase_to_complete": purchase_to_complete,
+            },
+            "drop_off": {
+                "purchase_to_redeem": purchased - redeemed,
+                "redeem_to_complete": redeemed - completed,
+            },
+        }
+    )
+
+
+@api_bp.route("/session-history/student/<purchase_code>", methods=["GET"])
+def api_student_session_history(purchase_code):
+    history = get_student_session_history(purchase_code)
+
+    if not history:
+        return error_response("Invalid Purchase Code", code=404, error_code="INVALID_PURCHASE_CODE")
+
+    return success_response(history)
+
+
+@api_bp.route("/session-history/tutor/<tutor_id>", methods=["GET"])
+def api_tutor_session_history(tutor_id):
+    history = get_tutor_session_history(tutor_id)
+
+    if not history:
+        return error_response("Invalid Tutor ID", code=404, error_code="INVALID_TUTOR_ID")
+
+    return success_response(history)

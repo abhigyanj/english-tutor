@@ -15,6 +15,8 @@
     </div>
 </section>
 
+{% include '_form_feedback.html' %}
+
 <div class="container my-5">
     <form action="/new-tutor" method="POST" class="glass-card p-5 hover-lift">        
         <div class="row">
@@ -46,8 +48,36 @@
         </div>
         
         <div class="mb-4">
-            <label for="schedule" class="form-label text-primary">Schedule & Availability:</label>
-            <textarea id="schedule" name="schedule" required class="form-control" rows="4" placeholder="What days and times of the week are you available?"></textarea>
+            <label class="form-label text-primary">Availability Slots:</label>
+            <div id="availability-slots" class="d-flex flex-column gap-2">
+                <div class="row g-2 align-items-end availability-slot-row">
+                    <div class="col-md-4">
+                        <label class="form-label small text-secondary mb-1">Day</label>
+                        <select name="availability_day[]" class="form-select" required>
+                            <option value="Monday">Monday</option>
+                            <option value="Tuesday">Tuesday</option>
+                            <option value="Wednesday">Wednesday</option>
+                            <option value="Thursday">Thursday</option>
+                            <option value="Friday">Friday</option>
+                            <option value="Saturday">Saturday</option>
+                            <option value="Sunday">Sunday</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small text-secondary mb-1">Start</label>
+                        <input type="time" name="availability_start[]" class="form-control" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small text-secondary mb-1">End</label>
+                        <input type="time" name="availability_end[]" class="form-control" required>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="button" class="btn btn-outline-secondary w-100 remove-slot-btn">Remove</button>
+                    </div>
+                </div>
+            </div>
+            <button type="button" id="add-slot-btn" class="btn btn-outline-primary btn-sm mt-3">Add Slot</button>
+            <small class="text-secondary d-block mt-2">Add one or more weekly slots using day and 24-hour start/end times.</small>
         </div>
         
         <div class="text-center">
@@ -60,5 +90,71 @@
         </div>
     </form>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const slotsContainer = document.getElementById('availability-slots');
+        const addSlotBtn = document.getElementById('add-slot-btn');
+
+        function createSlotRow() {
+            const row = document.createElement('div');
+            row.className = 'row g-2 align-items-end availability-slot-row';
+            row.innerHTML = `
+                <div class="col-md-4">
+                    <label class="form-label small text-secondary mb-1">Day</label>
+                    <select name="availability_day[]" class="form-select" required>
+                        <option value="Monday">Monday</option>
+                        <option value="Tuesday">Tuesday</option>
+                        <option value="Wednesday">Wednesday</option>
+                        <option value="Thursday">Thursday</option>
+                        <option value="Friday">Friday</option>
+                        <option value="Saturday">Saturday</option>
+                        <option value="Sunday">Sunday</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small text-secondary mb-1">Start</label>
+                    <input type="time" name="availability_start[]" class="form-control" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small text-secondary mb-1">End</label>
+                    <input type="time" name="availability_end[]" class="form-control" required>
+                </div>
+                <div class="col-md-2">
+                    <button type="button" class="btn btn-outline-secondary w-100 remove-slot-btn">Remove</button>
+                </div>
+            `;
+            return row;
+        }
+
+        function updateRemoveButtons() {
+            const rows = slotsContainer.querySelectorAll('.availability-slot-row');
+            rows.forEach((row, index) => {
+                const btn = row.querySelector('.remove-slot-btn');
+                btn.disabled = rows.length === 1;
+                if (rows.length === 1 && index === 0) {
+                    btn.title = 'At least one slot is required';
+                } else {
+                    btn.title = '';
+                }
+            });
+        }
+
+        addSlotBtn.addEventListener('click', function () {
+            slotsContainer.appendChild(createSlotRow());
+            updateRemoveButtons();
+        });
+
+        slotsContainer.addEventListener('click', function (event) {
+            if (!event.target.classList.contains('remove-slot-btn')) return;
+            const rows = slotsContainer.querySelectorAll('.availability-slot-row');
+            if (rows.length <= 1) return;
+            event.target.closest('.availability-slot-row')?.remove();
+            updateRemoveButtons();
+        });
+
+        updateRemoveButtons();
+    });
+</script>
 
 {% endblock %}
