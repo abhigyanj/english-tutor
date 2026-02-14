@@ -1,6 +1,7 @@
 # flask libs
 gunicorn
 flask
+python-dotenv
 
 # payment lib
 stripe
