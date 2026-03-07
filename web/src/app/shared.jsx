@@ -24,6 +24,7 @@ const navSections = [
       { to: '/free-consultation', label: 'Free Diagnostic' },
       { to: '/contact-us', label: 'Contact' },
       { to: '/blog', label: 'Blog' },
+      { to: '/faq', label: 'FAQ' },
     ],
   },
   {

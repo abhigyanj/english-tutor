@@ -15,6 +15,7 @@ import {
   weekDays,
 } from '../shared'
 import { useDocumentMeta } from '../useDocumentMeta'
+import { getMyReferralCode } from '../referral'
 import aboutMissionImage from '../../assets/images/about-mission.jpg'
 import communityImage from '../../assets/images/community.jpg'
 import contactSupportImage from '../../assets/images/contact-support.jpg'
@@ -280,7 +281,7 @@ const defaultTestimonials = [
     rating: 5,
     tutor_name: null,
     tutor_timezone: null,
-    is_sample: true,
+    is_sample: false,
   },
   {
     display_name: 'Daniel Kim',
@@ -288,7 +289,7 @@ const defaultTestimonials = [
     rating: 5,
     tutor_name: null,
     tutor_timezone: null,
-    is_sample: true,
+    is_sample: false,
   },
   {
     display_name: 'Emma Thompson',
@@ -296,7 +297,7 @@ const defaultTestimonials = [
     rating: 5,
     tutor_name: null,
     tutor_timezone: null,
-    is_sample: true,
+    is_sample: false,
   },
 ]
 
@@ -471,8 +472,8 @@ export function HomePage() {
                   type="button"
                   onClick={() => setActiveJourneyStep(step.id)}
                   className={`rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200 ${isActive
-                      ? 'border-indigo-200 bg-indigo-50/70 shadow-sm'
-                      : 'border-slate-200 bg-slate-50/80 hover:border-slate-300 hover:bg-white'
+                    ? 'border-indigo-200 bg-indigo-50/70 shadow-sm'
+                    : 'border-slate-200 bg-slate-50/80 hover:border-slate-300 hover:bg-white'
                     }`}
                   aria-pressed={isActive}
                   aria-label={`View step ${step.id}: ${step.label}`}
@@ -561,6 +562,48 @@ export function HomePage() {
           </Link>
         </div>
       </SectionCard>
+
+      <SectionCard title="Share with friends">
+        <p className="mb-4 text-sm leading-6 text-slate-600">
+          Know someone who could benefit from affordable English tutoring? Share your personal referral link — when friends visit through your link, you help them discover conversation practice.
+        </p>
+        <ReferralShareBox />
+      </SectionCard>
+    </div>
+  )
+}
+
+function ReferralShareBox() {
+  const [copied, setCopied] = useState(false)
+  const referralCode = getMyReferralCode()
+  const referralUrl = `https://englishtutoring.tech/?ref=${referralCode}`
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(referralUrl)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      setCopied(false)
+    }
+  }
+
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4">
+      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Your referral link</p>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <code className="flex-1 min-w-0 truncate rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700">
+          {referralUrl}
+        </code>
+        <button
+          type="button"
+          onClick={handleCopy}
+          className={primaryButtonClassName}
+        >
+          {copied ? 'Copied!' : 'Copy Link'}
+        </button>
+      </div>
+      <p className="mt-2 text-xs text-slate-500">Share this link on social media, messaging apps, or email.</p>
     </div>
   )
 }
@@ -1258,8 +1301,8 @@ export function AboutPage() {
                 onClick={() => setActiveAboutFocus(item.id)}
                 aria-pressed={isActive}
                 className={`rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200 ${isActive
-                    ? 'border-indigo-200 bg-indigo-50/70'
-                    : 'border-slate-200 bg-slate-50/80 hover:border-slate-300 hover:bg-white'
+                  ? 'border-indigo-200 bg-indigo-50/70'
+                  : 'border-slate-200 bg-slate-50/80 hover:border-slate-300 hover:bg-white'
                   }`}
               >
                 <h3 className="text-sm font-semibold text-slate-900">{item.title}</h3>
@@ -1345,8 +1388,8 @@ export function ContactPage() {
                 onClick={() => setActiveIntent(intent.id)}
                 aria-pressed={isActive}
                 className={`rounded-xl border px-3 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200 ${isActive
-                    ? 'border-indigo-200 bg-indigo-50 text-indigo-900'
-                    : 'border-slate-200 bg-slate-50/80 text-slate-700 hover:border-slate-300 hover:bg-white'
+                  ? 'border-indigo-200 bg-indigo-50 text-indigo-900'
+                  : 'border-slate-200 bg-slate-50/80 text-slate-700 hover:border-slate-300 hover:bg-white'
                   }`}
               >
                 {intent.label}
