@@ -1358,7 +1358,7 @@ export function ContactPage() {
   const [activeIntent, setActiveIntent] = useState('session')
   const [copiedEmail, setCopiedEmail] = useState(false)
   const selectedIntent = contactIntents.find((intent) => intent.id === activeIntent) || contactIntents[0]
-  const intentEmailHref = `mailto:tokyowind420@gmail.com?subject=${encodeURIComponent(selectedIntent.subject)}`
+  const intentEmailHref = `mailto:support@englishtutoring.tech?subject=${encodeURIComponent(selectedIntent.subject)}`
 
   return (
     <div className="space-y-6">
@@ -1400,7 +1400,7 @@ export function ContactPage() {
         <p className="mb-3 text-sm text-slate-600">For questions about sessions, payments, or tutoring support, contact us:</p>
         <p className="text-lg font-semibold text-slate-900">
           <a href={intentEmailHref} className="text-slate-900 underline decoration-slate-300 underline-offset-4 hover:decoration-slate-700">
-            tokyowind420@gmail.com
+            support@englishtutoring.tech
           </a>
         </p>
         <p className="mt-2 rounded-xl border border-indigo-100 bg-indigo-50/50 px-3 py-2 text-sm text-slate-700">{selectedIntent.detail}</p>
@@ -1410,7 +1410,7 @@ export function ContactPage() {
             type="button"
             className={secondaryButtonClassName}
             onClick={async () => {
-              await navigator.clipboard.writeText('tokyowind420@gmail.com')
+              await navigator.clipboard.writeText('support@englishtutoring.tech')
               setCopiedEmail(true)
               setTimeout(() => setCopiedEmail(false), 1200)
             }}
@@ -1446,8 +1446,8 @@ export function DisclosurePage() {
           <p><span className="font-semibold">Phone Number:</span> We will disclose without delay if requested.</p>
           <p>
             <span className="font-semibold">Email Address:</span>{' '}
-            <a href="mailto:tokyowind420@gmail.com" className="font-medium text-slate-900 underline decoration-slate-300 underline-offset-4 hover:decoration-slate-700">
-              tokyowind420@gmail.com
+            <a href="mailto:support@englishtutoring.tech" className="font-medium text-slate-900 underline decoration-slate-300 underline-offset-4 hover:decoration-slate-700">
+              support@englishtutoring.tech
             </a>
           </p>
           <p><span className="font-semibold">Head of Operations:</span> Vaibhav Kumar</p>
