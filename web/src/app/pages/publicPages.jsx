@@ -274,44 +274,48 @@ const tutorTrustSignals = [
 
 const defaultTestimonials = [
   {
-    display_name: 'A recent student',
-    quote: 'Students who complete a session can now choose to publish a short testimonial here. This section is ready for real reviews as they come in.',
+    display_name: 'Example student profile',
+    quote: 'A student preparing for IB English might use sessions to practise speaking answers out loud, tighten analysis, and build more confidence before class discussions or oral assessments.',
     rating: 5,
     tutor_name: null,
     tutor_timezone: null,
+    is_sample: true,
+  },
+  {
+    display_name: 'Example conversation learner',
+    quote: 'A learner focused on fluency might book regular sessions to get comfortable speaking without freezing, improve pronunciation, and get gentle corrections in real time.',
+    rating: 5,
+    tutor_name: null,
+    tutor_timezone: null,
+    is_sample: true,
+  },
+  {
+    display_name: 'Example writing support student',
+    quote: 'A student who already understands the material but struggles to express ideas clearly might use tutoring for essay structure, sentence clarity, and more confident written responses.',
+    rating: 5,
+    tutor_name: null,
+    tutor_timezone: null,
+    is_sample: true,
   },
 ]
 
 export function HomePage() {
   const [activeJourneyStep, setActiveJourneyStep] = useState(1)
   const activeJourney = homeJourneySteps.find((step) => step.id === activeJourneyStep) || homeJourneySteps[0]
-  const [homepageStats, setHomepageStats] = useState({ tutorCount: 0, completedSessions: 0 })
   const [testimonials, setTestimonials] = useState([])
   const [testimonialsLoading, setTestimonialsLoading] = useState(true)
+  const [hasLiveTestimonials, setHasLiveTestimonials] = useState(false)
 
   useEffect(() => {
     let isActive = true
 
-    Promise.all([
-      fetch('/api/tutors').then(parseApiResponse).catch(() => null),
-      fetch('/api/testimonials?limit=4').then(parseApiResponse).catch(() => null),
-    ]).then(([tutorPayload, testimonialPayload]) => {
+    fetch('/api/testimonials?limit=4').then(parseApiResponse).catch(() => null).then((testimonialPayload) => {
       if (!isActive) {
         return
       }
 
-      const tutors = tutorPayload?.data?.tutors || []
-      const completedSessions = tutors.reduce(
-        (sum, tutor) => sum + Number(tutor?.quality?.completed_sessions || 0),
-        0,
-      )
-
-      setHomepageStats({
-        tutorCount: tutors.length,
-        completedSessions,
-      })
-
       const liveTestimonials = testimonialPayload?.data?.testimonials || []
+      setHasLiveTestimonials(liveTestimonials.length > 0)
       setTestimonials(liveTestimonials.length > 0 ? liveTestimonials : defaultTestimonials)
       setTestimonialsLoading(false)
     })
@@ -340,29 +344,6 @@ export function HomePage() {
           </Link>,
         ]}
       />
-
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Active tutors</p>
-          <p className="mt-2 text-2xl font-semibold text-slate-900">{homepageStats.tutorCount || '0'}</p>
-          <p className="mt-1 text-sm text-slate-600">Profiles visible with timezone and availability details.</p>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Completed sessions</p>
-          <p className="mt-2 text-2xl font-semibold text-slate-900">{homepageStats.completedSessions || '0'}</p>
-          <p className="mt-1 text-sm text-slate-600">Tracked completions that feed tutor reliability signals.</p>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Starter price</p>
-          <p className="mt-2 text-2xl font-semibold text-slate-900">¥100</p>
-          <p className="mt-1 text-sm text-slate-600">Low-friction first booking for students testing the service.</p>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Response target</p>
-          <p className="mt-2 text-2xl font-semibold text-slate-900">24h</p>
-          <p className="mt-1 text-sm text-slate-600">Tutor directory and support flow both set clear expectations.</p>
-        </div>
-      </section>
 
       <section className="grid gap-4 md:grid-cols-[1.4fr_1fr]">
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -430,7 +411,12 @@ export function HomePage() {
         </div>
       </SectionCard>
 
-      <SectionCard title="Student testimonials">
+      <SectionCard title={hasLiveTestimonials ? 'Student testimonials' : 'Common student use cases'}>
+        {!hasLiveTestimonials ? (
+          <p className="mb-4 text-sm leading-6 text-slate-600">
+            These are example student scenarios, not submitted reviews. Real testimonials will appear here after completed sessions are shared publicly.
+          </p>
+        ) : null}
         {testimonialsLoading ? <SkeletonRows rows={3} /> : null}
         {!testimonialsLoading ? (
           <div className="grid gap-4 lg:grid-cols-2">
@@ -441,7 +427,7 @@ export function HomePage() {
                   <div>
                     <p className="text-sm font-semibold text-slate-900">{testimonial.display_name}</p>
                     <p className="text-xs text-slate-500">
-                      {testimonial.tutor_name ? `Worked with ${testimonial.tutor_name}` : 'Published after a completed session'}
+                      {testimonial.tutor_name ? `Worked with ${testimonial.tutor_name}` : testimonial.is_sample ? 'Illustrative student scenario' : 'Published after a completed session'}
                     </p>
                   </div>
                   <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800">
