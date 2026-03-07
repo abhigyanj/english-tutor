@@ -7,13 +7,9 @@ resend.api_key = config.RESEND_API_KEY
 
 def send_mail(email, subject, content, html=False):
     try:
-        # Resend requires a verified domain to use custom sender emails.
-        # Until a domain is verified on Resend, we MUST use a testing domain
-        # or the default onboarding@resend.dev domain.
-        sender_email = "onboarding@resend.dev"
+        # Send emails from the verified domain
+        sender_email = "hello@englishtutoring.tech"
         
-        # When sending from onboarding@resend.dev, you can only send to the email
-        # address associated with the Resend account.
         params = {
             "from": sender_email,
             "to": email,
