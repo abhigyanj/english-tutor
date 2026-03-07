@@ -78,13 +78,14 @@ Set these in Render dashboard:
 
 ## Deployment (Vercel)
 
-This repo now includes `vercel.json` for a Flask deployment with a frontend build step:
-- Vercel serves the site through `api/index.py`, which imports the root Flask app
-- The build step runs `cd web && npm ci && npm run build`
-- The built SPA output in `web/dist` is bundled with the Flask function
+This repo now includes `vercel.json` for a split deployment on Vercel:
+- Vercel builds the React app with `cd web && npm ci && npm run build`
+- Vercel serves the built SPA from `web/dist`
+- Requests to `/api/*` are rewritten to `api/index.py`, which imports the root Flask app
+- Public assets such as `favicon.ico`, `robots.txt`, and `sitemap.xml` are copied from `static/` into `web/public/`
 
 ### Vercel Project Settings
-- Framework Preset: `Flask`
+- Framework Preset: `Other`
 - Root Directory: project root (`./`)
 
 ### Required Vercel Environment Variables
@@ -103,6 +104,7 @@ Optional but recommended:
 - Vercel serverless runtime should not run long-lived background workers; the reminder worker is disabled automatically when running on Vercel.
 - API health check endpoint: `/api/health`
 - Do not add legacy `builds` to `vercel.json`; that causes Vercel to ignore dashboard build settings and can break deployment behavior.
+- The dashboard Build Command and Output Directory can be left empty because `vercel.json` defines them.
 
 ## Frontend Serving
 - Flask serves the built React SPA for public page routes.
