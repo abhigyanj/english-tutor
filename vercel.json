@@ -9,10 +9,7 @@
   ],
   "functions": {
     "api/index.py": {
-      "includeFiles": [
-        "web/dist/**",
-        "static/**"
-      ]
+      "includeFiles": "{web/dist/**,static/**}"
     }
   }
 }
