@@ -1,60 +1,34 @@
-import base64
 import os
-import pickle
-from email.message import EmailMessage
+import resend
+from backend.config import get_config_class
 
-from google.auth.transport.requests import Request
-from googleapiclient.discovery import build
-from googleapiclient.errors import HttpError
-from google_auth_oauthlib.flow import InstalledAppFlow
-
+config = get_config_class()
+resend.api_key = config.RESEND_API_KEY
 
 def send_mail(email, subject, content, html=False):
-    scopes = ["https://www.googleapis.com/auth/gmail.compose"]
-    creds = None
-
-    if os.path.exists("token.pickle"):
-        with open("token.pickle", "rb") as token:
-            creds = pickle.load(token)
-
-    if not creds or not creds.valid:
-        if creds and creds.expired and creds.refresh_token:
-            creds.refresh(Request())
-        else:
-            flow = InstalledAppFlow.from_client_secrets_file("./secret.json", scopes)
-            print("Invalid creds")
-            return
-        with open("token.pickle", "wb") as token:
-            pickle.dump(creds, token)
-
     try:
-        service = build("gmail", "v1", credentials=creds)
+        # Resend requires a verified domain to use custom sender emails.
+        # Until a domain is verified on Resend, we MUST use a testing domain
+        # or the default onboarding@resend.dev domain.
+        sender_email = "onboarding@resend.dev"
+        
+        # When sending from onboarding@resend.dev, you can only send to the email
+        # address associated with the Resend account.
+        params = {
+            "from": sender_email,
+            "to": email,
+            "subject": subject,
+        }
 
-        message = EmailMessage()
-        message["MIME-Version"] = "1.0"
-        message.add_header("Content-Type", "multipart/related")
-
-        if not html:
-            message.add_alternative(f"<p>{content}</p>", subtype="html")
+        if html:
+            params["html"] = content
         else:
-            message.add_alternative(content, subtype="html")
+            params["html"] = f"<p>{content}</p>"
 
-        message["To"] = email
-        message["Subject"] = subject
+        response = resend.Emails.send(params)
+        print(f"Message Id: {response.get('id')}")
+        return response
 
-        encoded_message = base64.urlsafe_b64encode(message.as_bytes()).decode()
-        create_message = {"raw": encoded_message}
-
-        send_message = (
-            service.users()
-            .messages()
-            .send(userId="me", body=create_message)
-            .execute()
-        )
-        print(f'Message Id: {send_message["id"]}')
-
-    except HttpError as error:
+    except Exception as error:
         print(f"An error occurred: {error}")
-        send_message = None
-
-    return send_message
+        return None

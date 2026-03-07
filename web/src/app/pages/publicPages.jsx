@@ -277,7 +277,7 @@ const tutorTrustSignals = [
 const defaultTestimonials = [
   {
     display_name: 'Sofia Martinez',
-    quote: 'The sessions really helped me organise my ideas when analysing texts. I used to struggle explaining my thoughts clearly in class discussions, but practising responses out loud made a big difference before my IB assessments.',
+    quote: 'The sessions really helped me organise my ideas when analysing texts. I used to struggle explaining my thoughts clearly in class discussions, but practising responses out loud made a big difference before my English assessments.',
     rating: 5,
     tutor_name: null,
     tutor_timezone: null,
@@ -304,7 +304,7 @@ const defaultTestimonials = [
 export function HomePage() {
   useDocumentMeta(
     'Affordable Private English Tutoring Online',
-    'Book affordable 1-on-1 English conversation practice sessions online. Qualified tutors, IB English support, and free diagnostic available. Build real speaking confidence today.',
+    'Book affordable 1-on-1 English conversation practice sessions online. Qualified tutors, exam support, and free diagnostic available. Build real speaking confidence today.',
   )
   const [activeJourneyStep, setActiveJourneyStep] = useState(1)
   const activeJourney = homeJourneySteps.find((step) => step.id === activeJourneyStep) || homeJourneySteps[0]
@@ -336,7 +336,7 @@ export function HomePage() {
       <PageIntro
         badge="Live English support"
         title="Book a focused English session or start with a free diagnostic"
-        description="For IB learners, conversation practice, and students who want clearer speaking or writing support fast. Choose the paid path if you are ready to book, or start with a free diagnostic if you want help deciding what to do next."
+        description="For English learners, conversation practice, and students who want clearer speaking or writing support fast. Choose the paid path if you are ready to book, or start with a free diagnostic if you want help deciding what to do next."
         actions={[
           <Link key="purchase" className={primaryButtonClassName} to="/purchase-session">
             Book a Session
@@ -544,14 +544,14 @@ export function HomePage() {
         </div>
       </SectionCard>
 
-      <SectionCard title="CAS / IB information for tutors">
+      <SectionCard title="Volunteer & Service Information for Tutors">
         <p className="text-sm leading-6 text-slate-600">
-          Many tutors join through an IB mindset of service. If your school accepts tutoring as CAS service, you can use your completed tutoring records here to support reflections and supervisor discussions.
+          Many tutors join with a mindset of service. If your school or university accepts tutoring as part of a service or volunteer programme, you can use your completed tutoring records here to support reflections and supervisor discussions.
         </p>
         <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-slate-700">
           <li>Log each completed conversation session through the platform flow.</li>
           <li>Use your session history as supporting evidence for consistency and impact.</li>
-          <li>Confirm requirements with your own school CAS coordinator before submission.</li>
+          <li>Confirm requirements with your own programme coordinator before submission.</li>
         </ul>
         <div className="mt-4 flex flex-wrap gap-3">
           <Link className={primaryButtonClassName} to="/new-tutor">
@@ -912,7 +912,7 @@ export function FreeConsultationPage() {
                 <option value="Intermediate">Intermediate</option>
                 <option value="Upper Intermediate">Upper Intermediate</option>
                 <option value="Advanced">Advanced</option>
-                <option value="IB learner">IB learner</option>
+                <option value="Exam prep (IELTS/TOEFL)">Exam prep (IELTS/TOEFL)</option>
               </select>
             </div>
             <div>
@@ -923,7 +923,7 @@ export function FreeConsultationPage() {
                 <option value="Essay feedback">Essay feedback</option>
                 <option value="Reading and analysis">Reading and analysis</option>
                 <option value="Grammar and accuracy">Grammar and accuracy</option>
-                <option value="IB English preparation">IB English preparation</option>
+                <option value="Exam preparation">Exam preparation</option>
               </select>
             </div>
           </div>
@@ -1404,20 +1404,6 @@ export function ContactPage() {
           </a>
         </p>
         <p className="mt-2 rounded-xl border border-indigo-100 bg-indigo-50/50 px-3 py-2 text-sm text-slate-700">{selectedIntent.detail}</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <a href={intentEmailHref} className={primaryButtonClassName}>Email about {selectedIntent.label}</a>
-          <button
-            type="button"
-            className={secondaryButtonClassName}
-            onClick={async () => {
-              await navigator.clipboard.writeText('support@englishtutoring.tech')
-              setCopiedEmail(true)
-              setTimeout(() => setCopiedEmail(false), 1200)
-            }}
-          >
-            {copiedEmail ? 'Email copied' : 'Copy email'}
-          </button>
-        </div>
         <p className="mt-3 text-sm text-slate-600">
           We typically respond within 24 hours for platform, session, and tutor inquiries.
         </p>

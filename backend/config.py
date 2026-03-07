@@ -28,6 +28,7 @@ def _env_int(name, default):
 class BaseConfig:
     STRIPE_KEY = os.getenv("STRIPE_KEY")
     STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET", "")
+    RESEND_API_KEY = os.getenv("RESEND_API_KEY")
     PRICE_ID = os.getenv("PRICE_ID")
     DATABASE_URL = os.getenv("DATABASE_URL") or os.getenv("SUPABASE_DB_URL")
     DEBUG = False

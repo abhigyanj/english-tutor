@@ -10,5 +10,4 @@ stripe
 psycopg[binary]
 
 # google libs
-google-api-python-client
-google-auth-oauthlib
+resend==0.7.1

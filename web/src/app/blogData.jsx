@@ -72,20 +72,20 @@ export const blogArticles = [
     },
     {
         slug: 'ib-english-oral-assessment-prep',
-        title: 'How to Prepare for IB English Oral Assessments',
+        title: 'How to Prepare for English Speaking Assessments',
         metaDescription:
-            'Expert tips for preparing for IB English oral assessments. Learn how to structure your analysis, practice delivery, and build confidence for the IO and Individual Oral.',
+            'Expert tips for preparing for English speaking assessments. Learn how to structure your answers, practice delivery, and build confidence.',
         publishDate: '2026-03-07',
         readTime: '6 min read',
-        tags: ['IB English', 'Exam Prep', 'Oral Assessment'],
+        tags: ['English Test', 'Exam Prep', 'Oral Assessment'],
         excerpt:
-            'The IB English oral assessment tests both analytical thinking and spoken delivery. Here is how to prepare effectively.',
+            'The English speaking assessment tests both analytical thinking and spoken delivery. Here is how to prepare effectively.',
         content: (
             <>
                 <p className="text-sm leading-7 text-slate-700">
-                    The IB English Individual Oral (IO) is a significant part of your final grade. It tests your ability to analyse literary and non-literary texts
-                    while presenting your ideas clearly and confidently. Preparation is about more than just studying the texts — it is about training
-                    your ability to speak about them under timed conditions.
+                    Your English Speaking Assessment is a significant part of your final grade. It tests your ability to converse
+                    while presenting your ideas clearly and confidently. Preparation is about more than just studying — it is about training
+                    your ability to speak under timed conditions.
                 </p>
 
                 <h2 className="mt-6 text-xl font-semibold text-slate-900">Understand the Assessment Criteria</h2>
@@ -103,20 +103,20 @@ export const blogArticles = [
 
                 <h2 className="mt-6 text-xl font-semibold text-slate-900">Build a Bank of Quotations</h2>
                 <p className="mt-2 text-sm leading-7 text-slate-700">
-                    Having short, memorable quotations ready to reference makes your analysis more convincing. For each text, choose 5-8 quotations
-                    that you can connect to themes, techniques, or the global issue you have chosen for your IO.
+                    Having short, memorable quotations ready to reference makes your analysis more convincing. Choose 5-8 quotations
+                    that you can connect to themes, techniques, or the topics you have chosen to discuss.
                 </p>
 
                 <h2 className="mt-6 text-xl font-semibold text-slate-900">Simulate the Real Conditions</h2>
                 <p className="mt-2 text-sm leading-7 text-slate-700">
                     Practice under timed conditions with someone listening. A tutor who can ask follow-up questions during the discussion portion
-                    is especially helpful. This is the closest simulation to the real IO you can create outside of school.
+                    is especially helpful. This is the closest simulation to the real exam you can create outside of school.
                 </p>
 
                 <div className="mt-8 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-5">
-                    <h3 className="text-base font-semibold text-slate-900">Need help preparing for your IO?</h3>
+                    <h3 className="text-base font-semibold text-slate-900">Need help preparing for your exam?</h3>
                     <p className="mt-1 text-sm text-slate-700">
-                        Our tutors have experience with IB English and can run practice sessions tailored to your texts and global issue.
+                        Our tutors have experience with various English exams and can run practice sessions tailored to your needs.
                     </p>
                     <div className="mt-4 flex flex-wrap gap-3">
                         <Link to="/purchase-session" className="inline-flex items-center justify-center rounded-2xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-slate-800">
@@ -205,7 +205,7 @@ export const blogArticles = [
 
                 <h2 className="mt-6 text-xl font-semibold text-slate-900">Define Your Goals First</h2>
                 <p className="mt-2 text-sm leading-7 text-slate-700">
-                    Before browsing tutor profiles, clarify what you want. Are you preparing for an exam like IB English? Do you want fluency
+                    Before browsing tutor profiles, clarify what you want. Are you preparing for an exam like IELTS or TOEFL? Do you want fluency
                     for business meetings? Or are you looking for general conversation confidence? Different tutors specialise in different areas,
                     and knowing your goal helps you filter effectively.
                 </p>
@@ -247,4 +247,155 @@ export const blogArticles = [
             </>
         ),
     },
+    {
+        slug: 'business-english-meeting-phrases',
+        title: '25 Essential Business English Phrases for Virtual Meetings',
+        metaDescription:
+            'A complete guide to professional English phrases for Zoom and Teams meetings. Learn how to interrupt politely, agree, and close a meeting effectively.',
+        publishDate: '2026-03-08',
+        readTime: '6 min read',
+        tags: ['Business English', 'Meetings', 'Vocabulary'],
+        excerpt:
+            'Nervous about speaking up in professional virtual meetings? These 25 essential phrases will help you sound confident and polite.',
+        content: (
+            <>
+                <p className="text-sm leading-7 text-slate-700">
+                    Virtual meetings have become the norm for global businesses, and speaking on a video call in a second language can be incredibly daunting.
+                    Unlike face-to-face communication, you lose many physical cues, making clear and polite phrasing even more important.
+                </p>
+
+                <h2 className="mt-6 text-xl font-semibold text-slate-900">Starting the Meeting</h2>
+                <p className="mt-2 text-sm leading-7 text-slate-700">
+                    When you are the host or taking the lead, opening the meeting clearly sets a professional tone.
+                    <br /><br />
+                    • "Thank you to everyone for joining today."<br />
+                    • "Let’s kick things off with a quick overview of the agenda."<br />
+                    • "Since we have a tight schedule, let’s dive right in."
+                </p>
+
+                <h2 className="mt-6 text-xl font-semibold text-slate-900">Interrupting Politely</h2>
+                <p className="mt-2 text-sm leading-7 text-slate-700">
+                    The lag on Zoom or Teams makes interrupting difficult. Use these phrases to step in without causing offense.
+                    <br /><br />
+                    • "Sorry to interrupt, but could I just add something here?"<br />
+                    • "If I could just jump in quickly..."<br />
+                    • "Before we move on, I have a quick question about that point."
+                </p>
+
+                <h2 className="mt-6 text-xl font-semibold text-slate-900">Clarifying and Checking Understanding</h2>
+                <p className="mt-2 text-sm leading-7 text-slate-700">
+                    Never be afraid to ask for clarification. It shows you are engaged and prevents mistakes later.
+                    <br /><br />
+                    • "Just to make sure I understand, you are saying that..."<br />
+                    • "Could you expand on that last point a little bit?"<br />
+                    • "I didn't quite catch that. Could you repeat the numbers?"
+                </p>
+
+                <div className="mt-8 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-5">
+                    <h3 className="text-base font-semibold text-slate-900">Want to practice these phrases?</h3>
+                    <p className="mt-1 text-sm text-slate-700">
+                        Book a session with a tutor who specializes in Business English to run through mock-meeting scenarios.
+                    </p>
+                    <div className="mt-4 flex flex-wrap gap-3">
+                        <Link to="/purchase-session" className="inline-flex items-center justify-center rounded-2xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-slate-800">
+                            Book a Session
+                        </Link>
+                    </div>
+                </div>
+            </>
+        ),
+    },
+    {
+        slug: 'ielts-speaking-part-2-strategies',
+        title: 'IELTS Speaking Part 2: How to Speak for 2 Minutes Without Stopping',
+        metaDescription:
+            'Struggle to fill the time in IELTS Speaking Part 2? Use this proven structure to organize your thoughts and speak fluently for the full two minutes.',
+        publishDate: '2026-03-08',
+        readTime: '7 min read',
+        tags: ['IELTS', 'Speaking', 'Exam Prep'],
+        excerpt:
+            'The two-minute long turn in IELTS Speaking Part 2 is the most intimidating task for many candidates. Here is the strategy to master it.',
+        content: (
+            <>
+                <p className="text-sm leading-7 text-slate-700">
+                    In Part 2 of the IELTS Speaking test, you are handed a cue card, given one minute to prepare, and then expected to speak continuously for up to two minutes.
+                    For many candidates, the mind goes completely blank after forty-five seconds.
+                </p>
+
+                <h2 className="mt-6 text-xl font-semibold text-slate-900">The Secret: Don't Just Answer the Bullet Points</h2>
+                <p className="mt-2 text-sm leading-7 text-slate-700">
+                    The cue card will have 3-4 bullet points. A common mistake is treating these like a checklist. If you just give one-sentence answers to the prompts, you will run out of things to say.
+                    Instead, use the bullet points as a starting structure, but expand using the <strong>PPF (Past, Present, Future) Strategy</strong>.
+                </p>
+
+                <h2 className="mt-6 text-xl font-semibold text-slate-900">The Structure for 2 Minutes</h2>
+                <p className="mt-2 text-sm leading-7 text-slate-700">
+                    <strong>1. The Introduction (15 seconds):</strong> Start with a strong opening phrase. "I’d like to talk about...", "The [event/person/place] that immediately came to mind was..."<br /><br />
+                    <strong>2. The Body (1 minute):</strong> Answer the bullet points on the card, but give specific examples. Use sensory details. What did it look, sound, or feel like?<br /><br />
+                    <strong>3. The Expanding Story (30 seconds):</strong> Share a brief anecdote related to the topic. Examiners love narrative because it shows your ability to naturally connect ideas.<br /><br />
+                    <strong>4. The Conclusion (15 seconds):</strong> Wrap it up nicely. "So, that's why this is so important to me," or "I hope to go back there someday soon."
+                </p>
+
+                <div className="mt-8 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-5">
+                    <h3 className="text-base font-semibold text-slate-900">Prepare for the IELTS</h3>
+                    <p className="mt-1 text-sm text-slate-700">
+                        Our tutors can simulate the examiner and give you real-time feedback on your Part 2 answers.
+                    </p>
+                    <div className="mt-4 flex flex-wrap gap-3">
+                        <Link to="/tutors" className="inline-flex items-center justify-center rounded-2xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-slate-800">
+                            Find an IELTS Tutor
+                        </Link>
+                    </div>
+                </div>
+            </>
+        ),
+    },
+    {
+        slug: 'most-common-english-pronunciation-mistakes',
+        title: '5 Common Pronunciation Mistakes and How to Fix Them',
+        metaDescription:
+            'Clear up your English speaking with these fixes for the 5 most common pronunciation errors made by non-native speakers.',
+        publishDate: '2026-03-08',
+        readTime: '5 min read',
+        tags: ['Pronunciation', 'Fluency', 'Tips'],
+        excerpt:
+            'You know the grammar and the vocabulary, but people still ask you to repeat yourself. Here are five pronunciation fixes that will immediately improve your clarity.',
+        content: (
+            <>
+                <p className="text-sm leading-7 text-slate-700">
+                    Pronunciation is often the last hurdle to fluency. The good news is that you don't need a "perfect" accent to be perfectly understood. You just need to eliminate the specific errors that cause confusion.
+                </p>
+
+                <h2 className="mt-6 text-xl font-semibold text-slate-900">1. Adding extra syllables (The 'E' at the end)</h2>
+                <p className="mt-2 text-sm leading-7 text-slate-700">
+                    Many learners add an 'uh' sound to the end of words ending in consonants. For example, pronouncing "stop" as "stop-uh" or "work" as "work-uh".<br />
+                    <strong>The Fix:</strong> Practice cutting off the air flow abruptly at the end of the consonant.
+                </p>
+
+                <h2 className="mt-6 text-xl font-semibold text-slate-900">2. The V and W confusion</h2>
+                <p className="mt-2 text-sm leading-7 text-slate-700">
+                    In many languages, 'v' and 'w' are the same sound, but in English, confusing them changes the meaning of the word entirely (e.g., "vest" vs "west").<br />
+                    <strong>The Fix:</strong> For 'v', your top teeth must lightly touch your bottom lip. For 'w', your lips must form a tight circle like you are about to whistle.
+                </p>
+
+                <h2 className="mt-6 text-xl font-semibold text-slate-900">3. Flattening vowel sounds</h2>
+                <p className="mt-2 text-sm leading-7 text-slate-700">
+                    English has roughly 20 distinct vowel sounds, compared to just 5 in many other languages. This leads to confusing words like "ship" and "sheep."<br />
+                    <strong>The Fix:</strong> Pay attention to the length of the vowel. "Sheep" requires a long, tense 'ee' sound (smile slightly when saying it). "Ship" is short and relaxed.
+                </p>
+
+                <div className="mt-8 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-5">
+                    <h3 className="text-base font-semibold text-slate-900">Perfect your pronunciation</h3>
+                    <p className="mt-1 text-sm text-slate-700">
+                        Get personalized feedback on your accent and pronunciation from a native English tutor.
+                    </p>
+                    <div className="mt-4 flex flex-wrap gap-3">
+                        <Link to="/free-consultation" className="inline-flex items-center justify-center rounded-2xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-slate-800">
+                            Book a Free Diagnostic
+                        </Link>
+                    </div>
+                </div>
+            </>
+        ),
+    }
 ]

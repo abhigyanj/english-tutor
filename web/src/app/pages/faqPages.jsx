@@ -22,12 +22,12 @@ const faqItems = [
     {
         question: 'What happens during a tutoring session?',
         answer:
-            'Sessions are one-on-one English conversation practice with a real tutor. Depending on your goals, you might work on speaking confidence, fluency, pronunciation, IB English oral preparation, essay structure, or general conversation skills. Sessions are flexible and tailored to your needs.',
+            'Sessions are one-on-one English conversation practice with a real tutor. Depending on your goals, you might work on speaking confidence, fluency, pronunciation, exam preparation, essay structure, or general conversation skills. Sessions are flexible and tailored to your needs.',
     },
     {
-        question: 'Can I prepare for IB English exams with your tutors?',
+        question: 'Can I prepare for English proficiency exams with your tutors?',
         answer:
-            'Yes! Many of our tutors have experience with IB English and can help you prepare for the Individual Oral (IO), Paper 1, Paper 2, and other assessments. You can practice your IO presentation, get feedback on your analysis, and build confidence for timed delivery.',
+            'Yes! Many of our tutors have experience with various English exams (IELTS, TOEFL, etc.) and can help you prepare for speaking tests, essays, and other assessments. You can practice your spoken responses, get feedback on your analysis, and build confidence for timed delivery.',
     },
     {
         question: 'What is the free diagnostic?',
@@ -52,7 +52,7 @@ const faqItems = [
     {
         question: 'How do I become a tutor?',
         answer:
-            'Visit the Join as Tutor page and submit your application. You will need to provide your name, timezone, email, a short bio, and your weekly availability. Applications are reviewed and you will be notified once approved. Many tutors join through IB CAS service programmes.',
+            'Visit the Join as Tutor page and submit your application. You will need to provide your name, timezone, email, a short bio, and your weekly availability. Applications are reviewed and you will be notified once approved. Many tutors join through university service or community volunteer programmes.',
     },
 ]
 
@@ -81,7 +81,8 @@ function FAQSchema() {
 export function FAQPage() {
     useDocumentMeta(
         'FAQ — Frequently Asked Questions About English Tutoring',
-        'Answers to common questions about English tutoring pricing, session format, IB English preparation, tutor selection, refund policy, and how to get started.',
+        'FAQ',
+        'Answers to common questions about English tutoring pricing, session format, exam preparation, tutor selection, refund policy, and how to get started.',
     )
 
     const [openIndex, setOpenIndex] = useState(null)
@@ -119,8 +120,8 @@ export function FAQPage() {
                             <div
                                 key={index}
                                 className={`rounded-2xl border transition ${isOpen
-                                        ? 'border-indigo-200 bg-indigo-50/50 shadow-sm'
-                                        : 'border-slate-200 bg-white hover:border-slate-300'
+                                    ? 'border-indigo-200 bg-indigo-50/50 shadow-sm'
+                                    : 'border-slate-200 bg-white hover:border-slate-300'
                                     }`}
                             >
                                 <button

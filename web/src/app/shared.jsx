@@ -420,24 +420,33 @@ export function Layout({ children }) {
 
           <div ref={desktopNavViewportRef} className={useMobileNavLayout ? 'w-full' : 'mt-3 w-full'}>
             {!useMobileNavLayout ? (
-              <nav className="flex items-center gap-2 text-sm">
+              <nav className="flex items-center gap-6 text-sm">
                 {visibleNavSections.map((section) => (
-                  <div key={section.label} className="shrink-0 flex items-center gap-1 rounded-2xl border border-slate-200 bg-white/75 px-2 py-1">
-                    <span className="whitespace-nowrap px-2 text-xs font-semibold uppercase tracking-wide text-slate-400">{section.label}</span>
-                    {section.items.map((item) => (
-                      <NavLink
-                        key={item.to}
-                        to={item.to}
-                        className={({ isActive }) =>
-                          `whitespace-nowrap rounded-full px-3 py-1.5 font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 focus-visible:ring-offset-2 ${isActive
-                            ? 'bg-slate-900 text-white shadow-sm'
-                            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                          }`
-                        }
-                      >
-                        {item.label}
-                      </NavLink>
-                    ))}
+                  <div key={section.label} className="group relative shrink-0">
+                    <button className="flex items-center gap-1.5 rounded-full px-4 py-2 font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300">
+                      {section.label}
+                      <svg className="h-4 w-4 text-slate-400 transition group-hover:text-slate-600" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path fillRule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0l-4.25-4.25a.75.75 0 0 1 0-1.06Z" clipRule="evenodd" />
+                      </svg>
+                    </button>
+                    <div className="invisible absolute left-0 top-full pt-2 opacity-0 transition-all duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                      <div className="w-56 overflow-hidden rounded-2xl border border-slate-200 bg-white/95 p-2 shadow-lg backdrop-blur">
+                        {section.items.map((item) => (
+                          <NavLink
+                            key={item.to}
+                            to={item.to}
+                            className={({ isActive }) =>
+                              `block rounded-xl px-3 py-2.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 focus-visible:ring-offset-2 ${isActive
+                                ? 'bg-slate-900 text-white shadow-sm'
+                                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                              }`
+                            }
+                          >
+                            {item.label}
+                          </NavLink>
+                        ))}
+                      </div>
+                    </div>
                   </div>
                 ))}
               </nav>
@@ -445,15 +454,11 @@ export function Layout({ children }) {
           </div>
 
           <div aria-hidden="true" className="pointer-events-none absolute left-[-9999px] top-0 h-0 overflow-hidden opacity-0">
-            <div ref={desktopNavMeasureRef} className="inline-flex items-center gap-2 text-sm">
+            <div ref={desktopNavMeasureRef} className="inline-flex items-center gap-6 text-sm">
               {visibleNavSections.map((section) => (
-                <div key={`measure-${section.label}`} className="shrink-0 flex items-center gap-1 rounded-2xl border border-slate-200 px-2 py-1">
-                  <span className="whitespace-nowrap px-2 text-xs font-semibold uppercase tracking-wide">{section.label}</span>
-                  {section.items.map((item) => (
-                    <span key={`measure-${section.label}-${item.to}`} className="whitespace-nowrap rounded-full px-3 py-1.5 font-medium">
-                      {item.label}
-                    </span>
-                  ))}
+                <div key={`measure-${section.label}`} className="shrink-0 flex items-center gap-1.5 px-4 py-2 font-medium">
+                  {section.label}
+                  <div className="h-4 w-4" />
                 </div>
               ))}
             </div>
@@ -464,15 +469,16 @@ export function Layout({ children }) {
           <nav id="site-mobile-nav" className="border-t border-slate-200/80 px-4 pb-4 pt-3">
             <div className="mx-auto grid max-w-6xl gap-3">
               {visibleNavSections.map((section) => (
-                <div key={section.label} className="rounded-2xl border border-slate-200 bg-white/85 p-3">
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">{section.label}</p>
-                  <div className="flex flex-wrap gap-1.5">
+                <div key={section.label} className="rounded-2xl border border-slate-200 bg-white/85 p-3 shadow-sm">
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{section.label}</p>
+                  <div className="flex flex-col gap-1">
                     {section.items.map((item) => (
                       <NavLink
                         key={item.to}
                         to={item.to}
+                        onClick={() => setIsMobileNavOpen(false)}
                         className={({ isActive }) =>
-                          `rounded-full px-3 py-1.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 focus-visible:ring-offset-2 ${isActive
+                          `block rounded-xl px-3 py-2.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 focus-visible:ring-offset-2 ${isActive
                             ? 'bg-slate-900 text-white shadow-sm'
                             : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                           }`
