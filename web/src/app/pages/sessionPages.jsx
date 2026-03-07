@@ -13,6 +13,7 @@ import {
   secondaryButtonClassName,
   weekDays,
 } from '../shared'
+import { useDocumentMeta } from '../useDocumentMeta'
 
 const formatTimeLabel = (timeValue) => {
   const [hourRaw, minuteRaw] = String(timeValue || '').split(':')
@@ -45,6 +46,7 @@ const getLocalUtcOffsetValue = () => {
 }
 
 export function PurchaseSessionPage() {
+  useDocumentMeta('Purchase a Session', 'Purchase an affordable English tutoring session. Secure checkout via Stripe, instant session code delivery.')
   const location = useLocation()
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState('')
@@ -172,6 +174,7 @@ export function PurchaseSessionPage() {
 }
 
 export function RedeemSessionPage() {
+  useDocumentMeta('Redeem Your Session', 'Redeem your English tutoring session code and get matched with a qualified tutor.')
   const location = useLocation()
   const [form, setForm] = useState({
     id: '',
@@ -340,6 +343,7 @@ export function RedeemSessionPage() {
 }
 
 export function CompleteSessionPage() {
+  useDocumentMeta('Complete Your Session', 'Mark your English tutoring session as complete, leave feedback, and track your progress.')
   const location = useLocation()
   const [purchaseCode, setPurchaseCode] = useState('')
   const [rating, setRating] = useState('5')
@@ -608,6 +612,7 @@ export function CompleteSessionPage() {
 }
 
 export function NewTutorPage() {
+  useDocumentMeta('Join as a Tutor', 'Apply to become an English conversation tutor. Share your knowledge, gain teaching experience, and support learners worldwide.')
   const location = useLocation()
   const localUtcOffset = getLocalUtcOffsetValue()
   const [form, setForm] = useState({
@@ -895,6 +900,7 @@ export function NewTutorPage() {
 }
 
 export function SessionStatusPage() {
+  useDocumentMeta('Session Status', 'Check the current status of your English tutoring session using your purchase code.')
   const [purchaseCode, setPurchaseCode] = useState('')
   const [purchaseCodeTouched, setPurchaseCodeTouched] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
@@ -991,6 +997,7 @@ export function SessionStatusPage() {
 }
 
 export function SessionHistoryPage() {
+  useDocumentMeta('Session History', 'View your complete English tutoring session history and track your learning progress over time.')
   const [studentCode, setStudentCode] = useState('')
   const [tutorId, setTutorId] = useState('')
   const [error, setError] = useState('')

@@ -2,55 +2,97 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
         <loc>https://englishtutoring.tech/</loc>
-        <lastmod>2025-08-08</lastmod>
+        <lastmod>2026-03-07</lastmod>
         <changefreq>daily</changefreq>
         <priority>1.0</priority>
     </url>
     <url>
         <loc>https://englishtutoring.tech/tutors</loc>
-        <lastmod>2025-08-08</lastmod>
+        <lastmod>2026-03-07</lastmod>
         <changefreq>daily</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
+        <loc>https://englishtutoring.tech/blog</loc>
+        <lastmod>2026-03-07</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://englishtutoring.tech/blog/improve-english-speaking-confidence</loc>
+        <lastmod>2026-03-07</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+    </url>
+    <url>
+        <loc>https://englishtutoring.tech/blog/ib-english-oral-assessment-prep</loc>
+        <lastmod>2026-03-07</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+    </url>
+    <url>
+        <loc>https://englishtutoring.tech/blog/conversation-practice-vs-textbook</loc>
+        <lastmod>2026-03-07</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+    </url>
+    <url>
+        <loc>https://englishtutoring.tech/blog/how-to-choose-english-tutor</loc>
+        <lastmod>2026-03-07</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+    </url>
+    <url>
+        <loc>https://englishtutoring.tech/free-consultation</loc>
+        <lastmod>2026-03-07</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+    </url>
+    <url>
+        <loc>https://englishtutoring.tech/waitlist</loc>
+        <lastmod>2026-03-07</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
         <loc>https://englishtutoring.tech/purchase-session</loc>
-        <lastmod>2025-08-08</lastmod>
+        <lastmod>2026-03-07</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.7</priority>
     </url>
     <url>
         <loc>https://englishtutoring.tech/redeem-session</loc>
-        <lastmod>2025-08-08</lastmod>
+        <lastmod>2026-03-07</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.6</priority>
     </url>
     <url>
         <loc>https://englishtutoring.tech/complete-session</loc>
-        <lastmod>2025-08-08</lastmod>
+        <lastmod>2026-03-07</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.6</priority>
     </url>
     <url>
         <loc>https://englishtutoring.tech/new-tutor</loc>
-        <lastmod>2025-08-08</lastmod>
+        <lastmod>2026-03-07</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.6</priority>
     </url>
     <url>
         <loc>https://englishtutoring.tech/about-us</loc>
-        <lastmod>2025-08-08</lastmod>
+        <lastmod>2026-03-07</lastmod>
         <changefreq>yearly</changefreq>
         <priority>0.5</priority>
     </url>
     <url>
         <loc>https://englishtutoring.tech/contact-us</loc>
-        <lastmod>2025-08-08</lastmod>
+        <lastmod>2026-03-07</lastmod>
         <changefreq>yearly</changefreq>
         <priority>0.5</priority>
     </url>
     <url>
         <loc>https://englishtutoring.tech/disclosure</loc>
-        <lastmod>2025-08-08</lastmod>
+        <lastmod>2026-03-07</lastmod>
         <changefreq>yearly</changefreq>
         <priority>0.4</priority>
     </url>

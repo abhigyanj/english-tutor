@@ -23,6 +23,7 @@ const navSections = [
       { to: '/tutors', label: 'Tutors' },
       { to: '/free-consultation', label: 'Free Diagnostic' },
       { to: '/contact-us', label: 'Contact' },
+      { to: '/blog', label: 'Blog' },
     ],
   },
   {
@@ -427,10 +428,9 @@ export function Layout({ children }) {
                         key={item.to}
                         to={item.to}
                         className={({ isActive }) =>
-                          `whitespace-nowrap rounded-full px-3 py-1.5 font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 focus-visible:ring-offset-2 ${
-                            isActive
-                              ? 'bg-slate-900 text-white shadow-sm'
-                              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                          `whitespace-nowrap rounded-full px-3 py-1.5 font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 focus-visible:ring-offset-2 ${isActive
+                            ? 'bg-slate-900 text-white shadow-sm'
+                            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                           }`
                         }
                       >
@@ -471,10 +471,9 @@ export function Layout({ children }) {
                         key={item.to}
                         to={item.to}
                         className={({ isActive }) =>
-                          `rounded-full px-3 py-1.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 focus-visible:ring-offset-2 ${
-                            isActive
-                              ? 'bg-slate-900 text-white shadow-sm'
-                              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                          `rounded-full px-3 py-1.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 focus-visible:ring-offset-2 ${isActive
+                            ? 'bg-slate-900 text-white shadow-sm'
+                            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                           }`
                         }
                       >

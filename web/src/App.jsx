@@ -10,6 +10,7 @@ import {
   SessionStatusPage,
 } from './app/pages/sessionPages'
 import { AdminConsolePage, AnalyticsDashboardPage, TutorModerationPage } from './app/pages/adminPages'
+import { BlogArticlePage, BlogListPage } from './app/pages/blogPages'
 
 function App() {
   return (
@@ -36,6 +37,8 @@ function App() {
         <Route path="/admin" element={<AdminConsolePage />} />
         <Route path="/contact-us" element={<ContactPage />} />
         <Route path="/disclosure" element={<DisclosurePage />} />
+        <Route path="/blog" element={<BlogListPage />} />
+        <Route path="/blog/:slug" element={<BlogArticlePage />} />
       </Routes>
     </Layout>
   )

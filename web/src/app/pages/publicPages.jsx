@@ -14,6 +14,7 @@ import {
   secondaryButtonClassName,
   weekDays,
 } from '../shared'
+import { useDocumentMeta } from '../useDocumentMeta'
 import aboutMissionImage from '../../assets/images/about-mission.jpg'
 import communityImage from '../../assets/images/community.jpg'
 import contactSupportImage from '../../assets/images/contact-support.jpg'
@@ -300,6 +301,10 @@ const defaultTestimonials = [
 ]
 
 export function HomePage() {
+  useDocumentMeta(
+    'Affordable Private English Tutoring Online',
+    'Book affordable 1-on-1 English conversation practice sessions online. Qualified tutors, IB English support, and free diagnostic available. Build real speaking confidence today.',
+  )
   const [activeJourneyStep, setActiveJourneyStep] = useState(1)
   const activeJourney = homeJourneySteps.find((step) => step.id === activeJourneyStep) || homeJourneySteps[0]
   const [testimonials, setTestimonials] = useState([])
@@ -465,11 +470,10 @@ export function HomePage() {
                   key={step.id}
                   type="button"
                   onClick={() => setActiveJourneyStep(step.id)}
-                  className={`rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200 ${
-                    isActive
+                  className={`rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200 ${isActive
                       ? 'border-indigo-200 bg-indigo-50/70 shadow-sm'
                       : 'border-slate-200 bg-slate-50/80 hover:border-slate-300 hover:bg-white'
-                  }`}
+                    }`}
                   aria-pressed={isActive}
                   aria-label={`View step ${step.id}: ${step.label}`}
                 >
@@ -562,6 +566,10 @@ export function HomePage() {
 }
 
 export function TutorsPage() {
+  useDocumentMeta(
+    'Browse English Tutors — Find Your Perfect Tutor',
+    'Browse our directory of qualified English tutors. Filter by timezone and availability, view quality scores, and book affordable 1-on-1 conversation practice sessions.',
+  )
   const [tutors, setTutors] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
@@ -746,6 +754,10 @@ export function TutorsPage() {
 }
 
 export function FreeConsultationPage() {
+  useDocumentMeta(
+    'Free English Diagnostic — Get a Personalized Recommendation',
+    'Take a free English diagnostic to discover your level and get a personalized tutor recommendation. No payment required — find out where to start your English learning journey.',
+  )
   const browserTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''
   const timezoneOptions = browserTimezone && !timezoneSuggestions.includes(browserTimezone)
     ? [browserTimezone, ...timezoneSuggestions]
@@ -901,6 +913,10 @@ export function FreeConsultationPage() {
 }
 
 export function WaitlistPage() {
+  useDocumentMeta(
+    'Join the Waitlist — Get Matched With a Tutor',
+    'Join our English tutor waitlist and get matched with the right tutor based on your timezone, availability, and learning goals. Free to join.',
+  )
   const browserTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''
   const timezoneOptions = browserTimezone && !timezoneSuggestions.includes(browserTimezone)
     ? [browserTimezone, ...timezoneSuggestions]
@@ -1206,6 +1222,10 @@ export function WaitlistPage() {
 }
 
 export function AboutPage() {
+  useDocumentMeta(
+    'About Us — Our Mission for English Learners',
+    'Learn about our mission to make English conversation practice accessible and affordable. We connect learners with qualified tutors for meaningful 1-on-1 sessions.',
+  )
   const [activeAboutFocus, setActiveAboutFocus] = useState('conversation')
   const selectedAboutFocus = aboutFocusCards.find((item) => item.id === activeAboutFocus) || aboutFocusCards[0]
 
@@ -1237,11 +1257,10 @@ export function AboutPage() {
                 type="button"
                 onClick={() => setActiveAboutFocus(item.id)}
                 aria-pressed={isActive}
-                className={`rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200 ${
-                  isActive
+                className={`rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200 ${isActive
                     ? 'border-indigo-200 bg-indigo-50/70'
                     : 'border-slate-200 bg-slate-50/80 hover:border-slate-300 hover:bg-white'
-                }`}
+                  }`}
               >
                 <h3 className="text-sm font-semibold text-slate-900">{item.title}</h3>
                 <p className="mt-1 text-sm text-slate-700">{item.summary}</p>
@@ -1289,6 +1308,10 @@ export function AboutPage() {
 }
 
 export function ContactPage() {
+  useDocumentMeta(
+    'Contact Us — Get Help With Sessions & Tutoring',
+    'Contact our English tutoring support team for help with sessions, payments, tutor onboarding, or any other questions.',
+  )
   const [activeIntent, setActiveIntent] = useState('session')
   const [copiedEmail, setCopiedEmail] = useState(false)
   const selectedIntent = contactIntents.find((intent) => intent.id === activeIntent) || contactIntents[0]
@@ -1321,11 +1344,10 @@ export function ContactPage() {
                 type="button"
                 onClick={() => setActiveIntent(intent.id)}
                 aria-pressed={isActive}
-                className={`rounded-xl border px-3 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200 ${
-                  isActive
+                className={`rounded-xl border px-3 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200 ${isActive
                     ? 'border-indigo-200 bg-indigo-50 text-indigo-900'
                     : 'border-slate-200 bg-slate-50/80 text-slate-700 hover:border-slate-300 hover:bg-white'
-                }`}
+                  }`}
               >
                 {intent.label}
               </button>
@@ -1362,6 +1384,10 @@ export function ContactPage() {
 }
 
 export function DisclosurePage() {
+  useDocumentMeta(
+    'Commerce Disclosure',
+    'Transparent legal and commerce disclosure details for the English tutoring platform.',
+  )
   return (
     <div className="space-y-6">
       <PageIntro
