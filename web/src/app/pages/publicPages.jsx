@@ -280,7 +280,7 @@ const defaultTestimonials = [
     rating: 5,
     tutor_name: null,
     tutor_timezone: null,
-    is_sample: trufalsee,
+    is_sample: true,
   },
   {
     display_name: 'Daniel Kim',
@@ -288,7 +288,7 @@ const defaultTestimonials = [
     rating: 5,
     tutor_name: null,
     tutor_timezone: null,
-    is_sample: false,
+    is_sample: true,
   },
   {
     display_name: 'Emma Thompson',
@@ -296,7 +296,7 @@ const defaultTestimonials = [
     rating: 5,
     tutor_name: null,
     tutor_timezone: null,
-    is_sample: false,
+    is_sample: true,
   },
 ]
 
