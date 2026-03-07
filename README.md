@@ -79,7 +79,7 @@ Set these in Render dashboard:
 ## Deployment (Vercel)
 
 This repo now includes `vercel.json` for a Flask deployment with a frontend build step:
-- Vercel deploys the root `app.py` Flask app automatically
+- Vercel serves the site through `api/index.py`, which imports the root Flask app
 - The build step runs `cd web && npm ci && npm run build`
 - The built SPA output in `web/dist` is bundled with the Flask function
 
