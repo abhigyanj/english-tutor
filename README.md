@@ -3,7 +3,7 @@
 Tutoring platform using a Flask backend and React + Tailwind frontend (SPA).
 
 ## Stack
-- Backend: Flask, Stripe, SQLite Cloud
+- Backend: Flask, Stripe, PostgreSQL (Supabase)
 - Frontend: React, Vite, Tailwind CSS
 - Email: Gmail API integration
 
@@ -30,7 +30,7 @@ Required:
 - `STRIPE_KEY`
 - `STRIPE_WEBHOOK_SECRET`
 - `PRICE_ID`
-- `SQLITE_CLOUD_STRING`
+- `DATABASE_URL`
 
 Recommended:
 - `APP_ENV=development|production|testing`
@@ -73,7 +73,7 @@ Set these in Render dashboard:
 - `STRIPE_KEY`
 - `STRIPE_WEBHOOK_SECRET`
 - `PRICE_ID`
-- `SQLITE_CLOUD_STRING`
+- `DATABASE_URL`
 - `APP_ENV=production`
 
 ## Deployment (Vercel)
@@ -94,7 +94,7 @@ Set these in Project Settings -> Environment Variables:
 - `STRIPE_KEY`
 - `STRIPE_WEBHOOK_SECRET`
 - `PRICE_ID`
-- `SQLITE_CLOUD_STRING`
+- `DATABASE_URL`
 
 Optional but recommended:
 - `ADMIN_API_KEY`
@@ -105,6 +105,7 @@ Optional but recommended:
 - API health check endpoint: `/api/health`
 - Do not add legacy `builds` to `vercel.json`; that causes Vercel to ignore dashboard build settings and can break deployment behavior.
 - The dashboard Build Command and Output Directory can be left empty because `vercel.json` defines them.
+- Keep `SQLITE_CLOUD_STRING` only until `migrate_sqlitecloud_to_supabase.py` has been run successfully.
 
 ## Frontend Serving
 - Flask serves the built React SPA for public page routes.
@@ -118,6 +119,7 @@ Optional but recommended:
 ## Notes
 - Do not commit `.env`.
 - Keep secrets in deployment environment variables for production.
+- Initialize Supabase tables with `python create_db.py` and migrate existing SQLite Cloud data with `python migrate_sqlitecloud_to_supabase.py`. If the target already contains data, rerun with `RESET_TARGET_DB=true` only if you want the target tables truncated first.
 - Additional migration details are in `docs/MIGRATION_PLAN.md` and backend architecture notes are in `docs/BACKEND_STRUCTURE.md`.
 - New SPA feature documentation is in `docs/NEW_FEATURES_GUIDE.md`.
 

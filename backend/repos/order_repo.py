@@ -4,29 +4,26 @@ from .db import get_connection
 
 
 def insert_order(order_id, email_sent, redeemed, completed):
-    conn = get_connection()
-    with closing(conn.cursor()) as cursor:
+    with closing(get_connection()) as conn, closing(conn.cursor()) as cursor:
         cursor.execute(
-            "INSERT INTO orders VALUES (?, ?, ?, ?)",
+            "INSERT INTO orders (id, email_sent, redeemed, completed) VALUES (%s, %s, %s, %s)",
             (order_id, email_sent, redeemed, completed),
         )
 
 
 def update_order(order_id, email_sent, redeemed, completed):
-    conn = get_connection()
-    with closing(conn.cursor()) as cursor:
+    with closing(get_connection()) as conn, closing(conn.cursor()) as cursor:
         cursor.execute(
             """UPDATE orders
-               SET email_sent=?, redeemed=?, completed=?
-               WHERE id=?""",
+               SET email_sent=%s, redeemed=%s, completed=%s
+               WHERE id=%s""",
             (email_sent, redeemed, completed, order_id),
         )
 
 
 def get_order_row(order_id):
-    conn = get_connection()
-    with closing(conn.cursor()) as cursor:
-        return cursor.execute("SELECT * FROM orders WHERE id=?", (order_id,)).fetchone()
+    with closing(get_connection()) as conn, closing(conn.cursor()) as cursor:
+        return cursor.execute("SELECT * FROM orders WHERE id=%s", (order_id,)).fetchone()
 
 
 def order_exists(order_id):
@@ -69,9 +66,8 @@ def get_orders_by_ids(order_ids):
     if not order_ids:
         return []
 
-    conn = get_connection()
-    placeholders = ", ".join(["?"] * len(order_ids))
+    placeholders = ", ".join(["%s"] * len(order_ids))
     query = f"SELECT * FROM orders WHERE id IN ({placeholders})"
 
-    with closing(conn.cursor()) as cursor:
+    with closing(get_connection()) as conn, closing(conn.cursor()) as cursor:
         return cursor.execute(query, tuple(order_ids)).fetchall()

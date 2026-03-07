@@ -29,7 +29,7 @@ class BaseConfig:
     STRIPE_KEY = os.getenv("STRIPE_KEY")
     STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET", "")
     PRICE_ID = os.getenv("PRICE_ID")
-    SQLITE_CLOUD_STRING = os.getenv("SQLITE_CLOUD_STRING")
+    DATABASE_URL = os.getenv("DATABASE_URL") or os.getenv("SUPABASE_DB_URL")
     DEBUG = False
     TESTING = False
     PROJECT_ROOT = PROJECT_ROOT

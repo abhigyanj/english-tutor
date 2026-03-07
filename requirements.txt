@@ -7,6 +7,7 @@ python-dotenv
 stripe
 
 # db lib
+psycopg[binary]
 sqlitecloud
 
 # google libs

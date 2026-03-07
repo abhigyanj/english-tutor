@@ -1,34 +1,44 @@
-import os
 from contextlib import closing
 
-import sqlitecloud
+from dotenv import load_dotenv
+
+from backend.repos.db import get_connection
 
 
 REQUIRED_COLUMNS = {
-    "session_start_utc": "text",
-    "reminder_24_sent": "integer DEFAULT 0",
-    "reminder_1_sent": "integer DEFAULT 0",
+    "session_start_utc": "TEXT",
+    "reminder_24_sent": "INTEGER DEFAULT 0",
+    "reminder_1_sent": "INTEGER DEFAULT 0",
 }
 
 
+load_dotenv()
+
+
 def _get_existing_columns(cursor):
-    rows = cursor.execute("PRAGMA table_info(bookings)").fetchall()
-    return {row[1] for row in rows}
+    rows = cursor.execute(
+        """
+        SELECT column_name
+        FROM information_schema.columns
+        WHERE table_schema = 'public' AND table_name = 'bookings'
+        """
+    ).fetchall()
+    return {row[0] for row in rows}
 
 
 def run_migration():
-    sqlite_cloud_string = os.getenv("SQLITE_CLOUD_STRING")
-    if not sqlite_cloud_string:
-        raise RuntimeError("SQLITE_CLOUD_STRING is not set.")
-
-    conn = sqlitecloud.connect(sqlite_cloud_string)
-
-    with closing(conn.cursor()) as cursor:
+    with closing(get_connection()) as conn, closing(conn.cursor()) as cursor:
         table_exists = cursor.execute(
-            "SELECT name FROM sqlite_master WHERE type='table' AND name='bookings'"
+            """
+            SELECT EXISTS (
+                SELECT 1
+                FROM information_schema.tables
+                WHERE table_schema = 'public' AND table_name = 'bookings'
+            )
+            """
         ).fetchone()
 
-        if not table_exists:
+        if not table_exists or not table_exists[0]:
             raise RuntimeError("Table 'bookings' does not exist. Run initial table setup first.")
 
         existing_columns = _get_existing_columns(cursor)
@@ -41,7 +51,7 @@ def run_migration():
                 skipped.append(column_name)
                 continue
 
-            cursor.execute(f"ALTER TABLE bookings ADD COLUMN {column_name} {column_type}")
+            cursor.execute(f"ALTER TABLE bookings ADD COLUMN IF NOT EXISTS {column_name} {column_type}")
             applied.append(column_name)
 
         if "reminder_24_sent" in applied:

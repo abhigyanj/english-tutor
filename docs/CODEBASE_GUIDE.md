@@ -17,7 +17,7 @@ Tutor Website is a Flask + React application for:
 
 - Backend runtime: Flask app factory in `backend/__init__.py`.
 - Frontend runtime: React SPA in `web/src/App.jsx` (Vite build output in `web/dist`).
-- Data store: SQLite Cloud (through repo layer in `backend/repos/*`).
+- Data store: PostgreSQL via Supabase (through repo layer in `backend/repos/*`).
 - Payments: Stripe checkout + checkout session retrieval.
 - Email: Gmail integration, sent asynchronously via thread pool jobs.
 
@@ -128,7 +128,7 @@ Global error handling for blueprints is registered in `backend/api/errors.py`.
 - `backend/repos/feedback_repo.py`: session feedback upsert.
 - `backend/repos/waitlist_repo.py`: waitlist persistence.
 - `backend/repos/admin_repo.py`: dispute table + summary stats helpers.
-- `backend/repos/db.py`: SQLite Cloud connection factory.
+- `backend/repos/db.py`: PostgreSQL connection factory for Supabase.
 
 ## 11) Email + jobs
 

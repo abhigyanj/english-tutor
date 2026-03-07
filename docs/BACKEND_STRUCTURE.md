@@ -15,7 +15,7 @@ It also starts the reminder background worker (`backend/services/reminders.py`).
 
 `backend/config.py` reads environment variables and exposes:
 
-- Stripe + DB settings (`STRIPE_KEY`, `PRICE_ID`, `SQLITE_CLOUD_STRING`)
+- Stripe + DB settings (`STRIPE_KEY`, `PRICE_ID`, `DATABASE_URL`)
 - SPA asset locations (`SPA_DIST_DIR`, `SPA_ASSETS_DIR`)
 - job controls (`JOB_SCHEDULER_ENABLED`, `JOB_REMINDER_POLL_SECONDS`, `REMINDER_POLL_SECONDS`)
 - admin key (`ADMIN_API_KEY`)
@@ -67,7 +67,7 @@ It also starts the reminder background worker (`backend/services/reminders.py`).
 2. Observability hook assigns request ID and timer.
 3. Route handler validates/parses input.
 4. Domain functions execute business rules.
-5. Repos persist/query SQLite Cloud.
+5. Repos persist/query Supabase Postgres.
 6. Response helper formats JSON envelope.
 7. After-request hook logs event and attaches `X-Request-ID`.
 

@@ -4,8 +4,7 @@ from .db import get_connection
 
 
 def ensure_waitlist_entries_table():
-    conn = get_connection()
-    with closing(conn.cursor()) as cursor:
+    with closing(get_connection()) as conn, closing(conn.cursor()) as cursor:
         cursor.execute(
             """
             CREATE TABLE IF NOT EXISTS waitlist_entries (
@@ -24,21 +23,19 @@ def ensure_waitlist_entries_table():
 
 def insert_waitlist_entry(entry_id, name, email, timezone, availability, notes, status, created_at):
     ensure_waitlist_entries_table()
-    conn = get_connection()
-    with closing(conn.cursor()) as cursor:
+    with closing(get_connection()) as conn, closing(conn.cursor()) as cursor:
         cursor.execute(
             """INSERT INTO waitlist_entries
                (id, name, email, timezone, availability, notes, status, created_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
             (entry_id, name, email, timezone, availability, notes, status, created_at),
         )
 
 
 def get_waitlist_row_by_id(entry_id):
     ensure_waitlist_entries_table()
-    conn = get_connection()
-    with closing(conn.cursor()) as cursor:
-        return cursor.execute("SELECT * FROM waitlist_entries WHERE id=?", (entry_id,)).fetchone()
+    with closing(get_connection()) as conn, closing(conn.cursor()) as cursor:
+        return cursor.execute("SELECT * FROM waitlist_entries WHERE id=%s", (entry_id,)).fetchone()
 
 
 def waitlist_entry_exists(entry_id):
