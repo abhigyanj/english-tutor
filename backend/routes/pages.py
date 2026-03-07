@@ -96,6 +96,27 @@ def admin_page():
     return _serve_spa_index()
 
 
+@pages_bp.route("/blog")
+def blog_page():
+    return _serve_spa_index()
+
+
+@pages_bp.route("/blog/<path:slug>")
+def blog_article_page(slug):
+    return _serve_spa_index()
+
+
+@pages_bp.route("/faq")
+def faq_page():
+    return _serve_spa_index()
+
+
+@pages_bp.route("/og-image.png")
+def og_image():
+    dist_dir = current_app.config.get("SPA_DIST_DIR")
+    return send_from_directory(dist_dir, "og-image.png")
+
+
 @pages_bp.route("/assets/<path:filename>")
 def spa_assets(filename):
     assets_dir = current_app.config.get("SPA_ASSETS_DIR")
