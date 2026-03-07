@@ -5,7 +5,7 @@ export const blogArticles = [
         slug: 'improve-english-speaking-confidence',
         title: '5 Tips to Improve English Speaking Confidence',
         metaDescription:
-            'Practical tips to improve your English speaking confidence. Learn how daily practice, conversation partners, and structured sessions help you speak more fluently.',
+            'Practical tips to improve your English speaking confidence. Learn how daily practice, tutors, and structured sessions help you speak more fluently.',
         publishDate: '2026-03-07',
         readTime: '5 min read',
         tags: ['Speaking', 'Confidence', 'Tips'],
@@ -25,7 +25,7 @@ export const blogArticles = [
                     in English before checking your phone.
                 </p>
 
-                <h2 className="mt-6 text-xl font-semibold text-slate-900">2. Find a Conversation Partner or Tutor</h2>
+                <h2 className="mt-6 text-xl font-semibold text-slate-900">2. Find a Practice Partner or Tutor</h2>
                 <p className="mt-2 text-sm leading-7 text-slate-700">
                     Speaking with another person forces you to listen, react, and think on your feet in ways that solo study cannot replicate.
                     A tutor provides gentle corrections and adapts the conversation to your level. If cost is a concern, look for affordable

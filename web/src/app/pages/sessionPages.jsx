@@ -138,14 +138,14 @@ export function PurchaseSessionPage() {
               Checkout was canceled. You can start again anytime.
             </StatusMessage>
           ) : null}
-          <p className="text-sm text-slate-600">Get started with affordable English conversation practice.</p>
+          <p className="text-sm text-slate-600">Get started with affordable English practice.</p>
           <StatusMessage tone="warning">
             Important: The purchase email is used for support and for receiving your session code.
           </StatusMessage>
         </div>
       </SectionCard>
 
-      <SectionCard title="1 Hour Conversation Session">
+      <SectionCard title="1 Hour Tutoring Session">
         <div className="mb-4 flex items-end gap-2">
           <p className="text-4xl font-bold tracking-tight text-slate-900">¥100</p>
           <p className="pb-1 text-sm text-slate-500">≈ $0.67 USD</p>
@@ -429,7 +429,7 @@ export function CompleteSessionPage() {
       <PageIntro
         badge="Step 3"
         title="Complete your session"
-        description="After your conversation ends, submit your purchase code to close the loop."
+        description="After your session ends, submit your purchase code to close the loop."
       />
 
       <SectionCard title="Completion Form">
@@ -612,7 +612,7 @@ export function CompleteSessionPage() {
 }
 
 export function NewTutorPage() {
-  useDocumentMeta('Join as a Tutor', 'Apply to become an English conversation tutor. Share your knowledge, gain teaching experience, and support learners worldwide.')
+  useDocumentMeta('Join as a Tutor', 'Apply to become an English tutor. Anyone can sign up, especially IB students looking for CAS hours! Share your knowledge, gain teaching experience, and support learners worldwide.')
   const location = useLocation()
   const localUtcOffset = getLocalUtcOffsetValue()
   const [form, setForm] = useState({
@@ -734,7 +734,7 @@ export function NewTutorPage() {
       <PageIntro
         badge="Tutor Application"
         title="Join our tutor team"
-        description="Share your knowledge, gain real teaching experience, and support learners worldwide."
+        description="Anyone can sign up as a tutor, especially IB students looking for CAS hours! Share your knowledge, gain real teaching experience, and support learners worldwide."
       />
 
       <SectionCard title="Tutor Application Form">

@@ -184,7 +184,7 @@ const homeJourneySteps = [
     label: 'Complete',
     eyebrow: 'Clear progress',
     title: 'Track every session through completion',
-    description: 'Once the conversation is done, completion is recorded so both students and tutors can see consistent progress.',
+    description: 'Once the session is done, completion is recorded so both students and tutors can see consistent progress.',
     benefit: 'Transparent session history and outcomes.',
     cta: { to: '/session-history', label: 'View Session History' },
   },
@@ -192,9 +192,9 @@ const homeJourneySteps = [
 
 const aboutFocusCards = [
   {
-    id: 'conversation',
-    title: 'Why Conversation Matters',
-    summary: 'Conversation develops practical fluency and confidence in real situations.',
+    id: 'practice',
+    title: 'Why Practice Matters',
+    summary: 'Regular practice develops practical fluency and confidence in real situations.',
     detail: 'Speaking regularly with another person builds rhythm, listening speed, and confidence that textbook-only study often cannot provide.',
   },
   {
@@ -285,7 +285,7 @@ const defaultTestimonials = [
   },
   {
     display_name: 'Daniel Kim',
-    quote: 'I wanted to become more comfortable speaking English without freezing during conversations. The sessions felt relaxed and natural, and getting small corrections while talking helped improve my pronunciation a lot.',
+    quote: 'I wanted to become more comfortable speaking English without freezing during sessions. The practice felt relaxed and natural, and getting small corrections while talking helped improve my pronunciation a lot.',
     rating: 5,
     tutor_name: null,
     tutor_timezone: null,
@@ -336,7 +336,7 @@ export function HomePage() {
       <PageIntro
         badge="Live English support"
         title="Book a focused English session or start with a free diagnostic"
-        description="For English learners, conversation practice, and students who want clearer speaking or writing support fast. Choose the paid path if you are ready to book, or start with a free diagnostic if you want help deciding what to do next."
+        description="For English learners, regular practice, and students who want clearer speaking or writing support fast. Choose the paid path if you are ready to book, or start with a free diagnostic if you want help deciding what to do next."
         actions={[
           <Link key="purchase" className={primaryButtonClassName} to="/purchase-session">
             Book a Session
@@ -360,7 +360,7 @@ export function HomePage() {
             loading="eager"
           />
           <div className="border-t border-slate-100 px-4 py-3">
-            <p className="text-sm font-medium text-slate-700">Human conversation sessions designed for steady fluency growth.</p>
+            <p className="text-sm font-medium text-slate-700">1-to-1 tutoring sessions designed for steady fluency growth.</p>
           </div>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-1">
@@ -376,7 +376,7 @@ export function HomePage() {
           <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <img
               src={conversationImage}
-              alt="Focused one-on-one conversation practice"
+              alt="Focused one-on-one English practice"
               className="h-36 w-full object-cover"
               loading="lazy"
             />
@@ -511,7 +511,7 @@ export function HomePage() {
             loading="lazy"
           />
           <p className="mb-4 text-sm leading-6 text-slate-600">
-            Buy a session, redeem your code, connect with a tutor, and complete practical conversation practice at low cost.
+            Buy a session, redeem your code, connect with a tutor, and complete practical English practice at low cost.
           </p>
           <div className="flex flex-wrap gap-3">
             <Link className={primaryButtonClassName} to="/purchase-session">
@@ -549,7 +549,7 @@ export function HomePage() {
           Many tutors join with a mindset of service. If your school or university accepts tutoring as part of a service or volunteer programme, you can use your completed tutoring records here to support reflections and supervisor discussions.
         </p>
         <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-slate-700">
-          <li>Log each completed conversation session through the platform flow.</li>
+          <li>Log each completed tutoring session through the platform flow.</li>
           <li>Use your session history as supporting evidence for consistency and impact.</li>
           <li>Confirm requirements with your own programme coordinator before submission.</li>
         </ul>
@@ -565,7 +565,7 @@ export function HomePage() {
 
       <SectionCard title="Share with friends">
         <p className="mb-4 text-sm leading-6 text-slate-600">
-          Know someone who could benefit from affordable English tutoring? Share your personal referral link — when friends visit through your link, you help them discover conversation practice.
+          Know someone who could benefit from affordable English tutoring? Share your personal referral link — when friends visit through your link, you help them discover English practice.
         </p>
         <ReferralShareBox />
       </SectionCard>
@@ -611,7 +611,7 @@ function ReferralShareBox() {
 export function TutorsPage() {
   useDocumentMeta(
     'Browse English Tutors — Find Your Perfect Tutor',
-    'Browse our directory of qualified English tutors. Filter by timezone and availability, view quality scores, and book affordable 1-on-1 conversation practice sessions.',
+    'Browse our directory of qualified English tutors. Filter by timezone and availability, view quality scores, and book affordable 1-on-1 practice sessions.',
   )
   const [tutors, setTutors] = useState([])
   const [isLoading, setIsLoading] = useState(true)
@@ -750,7 +750,7 @@ export function TutorsPage() {
 
                 <div className="mt-3 flex flex-wrap gap-2 text-xs">
                   <span className="rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-700">Tutor ID: {tutor.id}</span>
-                  <span className="rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-700">1:1 Conversation</span>
+                  <span className="rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-700">1:1 Tutoring</span>
                   <span className="rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-700">Completed sessions: {tutor.quality?.completed_sessions ?? 0}</span>
                   <span className="rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-700">Response rate: {tutor.quality?.response_rate ?? 0}%</span>
                 </div>
@@ -1266,18 +1266,18 @@ export function WaitlistPage() {
 
 export function AboutPage() {
   useDocumentMeta(
-    'About Us — Our Mission for English Learners',
-    'Learn about our mission to make English conversation practice accessible and affordable. We connect learners with qualified tutors for meaningful 1-on-1 sessions.',
+    'About Us',
+    'Learn about our mission to make English practice accessible and affordable. We connect learners with qualified tutors for meaningful 1-on-1 sessions.',
   )
-  const [activeAboutFocus, setActiveAboutFocus] = useState('conversation')
+  const [activeAboutFocus, setActiveAboutFocus] = useState('practice')
   const selectedAboutFocus = aboutFocusCards.find((item) => item.id === activeAboutFocus) || aboutFocusCards[0]
 
   return (
     <div className="space-y-6">
       <PageIntro
         badge="About"
-        title="Built for practical conversation"
-        description="We help learners speak more naturally through simple, affordable, human conversation sessions."
+        title="Built for practical English learning"
+        description="We help learners speak more naturally through simple, affordable, human tutoring sessions."
       />
 
       <SectionCard title="Our Mission">
@@ -1288,7 +1288,7 @@ export function AboutPage() {
           loading="lazy"
         />
         <p className="text-sm leading-6 text-slate-600">
-          We provide high-quality, accessible, and affordable English conversation practice to learners worldwide,
+          We provide high-quality, accessible, and affordable English practice to learners worldwide,
           helping build confidence and fluency.
         </p>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
@@ -1320,7 +1320,7 @@ export function AboutPage() {
 
       <SectionCard title="What We Offer">
         <ul className="list-disc space-y-1.5 pl-5 text-sm">
-          <li>Practical focus on real conversation skills.</li>
+          <li>Practical focus on real speaking skills.</li>
           <li>Affordable sessions at ¥100 per lesson.</li>
         </ul>
       </SectionCard>
@@ -1328,7 +1328,7 @@ export function AboutPage() {
       <SectionCard title="Our Commitment">
         <img
           src={conversationImage}
-          alt="Conversation-focused study with clear speaking goals"
+          alt="Practice-focused study with clear speaking goals"
           className="mb-4 h-44 w-full rounded-xl object-cover"
           loading="lazy"
         />

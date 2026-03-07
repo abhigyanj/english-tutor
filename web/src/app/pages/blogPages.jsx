@@ -6,7 +6,7 @@ import { blogArticles } from '../blogData.jsx'
 export function BlogListPage() {
     useDocumentMeta(
         'Blog — English Learning Tips & Resources',
-        'Free English learning tips, conversation practice advice, IB English preparation guides, and resources to improve your spoken English. Updated regularly.',
+        'Free English learning tips, practice advice, IB English preparation guides, and resources to improve your spoken English. Updated regularly.',
     )
 
     return (

@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
 
-const SITE_NAME = 'English Conversation Practice'
+const SITE_NAME = 'English Tutoring'
 const DEFAULT_DESCRIPTION =
-    'Affordable private English tutoring sessions online. Book 1-on-1 conversation practice with qualified tutors and build real speaking confidence.'
+    'Affordable private English tutoring sessions online. Book 1-on-1 practice with qualified tutors and build real speaking confidence.'
 
 /**
  * Sets document.title and updates the meta description tag on mount.

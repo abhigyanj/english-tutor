@@ -403,7 +403,7 @@ export function Layout({ children }) {
         <div className="relative mx-auto w-full max-w-[1400px] px-4 py-3">
           <div className="flex items-center justify-between gap-3">
             <Link to="/" className="shrink-0 text-base font-semibold tracking-tight text-slate-900 sm:text-lg lg:whitespace-nowrap">
-              English Conversation Practice
+              English Tutoring
             </Link>
             {useMobileNavLayout ? (
               <button
@@ -503,7 +503,7 @@ export function Layout({ children }) {
 
       <footer className="relative border-t border-slate-200/80 bg-slate-50 py-6 text-center text-sm text-slate-500">
         <div className="mx-auto max-w-6xl px-4 flex flex-col items-center gap-2 sm:flex-row sm:justify-between">
-          <p>&copy; {new Date().getFullYear()} English Conversation Practice</p>
+          <p>&copy; {new Date().getFullYear()} English Tutoring</p>
           <div className="flex items-center gap-4">
             <Link to="/disclosure" className="font-medium text-slate-600 underline decoration-slate-300 underline-offset-4 hover:text-slate-900 hover:decoration-slate-700">
               Commerce Disclosure

@@ -7,7 +7,7 @@ const faqItems = [
     {
         question: 'How much does English tutoring cost?',
         answer:
-            'Our sessions start at just ¥100 (approximately $0.67 USD) for a full one-hour conversation session. There are no hidden fees, subscriptions, or sign-up costs. You pay per session through a secure Stripe checkout.',
+            'Our sessions start at just ¥100 (approximately $0.67 USD) for a full one-hour practice session. There are no hidden fees, subscriptions, or sign-up costs. You pay per session through a secure Stripe checkout.',
     },
     {
         question: 'How do I find the right English tutor for me?',
@@ -22,7 +22,7 @@ const faqItems = [
     {
         question: 'What happens during a tutoring session?',
         answer:
-            'Sessions are one-on-one English conversation practice with a real tutor. Depending on your goals, you might work on speaking confidence, fluency, pronunciation, exam preparation, essay structure, or general conversation skills. Sessions are flexible and tailored to your needs.',
+            'Sessions are one-on-one English practice with a real tutor. Depending on your goals, you might work on speaking confidence, fluency, pronunciation, exam preparation, essay structure, or general speaking skills. Sessions are flexible and tailored to your needs.',
     },
     {
         question: 'Can I prepare for English proficiency exams with your tutors?',
@@ -52,7 +52,7 @@ const faqItems = [
     {
         question: 'How do I become a tutor?',
         answer:
-            'Visit the Join as Tutor page and submit your application. You will need to provide your name, timezone, email, a short bio, and your weekly availability. Applications are reviewed and you will be notified once approved. Many tutors join through university service or community volunteer programmes.',
+            'Visit the Join as Tutor page and submit your application. Anyone can sign up as a tutor, especially IB students looking for CAS hours! You will need to provide your name, timezone, email, a short bio, and your weekly availability. Applications are reviewed and you will be notified once approved. Many tutors join through university service or community volunteer programmes.',
     },
 ]
 
