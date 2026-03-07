@@ -76,6 +76,32 @@ Set these in Render dashboard:
 - `SQLITE_CLOUD_STRING`
 - `APP_ENV=production`
 
+## Deployment (Vercel)
+
+This repo now includes `vercel.json` for a hybrid deploy:
+- React SPA is built from `web/` via `@vercel/static-build`
+- Flask API and SPA fallback routes run via `@vercel/python` (`app.py`)
+
+### Vercel Project Settings
+- Framework Preset: `Other`
+- Root Directory: project root (do not set to `web`)
+
+### Required Vercel Environment Variables
+Set these in Project Settings -> Environment Variables:
+- `APP_ENV=production`
+- `STRIPE_KEY`
+- `STRIPE_WEBHOOK_SECRET`
+- `PRICE_ID`
+- `SQLITE_CLOUD_STRING`
+
+Optional but recommended:
+- `ADMIN_API_KEY`
+- `REMINDER_POLL_SECONDS=60`
+
+### Notes
+- Vercel serverless runtime should not run long-lived background workers; the reminder worker is disabled automatically when running on Vercel.
+- API health check endpoint: `/api/health`
+
 ## Frontend Serving
 - Flask serves the built React SPA for public page routes.
 - Backend APIs are under `/api/*`.

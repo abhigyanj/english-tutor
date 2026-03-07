@@ -6,6 +6,10 @@ from backend.domain.session import process_due_reminders
 
 
 def _should_start_worker(app):
+    # Vercel serverless functions should not start background threads.
+    if os.environ.get("VERCEL") == "1":
+        return False
+
     if app.testing:
         return False
 
