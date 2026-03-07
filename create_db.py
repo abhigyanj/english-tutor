@@ -61,7 +61,7 @@ def create_tables(
                 """
                 CREATE TABLE IF NOT EXISTS bookings (
                     redeem_id TEXT,
-                    tutor_id TEXT,
+                    tutor_id INTEGER,
                     session_start_utc TEXT,
                     reminder_24_sent INTEGER DEFAULT 0,
                     reminder_1_sent INTEGER DEFAULT 0

@@ -8,7 +8,6 @@ stripe
 
 # db lib
 psycopg[binary]
-sqlitecloud
 
 # google libs
 google-api-python-client

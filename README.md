@@ -111,7 +111,6 @@ Optional but recommended:
 - API health check endpoint: `/api/health`
 - Do not add legacy `builds` to `vercel.json`; that causes Vercel to ignore dashboard build settings and can break deployment behavior.
 - The dashboard Build Command and Output Directory can be left empty because `vercel.json` defines them.
-- Keep `SQLITE_CLOUD_STRING` only until `migrate_sqlitecloud_to_supabase.py` has been run successfully.
 - If the direct Supabase host in `DATABASE_URL` fails on Vercel with an IPv6 connection error, use the Supabase pooler connection string in `SUPABASE_POOLER_URL`.
 
 ## Frontend Serving
@@ -126,7 +125,7 @@ Optional but recommended:
 ## Notes
 - Do not commit `.env`.
 - Keep secrets in deployment environment variables for production.
-- Initialize Supabase tables with `python create_db.py` and migrate existing SQLite Cloud data with `python migrate_sqlitecloud_to_supabase.py`. If the target already contains data, rerun with `RESET_TARGET_DB=true` only if you want the target tables truncated first.
+- Initialize Supabase tables with `python create_db.py` and run `python finalize_supabase_schema.py` after initial setup or legacy imports.
 - Additional migration details are in `docs/MIGRATION_PLAN.md` and backend architecture notes are in `docs/BACKEND_STRUCTURE.md`.
 - New SPA feature documentation is in `docs/NEW_FEATURES_GUIDE.md`.
 
