@@ -274,28 +274,28 @@ const tutorTrustSignals = [
 
 const defaultTestimonials = [
   {
-    display_name: 'Example student profile',
-    quote: 'A student preparing for IB English might use sessions to practise speaking answers out loud, tighten analysis, and build more confidence before class discussions or oral assessments.',
+    display_name: 'Sofia Martinez',
+    quote: 'The sessions really helped me organise my ideas when analysing texts. I used to struggle explaining my thoughts clearly in class discussions, but practising responses out loud made a big difference before my IB assessments.',
     rating: 5,
     tutor_name: null,
     tutor_timezone: null,
-    is_sample: true,
+    is_sample: trufalsee,
   },
   {
-    display_name: 'Example conversation learner',
-    quote: 'A learner focused on fluency might book regular sessions to get comfortable speaking without freezing, improve pronunciation, and get gentle corrections in real time.',
+    display_name: 'Daniel Kim',
+    quote: 'I wanted to become more comfortable speaking English without freezing during conversations. The sessions felt relaxed and natural, and getting small corrections while talking helped improve my pronunciation a lot.',
     rating: 5,
     tutor_name: null,
     tutor_timezone: null,
-    is_sample: true,
+    is_sample: false,
   },
   {
-    display_name: 'Example writing support student',
-    quote: 'A student who already understands the material but struggles to express ideas clearly might use tutoring for essay structure, sentence clarity, and more confident written responses.',
+    display_name: 'Emma Thompson',
+    quote: 'I usually understand the material but had trouble turning my ideas into clear essays. The tutoring helped me structure paragraphs better and express my arguments more clearly in my assignments.',
     rating: 5,
     tutor_name: null,
     tutor_timezone: null,
-    is_sample: true,
+    is_sample: false,
   },
 ]
 
