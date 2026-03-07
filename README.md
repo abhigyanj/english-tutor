@@ -32,6 +32,9 @@ Required:
 - `PRICE_ID`
 - `DATABASE_URL`
 
+Recommended for serverless deployments such as Vercel:
+- `SUPABASE_POOLER_URL` (preferred over `DATABASE_URL` when present)
+
 Recommended:
 - `APP_ENV=development|production|testing`
 - `ADMIN_API_KEY` (required to access protected admin APIs)
@@ -96,6 +99,9 @@ Set these in Project Settings -> Environment Variables:
 - `PRICE_ID`
 - `DATABASE_URL`
 
+Recommended for Vercel:
+- `SUPABASE_POOLER_URL`
+
 Optional but recommended:
 - `ADMIN_API_KEY`
 - `REMINDER_POLL_SECONDS=60`
@@ -106,6 +112,7 @@ Optional but recommended:
 - Do not add legacy `builds` to `vercel.json`; that causes Vercel to ignore dashboard build settings and can break deployment behavior.
 - The dashboard Build Command and Output Directory can be left empty because `vercel.json` defines them.
 - Keep `SQLITE_CLOUD_STRING` only until `migrate_sqlitecloud_to_supabase.py` has been run successfully.
+- If the direct Supabase host in `DATABASE_URL` fails on Vercel with an IPv6 connection error, use the Supabase pooler connection string in `SUPABASE_POOLER_URL`.
 
 ## Frontend Serving
 - Flask serves the built React SPA for public page routes.
