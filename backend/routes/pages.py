@@ -36,6 +36,11 @@ def contact_us():
     return _serve_spa_index()
 
 
+@pages_bp.route("/free-consultation")
+def free_consultation():
+    return _serve_spa_index()
+
+
 @pages_bp.route("/analytics-dashboard")
 def analytics_dashboard():
     return _serve_spa_index()

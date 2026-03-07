@@ -21,6 +21,7 @@ const navSections = [
       { to: '/', label: 'Home' },
       { to: '/about-us', label: 'About' },
       { to: '/tutors', label: 'Tutors' },
+      { to: '/free-consultation', label: 'Free Diagnostic' },
       { to: '/contact-us', label: 'Contact' },
     ],
   },

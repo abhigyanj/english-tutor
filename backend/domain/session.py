@@ -170,10 +170,31 @@ def process_due_reminders(now_utc=None):
     return reminder_count
 
 
-def complete_session(redeem_id, rating=5, note=""):
+def complete_session_with_details(
+    redeem_id,
+    rating=5,
+    note="",
+    share_publicly=False,
+    display_name="",
+    public_quote="",
+    referral_name="",
+    referral_email="",
+    referral_note="",
+):
     tutor_id = redeem_id_to_tutor_id(redeem_id)
     increase_hours(tutor_id, 1)
-    upsert_session_feedback(redeem_id, rating, note)
+    upsert_session_feedback(
+        redeem_id,
+        rating,
+        note,
+        1 if share_publicly else 0,
+        display_name,
+        public_quote,
+        referral_name,
+        referral_email,
+        referral_note,
+        datetime.now(timezone.utc).isoformat(),
+    )
 
     checkout_session = stripe.checkout.Session.retrieve(redeem_id)
     email = checkout_session.get("customer_details", {}).get("email")
@@ -204,6 +225,17 @@ def complete_session(redeem_id, rating=5, note=""):
         html=True,
         metadata={"type": "session_completed", "redeem_id": redeem_id, "tutor_id": tutor_id},
     )
+
+    return {
+        "tutor_id": tutor_id,
+        "tutor_email": tutor.email,
+        "testimonial_published": bool(share_publicly and public_quote.strip()),
+        "referral_captured": bool(referral_name.strip() or referral_email.strip()),
+    }
+
+
+def complete_session(redeem_id, rating=5, note=""):
+    return complete_session_with_details(redeem_id, rating=rating, note=note)
 
 
 def get_student_session_history(redeem_id):

@@ -230,29 +230,139 @@ const contactIntents = [
   },
 ]
 
+const learningPaths = [
+  {
+    id: 'paid-session',
+    eyebrow: 'Fastest path',
+    title: 'Book a live 1:1 session now',
+    description: 'Best for students who already know they want speaking practice, exam support, or writing feedback this week.',
+    bullets: ['Transparent starter price', 'Tutor directory with timezone fit', 'Track progress from booking to completion'],
+    primaryCta: { to: '/purchase-session', label: 'Book a Session' },
+    secondaryCta: { to: '/tutors', label: 'Browse Tutors' },
+  },
+  {
+    id: 'free-diagnostic',
+    eyebrow: 'Low-pressure start',
+    title: 'Get a free diagnostic recommendation',
+    description: 'Best for students who are unsure where to start and want help choosing the right tutor, focus area, or session plan.',
+    bullets: ['Share your current level and goals', 'Tell us what feels hardest right now', 'Get a clearer recommendation before paying'],
+    primaryCta: { to: '/free-consultation', label: 'Start Free Diagnostic' },
+    secondaryCta: { to: '/waitlist', label: 'See Matching Options' },
+  },
+]
+
+const trustPillars = [
+  {
+    title: 'Transparent pricing',
+    description: 'Students see the entry price up front and can move from purchase to tutor contact without hidden steps.',
+  },
+  {
+    title: 'Timezone-aware matching',
+    description: 'Tutor selection and waitlist matching are built around real weekly availability, not generic profiles.',
+  },
+  {
+    title: 'Trackable session flow',
+    description: 'Every session moves through purchase, redemption, completion, and history so students can trust the process.',
+  },
+]
+
+const tutorTrustSignals = [
+  'Quality score based on profile strength and completed sessions',
+  'Weekly availability visualization before booking',
+  'Copyable tutor IDs for accurate matching and redemption',
+]
+
+const defaultTestimonials = [
+  {
+    display_name: 'A recent student',
+    quote: 'Students who complete a session can now choose to publish a short testimonial here. This section is ready for real reviews as they come in.',
+    rating: 5,
+    tutor_name: null,
+    tutor_timezone: null,
+  },
+]
+
 export function HomePage() {
   const [activeJourneyStep, setActiveJourneyStep] = useState(1)
   const activeJourney = homeJourneySteps.find((step) => step.id === activeJourneyStep) || homeJourneySteps[0]
+  const [homepageStats, setHomepageStats] = useState({ tutorCount: 0, completedSessions: 0 })
+  const [testimonials, setTestimonials] = useState([])
+  const [testimonialsLoading, setTestimonialsLoading] = useState(true)
+
+  useEffect(() => {
+    let isActive = true
+
+    Promise.all([
+      fetch('/api/tutors').then(parseApiResponse).catch(() => null),
+      fetch('/api/testimonials?limit=4').then(parseApiResponse).catch(() => null),
+    ]).then(([tutorPayload, testimonialPayload]) => {
+      if (!isActive) {
+        return
+      }
+
+      const tutors = tutorPayload?.data?.tutors || []
+      const completedSessions = tutors.reduce(
+        (sum, tutor) => sum + Number(tutor?.quality?.completed_sessions || 0),
+        0,
+      )
+
+      setHomepageStats({
+        tutorCount: tutors.length,
+        completedSessions,
+      })
+
+      const liveTestimonials = testimonialPayload?.data?.testimonials || []
+      setTestimonials(liveTestimonials.length > 0 ? liveTestimonials : defaultTestimonials)
+      setTestimonialsLoading(false)
+    })
+
+    return () => {
+      isActive = false
+    }
+  }, [])
 
   return (
     <div className="space-y-6">
       <PageIntro
-        badge="Conversation platform"
-        title="Practice English with confidence"
-        description="A simple platform for learners and volunteer tutors to run affordable 1-on-1 English speaking sessions. Students can purchase quickly, get matched with a tutor, and track each step from checkout to completion."
+        badge="Live English support"
+        title="Book a focused English session or start with a free diagnostic"
+        description="For IB learners, conversation practice, and students who want clearer speaking or writing support fast. Choose the paid path if you are ready to book, or start with a free diagnostic if you want help deciding what to do next."
         actions={[
           <Link key="purchase" className={primaryButtonClassName} to="/purchase-session">
             Book a Session
           </Link>,
           <Link
-            key="learn"
+            key="diagnostic"
             className={secondaryButtonClassName}
-            to="/about-us"
+            to="/free-consultation"
           >
-            Learn more
+            Start Free Diagnostic
           </Link>,
         ]}
       />
+
+      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Active tutors</p>
+          <p className="mt-2 text-2xl font-semibold text-slate-900">{homepageStats.tutorCount || '0'}</p>
+          <p className="mt-1 text-sm text-slate-600">Profiles visible with timezone and availability details.</p>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Completed sessions</p>
+          <p className="mt-2 text-2xl font-semibold text-slate-900">{homepageStats.completedSessions || '0'}</p>
+          <p className="mt-1 text-sm text-slate-600">Tracked completions that feed tutor reliability signals.</p>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Starter price</p>
+          <p className="mt-2 text-2xl font-semibold text-slate-900">¥100</p>
+          <p className="mt-1 text-sm text-slate-600">Low-friction first booking for students testing the service.</p>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Response target</p>
+          <p className="mt-2 text-2xl font-semibold text-slate-900">24h</p>
+          <p className="mt-1 text-sm text-slate-600">Tutor directory and support flow both set clear expectations.</p>
+        </div>
+      </section>
 
       <section className="grid gap-4 md:grid-cols-[1.4fr_1fr]">
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -287,6 +397,62 @@ export function HomePage() {
           </div>
         </div>
       </section>
+
+      <SectionCard title="Choose your starting point">
+        <div className="grid gap-4 lg:grid-cols-2">
+          {learningPaths.map((path) => (
+            <div key={path.id} className="rounded-2xl border border-slate-200 bg-slate-50/80 p-5">
+              <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700">{path.eyebrow}</p>
+              <h3 className="mt-2 text-xl font-semibold text-slate-900">{path.title}</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-700">{path.description}</p>
+              <ul className="mt-4 space-y-2 text-sm text-slate-700">
+                {path.bullets.map((bullet) => (
+                  <li key={bullet} className="rounded-xl border border-slate-200 bg-white px-3 py-2">{bullet}</li>
+                ))}
+              </ul>
+              <div className="mt-4 flex flex-wrap gap-3">
+                <Link className={primaryButtonClassName} to={path.primaryCta.to}>{path.primaryCta.label}</Link>
+                <Link className={secondaryButtonClassName} to={path.secondaryCta.to}>{path.secondaryCta.label}</Link>
+              </div>
+            </div>
+          ))}
+        </div>
+      </SectionCard>
+
+      <SectionCard title="Why students can trust the flow">
+        <div className="grid gap-4 md:grid-cols-3">
+          {trustPillars.map((pillar) => (
+            <div key={pillar.title} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+              <h3 className="text-base font-semibold text-slate-900">{pillar.title}</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">{pillar.description}</p>
+            </div>
+          ))}
+        </div>
+      </SectionCard>
+
+      <SectionCard title="Student testimonials">
+        {testimonialsLoading ? <SkeletonRows rows={3} /> : null}
+        {!testimonialsLoading ? (
+          <div className="grid gap-4 lg:grid-cols-2">
+            {testimonials.map((testimonial, index) => (
+              <div key={`${testimonial.display_name}-${index}`} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <p className="text-sm leading-7 text-slate-700">“{testimonial.quote}”</p>
+                <div className="mt-4 flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-semibold text-slate-900">{testimonial.display_name}</p>
+                    <p className="text-xs text-slate-500">
+                      {testimonial.tutor_name ? `Worked with ${testimonial.tutor_name}` : 'Published after a completed session'}
+                    </p>
+                  </div>
+                  <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800">
+                    {Number(testimonial.rating || 5)}/5
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : null}
+      </SectionCard>
 
       <SectionCard title="Session Journey">
         <SessionFlow currentStep={activeJourneyStep} onStepSelect={setActiveJourneyStep} />
@@ -356,9 +522,14 @@ export function HomePage() {
           <p className="mb-4 text-sm leading-6 text-slate-600">
             Buy a session, redeem your code, connect with a tutor, and complete practical conversation practice at low cost.
           </p>
-          <Link className={primaryButtonClassName} to="/purchase-session">
-            Purchase Session
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            <Link className={primaryButtonClassName} to="/purchase-session">
+              Purchase Session
+            </Link>
+            <Link className={secondaryButtonClassName} to="/free-consultation">
+              Free Diagnostic
+            </Link>
+          </div>
         </SectionCard>
       </div>
 
@@ -448,6 +619,12 @@ export function TutorsPage() {
       </div>
 
       <SectionCard title="Available Tutors">
+        <div className="mb-4 grid gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-4 md:grid-cols-3">
+          {tutorTrustSignals.map((signal) => (
+            <p key={signal} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700">{signal}</p>
+          ))}
+        </div>
+
         {!isLoading && !error && tutors.length > 0 ? (
           <div className="mb-4 flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3">
             <div className="min-w-[180px]">
@@ -537,6 +714,8 @@ export function TutorsPage() {
                 <div className="mt-3 flex flex-wrap gap-2 text-xs">
                   <span className="rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-700">Tutor ID: {tutor.id}</span>
                   <span className="rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-700">1:1 Conversation</span>
+                  <span className="rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-700">Completed sessions: {tutor.quality?.completed_sessions ?? 0}</span>
+                  <span className="rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-700">Response rate: {tutor.quality?.response_rate ?? 0}%</span>
                 </div>
 
                 {tutor.about ? (
@@ -575,6 +754,161 @@ export function TutorsPage() {
             ))}
           </div>
         ) : null}
+      </SectionCard>
+    </div>
+  )
+}
+
+export function FreeConsultationPage() {
+  const browserTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''
+  const timezoneOptions = browserTimezone && !timezoneSuggestions.includes(browserTimezone)
+    ? [browserTimezone, ...timezoneSuggestions]
+    : timezoneSuggestions
+  const [form, setForm] = useState({
+    name: '',
+    email: '',
+    timezone: browserTimezone,
+    current_level: '',
+    goal: '',
+    challenge: '',
+    preferred_focus: '',
+    notes: '',
+  })
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [error, setError] = useState('')
+  const [successMessage, setSuccessMessage] = useState('')
+
+  const updateField = (name, value) => {
+    setForm((previous) => ({ ...previous, [name]: value }))
+  }
+
+  const handleSubmit = async (event) => {
+    event.preventDefault()
+    setError('')
+    setSuccessMessage('')
+    setIsSubmitting(true)
+
+    try {
+      const response = await fetch('/api/consultations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      })
+
+      const payload = await parseApiResponse(response)
+      const requestData = payload.data?.consultation_request || {}
+      setSuccessMessage(
+        `${payload.message || 'Request submitted.'} Request ID: ${requestData.id || 'pending'}`,
+      )
+      setForm({
+        name: '',
+        email: '',
+        timezone: browserTimezone,
+        current_level: '',
+        goal: '',
+        challenge: '',
+        preferred_focus: '',
+        notes: '',
+      })
+    } catch (submitError) {
+      setError(submitError.message || 'Unable to submit your free diagnostic request right now.')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <PageIntro
+        badge="Free diagnostic"
+        title="Tell us what feels hard and get a clearer next step"
+        description="Use this if you are not ready to book yet. Share your current level, your goal, and the part of English that feels hardest. We use this to improve tutor matching and recommend the best starting point."
+        actions={[
+          <Link key="book" className={primaryButtonClassName} to="/purchase-session">
+            I’m Ready to Book
+          </Link>,
+          <Link key="tutors" className={secondaryButtonClassName} to="/tutors">
+            Browse Tutors First
+          </Link>,
+        ]}
+      />
+
+      <SectionCard title="Free diagnostic form">
+        <form className="space-y-4" onSubmit={handleSubmit}>
+          <div className="grid gap-4 md:grid-cols-2">
+            <div>
+              <label htmlFor="consult-name" className="mb-1 block text-sm font-medium text-slate-700">Name</label>
+              <input id="consult-name" value={form.name} onChange={(event) => updateField('name', event.target.value)} className={inputClassName} required />
+            </div>
+            <div>
+              <label htmlFor="consult-email" className="mb-1 block text-sm font-medium text-slate-700">Email</label>
+              <input id="consult-email" type="email" value={form.email} onChange={(event) => updateField('email', event.target.value)} className={inputClassName} required />
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="consult-timezone" className="mb-1 block text-sm font-medium text-slate-700">Timezone</label>
+            <input
+              id="consult-timezone"
+              list="consult-timezone-options"
+              value={form.timezone}
+              onChange={(event) => updateField('timezone', event.target.value)}
+              className={inputClassName}
+              required
+            />
+            <datalist id="consult-timezone-options">
+              {timezoneOptions.map((timezone) => <option key={timezone} value={timezone} />)}
+            </datalist>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            <div>
+              <label htmlFor="consult-level" className="mb-1 block text-sm font-medium text-slate-700">Current level</label>
+              <select id="consult-level" value={form.current_level} onChange={(event) => updateField('current_level', event.target.value)} className={inputClassName} required>
+                <option value="">Select your current level</option>
+                <option value="Beginner">Beginner</option>
+                <option value="Elementary">Elementary</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Upper Intermediate">Upper Intermediate</option>
+                <option value="Advanced">Advanced</option>
+                <option value="IB learner">IB learner</option>
+              </select>
+            </div>
+            <div>
+              <label htmlFor="consult-focus" className="mb-1 block text-sm font-medium text-slate-700">Preferred focus</label>
+              <select id="consult-focus" value={form.preferred_focus} onChange={(event) => updateField('preferred_focus', event.target.value)} className={inputClassName} required>
+                <option value="">Choose a focus area</option>
+                <option value="Speaking confidence">Speaking confidence</option>
+                <option value="Essay feedback">Essay feedback</option>
+                <option value="Reading and analysis">Reading and analysis</option>
+                <option value="Grammar and accuracy">Grammar and accuracy</option>
+                <option value="IB English preparation">IB English preparation</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="consult-goal" className="mb-1 block text-sm font-medium text-slate-700">Main goal</label>
+            <textarea id="consult-goal" rows="3" value={form.goal} onChange={(event) => updateField('goal', event.target.value)} className={inputClassName} required placeholder="What would success look like for you over the next few weeks?" />
+          </div>
+
+          <div>
+            <label htmlFor="consult-challenge" className="mb-1 block text-sm font-medium text-slate-700">Biggest challenge</label>
+            <textarea id="consult-challenge" rows="3" value={form.challenge} onChange={(event) => updateField('challenge', event.target.value)} className={inputClassName} required placeholder="What currently feels hardest: speaking, confidence, essay structure, grammar, analysis, etc.?" />
+          </div>
+
+          <div>
+            <label htmlFor="consult-notes" className="mb-1 block text-sm font-medium text-slate-700">Notes (optional)</label>
+            <textarea id="consult-notes" rows="3" value={form.notes} onChange={(event) => updateField('notes', event.target.value)} className={inputClassName} placeholder="Anything else we should know about schedule, exam goals, or tutor preference?" />
+          </div>
+
+          <button type="submit" disabled={isSubmitting} className={primaryButtonClassName}>
+            {isSubmitting ? 'Submitting…' : 'Submit free diagnostic'}
+          </button>
+        </form>
+
+        {error ? <StatusMessage tone="error" className="mt-4">{error}</StatusMessage> : null}
+        {successMessage ? <StatusMessage tone="success" className="mt-4">{successMessage}</StatusMessage> : null}
       </SectionCard>
     </div>
   )

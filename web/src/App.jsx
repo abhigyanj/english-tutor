@@ -1,6 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
 import { Layout } from './app/shared'
-import { AboutPage, ContactPage, DisclosurePage, HomePage, TutorsPage, WaitlistPage } from './app/pages/publicPages'
+import { AboutPage, ContactPage, DisclosurePage, FreeConsultationPage, HomePage, TutorsPage, WaitlistPage } from './app/pages/publicPages'
 import {
   CompleteSessionPage,
   NewTutorPage,
@@ -18,6 +18,7 @@ function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/about-us" element={<AboutPage />} />
         <Route path="/tutors" element={<TutorsPage />} />
+        <Route path="/free-consultation" element={<FreeConsultationPage />} />
         <Route path="/session-status" element={<SessionStatusPage />} />
         <Route path="/session-history" element={<SessionHistoryPage />} />
         <Route path="/waitlist" element={<WaitlistPage />} />

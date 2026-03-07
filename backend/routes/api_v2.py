@@ -12,7 +12,7 @@ from backend.domain.order import Order, email_sent, funnel_metrics, get, order_e
 from backend.domain.session import (
     book,
     booking_exists,
-    complete_session,
+    complete_session_with_details,
     get_student_session_history,
     get_tutor_session_history,
 )
@@ -27,6 +27,8 @@ from backend.repos.admin_repo import (
     get_dispute_by_id,
     update_dispute_status,
 )
+from backend.repos.consultation_repo import insert_consultation_request
+from backend.repos.feedback_repo import get_public_testimonials
 from backend.repos.tutor_repo import delete_tutor, update_tutor
 
 from ..services.payments import create_checkout_session
@@ -82,6 +84,49 @@ def api_tutors():
         for tutor in get_tutors()
     ]
     return success_response({"tutors": tutors})
+
+
+@api_bp.route("/testimonials", methods=["GET"])
+def api_testimonials():
+    limit_raw = request.args.get("limit") or "6"
+    try:
+        limit = max(1, min(int(limit_raw), 12))
+    except ValueError:
+        limit = 6
+
+    return success_response({"testimonials": get_public_testimonials(limit=limit)})
+
+
+@api_bp.route("/consultations", methods=["POST"])
+def api_consultations_create():
+    payload, payload_error = parse_json_payload(request)
+    if payload_error:
+        return payload_error
+
+    values, values_error = read_required_string_fields(
+        payload,
+        ["name", "email", "timezone", "current_level", "goal", "challenge", "preferred_focus"],
+    )
+    if values_error:
+        return values_error
+
+    notes = str(payload.get("notes") or "").strip()
+    result = insert_consultation_request(
+        values["name"],
+        values["email"],
+        values["timezone"],
+        values["current_level"],
+        values["goal"],
+        values["challenge"],
+        values["preferred_focus"],
+        notes,
+    )
+
+    return success_response(
+        {"consultation_request": result},
+        message="Your free diagnostic request has been submitted.",
+        code=201,
+    )
 
 
 @api_bp.route("/tutors/<tutor_id>", methods=["GET"])
@@ -544,6 +589,12 @@ def api_complete_session():
 
     id_ = values["id"]
     note = str(payload.get("note") or payload.get("notes") or "").strip()
+    share_publicly = bool(payload.get("share_publicly"))
+    display_name = str(payload.get("display_name") or "").strip()
+    public_quote = str(payload.get("public_quote") or "").strip()
+    referral_name = str(payload.get("referral_name") or "").strip()
+    referral_email = str(payload.get("referral_email") or "").strip()
+    referral_note = str(payload.get("referral_note") or "").strip()
 
     try:
         rating = int(values["rating"])
@@ -561,7 +612,17 @@ def api_complete_session():
         return error_response("Already Completed", code=400, error_code="ALREADY_COMPLETED")
 
     try:
-        complete_session(id_, rating, note)
+        completion_result = complete_session_with_details(
+            id_,
+            rating,
+            note,
+            share_publicly,
+            display_name,
+            public_quote,
+            referral_name,
+            referral_email,
+            referral_note,
+        )
     except stripe.error.InvalidRequestError:
         return error_response("Invalid Purchase Code", code=400, error_code="INVALID_PURCHASE_CODE")
     except Exception as error:
@@ -577,6 +638,7 @@ def api_complete_session():
         {
             "purchase_code": id_,
             "timeline": timeline,
+            **completion_result,
         },
         message="Successfully completed session",
     )

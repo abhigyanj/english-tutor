@@ -344,9 +344,16 @@ export function CompleteSessionPage() {
   const [purchaseCode, setPurchaseCode] = useState('')
   const [rating, setRating] = useState('5')
   const [note, setNote] = useState('')
+  const [sharePublicly, setSharePublicly] = useState(false)
+  const [displayName, setDisplayName] = useState('')
+  const [publicQuote, setPublicQuote] = useState('')
+  const [referralName, setReferralName] = useState('')
+  const [referralEmail, setReferralEmail] = useState('')
+  const [referralNote, setReferralNote] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [successMessage, setSuccessMessage] = useState('')
+  const [successData, setSuccessData] = useState(null)
   const [purchaseCodeTouched, setPurchaseCodeTouched] = useState(false)
 
   const params = new URLSearchParams(location.search)
@@ -363,6 +370,7 @@ export function CompleteSessionPage() {
     event.preventDefault()
     setError('')
     setSuccessMessage('')
+    setSuccessData(null)
 
     const normalizedCode = String(purchaseCode || '').trim()
     if (!isValidPurchaseCode(normalizedCode)) {
@@ -383,15 +391,28 @@ export function CompleteSessionPage() {
           id: normalizedCode,
           rating,
           note: note.trim(),
+          share_publicly: sharePublicly,
+          display_name: displayName.trim(),
+          public_quote: publicQuote.trim(),
+          referral_name: referralName.trim(),
+          referral_email: referralEmail.trim(),
+          referral_note: referralNote.trim(),
         }),
       })
 
-      await parseApiResponse(response)
+      const payload = await parseApiResponse(response)
 
-      setSuccessMessage('Session marked complete. Thanks for using the platform!')
+      setSuccessData(payload.data || null)
+      setSuccessMessage(payload.message || 'Session marked complete. Thanks for using the platform!')
       setPurchaseCode('')
       setRating('5')
       setNote('')
+      setSharePublicly(false)
+      setDisplayName('')
+      setPublicQuote('')
+      setReferralName('')
+      setReferralEmail('')
+      setReferralNote('')
     } catch (completionError) {
       setError(completionError.message || 'Unable to complete session right now.')
     } finally {
@@ -475,13 +496,111 @@ export function CompleteSessionPage() {
               />
             </div>
 
+            <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4">
+              <div className="flex items-start gap-3">
+                <input
+                  id="share-publicly"
+                  type="checkbox"
+                  checked={sharePublicly}
+                  onChange={(event) => setSharePublicly(event.target.checked)}
+                  className="mt-1 h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-300"
+                />
+                <div>
+                  <label htmlFor="share-publicly" className="text-sm font-semibold text-slate-900">
+                    Publish a short testimonial on the homepage
+                  </label>
+                  <p className="mt-1 text-sm text-slate-600">Only share this if you are happy for a short quote to appear publicly.</p>
+                </div>
+              </div>
+
+              {sharePublicly ? (
+                <div className="mt-4 grid gap-4">
+                  <div>
+                    <label htmlFor="display-name" className="mb-1 block text-sm font-medium text-slate-700">Display name</label>
+                    <input
+                      id="display-name"
+                      value={displayName}
+                      onChange={(event) => setDisplayName(event.target.value)}
+                      className={inputClassName}
+                      placeholder="How should we show your name publicly?"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="public-quote" className="mb-1 block text-sm font-medium text-slate-700">Short public quote</label>
+                    <textarea
+                      id="public-quote"
+                      rows="3"
+                      value={publicQuote}
+                      onChange={(event) => setPublicQuote(event.target.value)}
+                      className={inputClassName}
+                      placeholder="What changed or felt useful about the session?"
+                    />
+                  </div>
+                </div>
+              ) : null}
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4">
+              <p className="text-sm font-semibold text-slate-900">Refer a friend (optional)</p>
+              <p className="mt-1 text-sm text-slate-600">If you know someone who could use this service, leave their details and a short context note.</p>
+              <div className="mt-4 grid gap-4 md:grid-cols-2">
+                <div>
+                  <label htmlFor="referral-name" className="mb-1 block text-sm font-medium text-slate-700">Friend's name</label>
+                  <input
+                    id="referral-name"
+                    value={referralName}
+                    onChange={(event) => setReferralName(event.target.value)}
+                    className={inputClassName}
+                    placeholder="Name"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="referral-email" className="mb-1 block text-sm font-medium text-slate-700">Friend's email</label>
+                  <input
+                    id="referral-email"
+                    type="email"
+                    value={referralEmail}
+                    onChange={(event) => setReferralEmail(event.target.value)}
+                    className={inputClassName}
+                    placeholder="friend@example.com"
+                  />
+                </div>
+              </div>
+              <div className="mt-4">
+                <label htmlFor="referral-note" className="mb-1 block text-sm font-medium text-slate-700">Context note</label>
+                <textarea
+                  id="referral-note"
+                  rows="3"
+                  value={referralNote}
+                  onChange={(event) => setReferralNote(event.target.value)}
+                  className={inputClassName}
+                  placeholder="What kind of support do they need?"
+                />
+              </div>
+            </div>
+
             <button type="submit" disabled={isSubmitting} className={primaryButtonClassName}>
               {isSubmitting ? 'Submitting…' : 'Mark session complete'}
             </button>
           </form>
 
           {error ? <StatusMessage tone="error">{error}</StatusMessage> : null}
-          {successMessage ? <StatusMessage tone="success">{successMessage}</StatusMessage> : null}
+          {successMessage ? (
+            <div className="space-y-3">
+              <StatusMessage tone="success">{successMessage}</StatusMessage>
+              {successData?.testimonial_published ? (
+                <StatusMessage tone="info">Your testimonial has been queued for the homepage testimonial section.</StatusMessage>
+              ) : null}
+              {successData?.referral_captured ? (
+                <StatusMessage tone="info">Your referral details were saved.</StatusMessage>
+              ) : null}
+              <div className="flex flex-wrap gap-3">
+                <Link className={primaryButtonClassName} to="/purchase-session">Book Another Session</Link>
+                <Link className={secondaryButtonClassName} to="/free-consultation">Recommend the Free Diagnostic</Link>
+                <Link className={secondaryButtonClassName} to="/session-history">View Session History</Link>
+              </div>
+            </div>
+          ) : null}
         </div>
       </SectionCard>
     </div>
