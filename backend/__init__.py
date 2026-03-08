@@ -1,5 +1,3 @@
-from pathlib import Path
-
 from flask import Flask
 
 from .config import get_config_class
@@ -11,12 +9,7 @@ from .services.reminders import start_reminder_worker
 
 
 def create_app():
-    project_root = Path(__file__).resolve().parent.parent
-
-    app = Flask(
-        __name__,
-        static_folder=str(project_root / "static"),
-    )
+    app = Flask(__name__, static_folder=None)
     app.config.from_object(get_config_class())
 
     configure_stripe(app.config.get("STRIPE_KEY"))

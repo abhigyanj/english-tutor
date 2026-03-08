@@ -5,13 +5,13 @@ Tutoring platform using a Flask backend and React + Tailwind frontend (SPA).
 ## Stack
 - Backend: Flask, Stripe, PostgreSQL (Supabase)
 - Frontend: React, Vite, Tailwind CSS
-- Email: Gmail API integration
+- Email: Resend
 
 ## Project Structure
 - `app.py` — app entrypoint (`app = create_app()`)
 - `backend/` — package-based backend (routes, domain, repos, services, api helpers)
 - `web/` — React frontend
-- `static/` — shared static assets (favicon, robots, sitemap)
+- `web/public/` — root public assets copied into the SPA build (`favicon.ico`, `icon.png`, `logo.svg`, `robots.txt`, `sitemap.xml`, `og-image.png`)
 
 ## API
 - Primary API is available at `/api/*`.
@@ -85,7 +85,7 @@ This repo now includes `vercel.json` for a split deployment on Vercel:
 - Vercel builds the React app with `cd web && npm ci && npm run build`
 - Vercel serves the built SPA from `web/dist`
 - Requests to `/api/*` are rewritten to `api/index.py`, which imports the root Flask app
-- Public assets such as `favicon.ico`, `robots.txt`, and `sitemap.xml` are copied from `static/` into `web/public/`
+- Root public assets live in `web/public/` and are emitted into `web/dist`
 
 ### Vercel Project Settings
 - Framework Preset: `Other`

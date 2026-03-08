@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from flask import Blueprint, abort, current_app, request, send_from_directory
+from flask import Blueprint, abort, current_app, send_from_directory
 
 pages_bp = Blueprint("pages", __name__)
 
@@ -14,6 +14,17 @@ def _serve_spa_index():
         abort(500)
 
     return send_from_directory(dist_dir, "index.html")
+
+
+def _serve_spa_root_file(filename):
+    dist_dir = current_app.config.get("SPA_DIST_DIR")
+    file_path = Path(dist_dir) / filename
+
+    if not file_path.exists():
+        current_app.logger.error("SPA root asset not found: %s", file_path)
+        abort(404)
+
+    return send_from_directory(dist_dir, filename)
 
 
 @pages_bp.route("/")
@@ -113,8 +124,22 @@ def faq_page():
 
 @pages_bp.route("/og-image.png")
 def og_image():
-    dist_dir = current_app.config.get("SPA_DIST_DIR")
-    return send_from_directory(dist_dir, "og-image.png")
+    return _serve_spa_root_file("og-image.png")
+
+
+@pages_bp.route("/favicon.ico")
+def favicon():
+    return _serve_spa_root_file("favicon.ico")
+
+
+@pages_bp.route("/icon.png")
+def icon_png():
+    return _serve_spa_root_file("icon.png")
+
+
+@pages_bp.route("/logo.svg")
+def logo_svg():
+    return _serve_spa_root_file("logo.svg")
 
 
 @pages_bp.route("/assets/<path:filename>")
@@ -124,13 +149,13 @@ def spa_assets(filename):
 
 
 @pages_bp.route("/robots.txt")
-def static_from_root():
-    return send_from_directory(current_app.static_folder, request.path[1:])
+def robots_txt():
+    return _serve_spa_root_file("robots.txt")
 
 
 @pages_bp.route("/sitemap.xml")
 def sitemap():
-    response = send_from_directory(current_app.static_folder, request.path[1:])
+    response = _serve_spa_root_file("sitemap.xml")
     response.headers["Content-Type"] = "application/xml"
     return response
 

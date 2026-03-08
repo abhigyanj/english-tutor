@@ -1,6 +1,51 @@
+# Virtual Environment
 .venv/
+venv/
+env/
+ENV/
+
+# Python
 __pycache__/
-secret.json
+*.py[cod]
+*$py.class
+*.so
+.Python
+pip-log.txt
+pip-delete-this-directory.txt
+.eggs/
+*.egg-info/
+dist/
+build/
+
+# Environment & Secrets
 .env
 .env.*
 !.env.example
+secret.json
+token.pickle
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Project specific
+node_modules/
+.cache/
+uploads/
