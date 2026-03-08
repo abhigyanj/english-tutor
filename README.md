@@ -125,7 +125,7 @@ Optional but recommended:
 ## Notes
 - Do not commit `.env`.
 - Keep secrets in deployment environment variables for production.
-- Initialize Supabase tables with `python create_db.py` and run `python finalize_supabase_schema.py` after initial setup or legacy imports.
+- Initialize Supabase tables with `python create_db.py` only if you need to bootstrap a fresh database manually.
 - Additional migration details are in `docs/MIGRATION_PLAN.md` and backend architecture notes are in `docs/BACKEND_STRUCTURE.md`.
 - New SPA feature documentation is in `docs/NEW_FEATURES_GUIDE.md`.
 
