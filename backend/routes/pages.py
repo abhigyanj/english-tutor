@@ -137,6 +137,11 @@ def icon_png():
     return _serve_spa_root_file("icon.png")
 
 
+@pages_bp.route("/icon.svg")
+def icon_svg():
+    return _serve_spa_root_file("icon.svg")
+
+
 @pages_bp.route("/logo.svg")
 def logo_svg():
     return _serve_spa_root_file("logo.svg")
