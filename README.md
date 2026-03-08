@@ -81,11 +81,11 @@ Set these in Render dashboard:
 
 ## Deployment (Vercel)
 
-This repo now includes `vercel.json` for a split deployment on Vercel:
+This repo now includes `vercel.json` for a Flask-served SPA deployment on Vercel:
 - Vercel builds the React app with `cd web && npm ci && npm run build`
-- Vercel serves the built SPA from `web/dist`
-- Requests to `/api/*` are rewritten to `api/index.py`, which imports the root Flask app
-- Root public assets live in `web/public/` and are emitted into `web/dist`
+- Requests to `/api/*` and all public SPA routes are rewritten to `api/index.py`, which imports the root Flask app
+- Flask serves `index.html`, `/assets/*`, and root public files from `web/dist`
+- Root public assets still live in `web/public/` and are emitted into `web/dist`
 
 ### Vercel Project Settings
 - Framework Preset: `Other`
@@ -114,7 +114,7 @@ Optional but recommended:
 - If the direct Supabase host in `DATABASE_URL` fails on Vercel with an IPv6 connection error, use the Supabase pooler connection string in `SUPABASE_POOLER_URL`.
 
 ## Frontend Serving
-- Flask serves the built React SPA for public page routes.
+- Flask serves the built React SPA for public page routes and public assets.
 - Backend APIs are under `/api/*`.
 
 ## Stripe Webhook

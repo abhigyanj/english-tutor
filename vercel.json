@@ -1,18 +1,22 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "cd web && npm ci && npm run build",
-  "outputDirectory": "web/dist",
   "routes": [
-    {
-      "handle": "filesystem"
-    },
     {
       "src": "/api/(.*)",
       "dest": "/api/index"
     },
     {
+      "src": "/assets/(.*)",
+      "dest": "/api/index"
+    },
+    {
+      "src": "/(favicon\\.ico|icon\\.png|icon\\.svg|logo\\.svg|og-image\\.png|robots\\.txt|sitemap\\.xml)",
+      "dest": "/api/index"
+    },
+    {
       "src": "/(.*)",
-      "dest": "/index.html"
+      "dest": "/api/index"
     }
   ]
 }
