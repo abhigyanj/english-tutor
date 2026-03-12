@@ -1427,7 +1427,7 @@ export function DisclosurePage() {
 
       <SectionCard title="Commerce Disclosure">
         <div className="space-y-2 text-sm">
-          <p><span className="font-semibold">Legal Name:</span> Vaibhav Kumar</p>
+          <p><span className="font-semibold">Legal Name:</span> Abhigyan Jaiswal</p>
           <p><span className="font-semibold">Address:</span> We will disclose without delay if requested.</p>
           <p><span className="font-semibold">Phone Number:</span> We will disclose without delay if requested.</p>
           <p>
@@ -1436,7 +1436,7 @@ export function DisclosurePage() {
               support@englishtutoring.tech
             </a>
           </p>
-          <p><span className="font-semibold">Head of Operations:</span> Vaibhav Kumar</p>
+          <p><span className="font-semibold">Head of Operations:</span> Abhigyan Jaiswal</p>
           <p><span className="font-semibold">Additional Fees:</span> None</p>
           <p><span className="font-semibold">Accepted Payment Methods:</span> Cards, Apple Pay, Stripe Link</p>
           <p><span className="font-semibold">Payment Period:</span> Processed immediately at order time</p>
