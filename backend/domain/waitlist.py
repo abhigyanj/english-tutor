@@ -175,7 +175,6 @@ def build_waitlist_matches(waitlist_entry, max_matches=5):
             {
                 "tutor_id": tutor.id,
                 "name": tutor.name,
-                "email": tutor.email,
                 "timezone": tutor.timezone,
                 "timezone_diff_hours": round(timezone_diff_hours, 2),
                 "overlap_minutes": overlap_minutes,

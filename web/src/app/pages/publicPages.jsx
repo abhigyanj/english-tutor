@@ -1246,7 +1246,7 @@ export function WaitlistPage() {
                     <p className="text-sm font-semibold text-slate-900">{match.name} (ID: {match.tutor_id})</p>
                     <p className="text-xs text-slate-600">{match.overlap_minutes} min overlap • {match.timezone_diff_hours}h timezone diff</p>
                   </div>
-                  <p className="mt-1 text-sm text-slate-700">{match.email} • {match.timezone}</p>
+                  <p className="mt-1 text-sm text-slate-700">{match.timezone}</p>
                   <div className="mt-2">
                     <AvailabilityHeatmap availabilityText={match.availability_text} title="Tutor weekly availability" />
                   </div>

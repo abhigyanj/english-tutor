@@ -73,7 +73,6 @@ def api_tutors():
         {
             "name": tutor.name,
             "timezone": tutor.timezone,
-            "email": tutor.email,
             "about": tutor.about,
             "content": tutor.content,
             "schedule": tutor.availability_text,
@@ -140,7 +139,6 @@ def api_tutor_by_id(tutor_id):
             "tutor": {
                 "name": tutor.name,
                 "timezone": tutor.timezone,
-                "email": tutor.email,
                 "about": tutor.about,
                 "content": tutor.content,
                 "schedule": tutor.availability_text,
@@ -259,7 +257,6 @@ def api_waitlist_create():
             "waitlist_entry": {
                 "id": entry.id,
                 "name": entry.name,
-                "email": entry.email,
                 "timezone": entry.timezone,
                 "availability_slots": entry.availability_slots,
                 "notes": entry.notes,
@@ -289,7 +286,6 @@ def api_waitlist_matches(entry_id):
             "waitlist_entry": {
                 "id": entry.id,
                 "name": entry.name,
-                "email": entry.email,
                 "timezone": entry.timezone,
                 "availability_slots": entry.availability_slots,
                 "notes": entry.notes,
