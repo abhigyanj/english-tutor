@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
   AvailabilityHeatmap,
@@ -13,28 +13,8 @@ import {
   secondaryButtonClassName,
   weekDays,
 } from '../shared'
+import { buildTutorBookingOptions, formatTimeLabel, quarterHourOptions } from '../availability'
 import { useDocumentMeta } from '../useDocumentMeta'
-
-const formatTimeLabel = (timeValue) => {
-  const [hourRaw, minuteRaw] = String(timeValue || '').split(':')
-  const hour = Number(hourRaw)
-  const minute = Number(minuteRaw)
-
-  if (!Number.isInteger(hour) || !Number.isInteger(minute) || hour < 0 || hour > 23 || minute < 0 || minute > 59) {
-    return String(timeValue || '')
-  }
-
-  const period = hour >= 12 ? 'PM' : 'AM'
-  const hour12 = hour % 12 || 12
-  return `${String(hour12).padStart(2, '0')}:${String(minute).padStart(2, '0')} ${period}`
-}
-
-const quarterHourOptions = Array.from({ length: 96 }, (_, index) => {
-  const hour = String(Math.floor(index / 4)).padStart(2, '0')
-  const minute = String((index % 4) * 15).padStart(2, '0')
-  const value = `${hour}:${minute}`
-  return { value, label: formatTimeLabel(value) }
-})
 
 const getLocalUtcOffsetValue = () => {
   const offsetHours = -new Date().getTimezoneOffset() / 60
@@ -55,14 +35,50 @@ export function PurchaseSessionPage() {
   const params = new URLSearchParams(location.search)
   const status = params.get('status')
   const sessionId = params.get('session_id')
+  const preferredTutorId = params.get('tutor_id')
+  const preferredDay = params.get('day')
+  const preferredTime = params.get('time')
+
+  const buildRedeemSearch = () => {
+    const redeemParams = new URLSearchParams()
+    if (sessionId) {
+      redeemParams.set('purchase_code', sessionId)
+    }
+    if (preferredTutorId) {
+      redeemParams.set('tutor_id', preferredTutorId)
+    }
+    if (preferredDay) {
+      redeemParams.set('day', preferredDay)
+    }
+    if (preferredTime) {
+      redeemParams.set('time', preferredTime)
+    }
+    const query = redeemParams.toString()
+    return query ? `/redeem-session?${query}` : '/redeem-session'
+  }
 
   const handleCheckout = async () => {
     setError('')
     setIsLoading(true)
 
     try {
+      const checkoutContext = {}
+      if (preferredTutorId) {
+        checkoutContext.tutor_id = preferredTutorId
+      }
+      if (preferredDay) {
+        checkoutContext.day = preferredDay
+      }
+      if (preferredTime) {
+        checkoutContext.time = preferredTime
+      }
+
       const response = await fetch('/api/create-checkout-session', {
         method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(checkoutContext),
       })
 
       const payload = await parseApiResponse(response)
@@ -128,6 +144,9 @@ export function PurchaseSessionPage() {
                   <button type="button" className={primaryButtonClassName} onClick={handleCopyPurchaseCode}>
                     Copy Purchase Code
                   </button>
+                  <Link className={secondaryButtonClassName} to={buildRedeemSearch()}>
+                    Redeem This Session
+                  </Link>
                   {copyFeedback ? <p aria-live="polite" className="text-sm text-slate-600">{copyFeedback}</p> : null}
                 </div>
               ) : null}
@@ -176,17 +195,35 @@ export function PurchaseSessionPage() {
 export function RedeemSessionPage() {
   useDocumentMeta('Redeem Your Session', 'Redeem your English tutoring session code and get matched with a qualified tutor.')
   const location = useLocation()
+  const viewerTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+  const slotDayFormatter = new Intl.DateTimeFormat('en-US', {
+    timeZone: viewerTimeZone,
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+  })
+  const slotCountFormatter = new Intl.NumberFormat('en-US')
+  const params = new URLSearchParams(location.search)
+  const purchaseCodeFromQuery = String(params.get('purchase_code') || params.get('id') || '').trim()
+  const preferredTutorId = String(params.get('tutor_id') || '').trim()
+  const preferredDay = String(params.get('day') || '').trim()
+  const preferredTime = String(params.get('time') || '').trim()
   const [form, setForm] = useState({
-    id: '',
-    tutor_id: '',
+    id: purchaseCodeFromQuery,
     notes: '',
   })
+  const [tutors, setTutors] = useState([])
+  const [isLoadingTutors, setIsLoadingTutors] = useState(true)
+  const [tutorError, setTutorError] = useState('')
+  const [selectedTutorId, setSelectedTutorId] = useState(preferredTutorId)
+  const [selectedSessionStart, setSelectedSessionStart] = useState('')
+  const [activeSlotDayKey, setActiveSlotDayKey] = useState('')
+  const [showAllSlotsForDay, setShowAllSlotsForDay] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState(null)
   const [purchaseCodeTouched, setPurchaseCodeTouched] = useState(false)
 
-  const params = new URLSearchParams(location.search)
   let status = params.get('status')
   if (!status && location.pathname === '/success-redeem') {
     status = 'success'
@@ -197,10 +234,165 @@ export function RedeemSessionPage() {
   const reason = params.get('reason')
   const legacyTutorEmail = params.get('tutor_email')
 
-  const handleChange = (event) => {
-    const { name, value } = event.target
-    setForm((previous) => ({ ...previous, [name]: value }))
-  }
+  useEffect(() => {
+    let isActive = true
+
+    fetch('/api/tutors')
+      .then(parseApiResponse)
+      .then((payload) => {
+        if (!isActive) {
+          return
+        }
+        setTutors(payload.data?.tutors || [])
+        setTutorError('')
+      })
+      .catch(() => {
+        if (!isActive) {
+          return
+        }
+        setTutorError('Unable to load tutors right now.')
+      })
+      .finally(() => {
+        if (isActive) {
+          setIsLoadingTutors(false)
+        }
+      })
+
+    return () => {
+      isActive = false
+    }
+  }, [])
+
+  useEffect(() => {
+    if (tutors.length === 0) {
+      return
+    }
+
+    setSelectedTutorId((previous) => {
+      if (previous && tutors.some((tutor) => String(tutor.id) === String(previous))) {
+        return previous
+      }
+
+      if (preferredTutorId && tutors.some((tutor) => String(tutor.id) === preferredTutorId)) {
+        return preferredTutorId
+      }
+
+      return ''
+    })
+  }, [preferredTutorId, tutors])
+
+  useEffect(() => {
+    if (!selectedTutorId) {
+      setSelectedSessionStart('')
+      return
+    }
+
+    const tutor = tutors.find((item) => String(item.id) === String(selectedTutorId))
+    if (!tutor) {
+      setSelectedSessionStart('')
+      return
+    }
+
+    const options = buildTutorBookingOptions(tutor, { viewerTimeZone })
+    setSelectedSessionStart((previous) => {
+      if (previous && options.some((option) => option.value === previous)) {
+        return previous
+      }
+
+      const preferredOption = options.find((option) => {
+        const matchesDay = !preferredDay || option.day === preferredDay
+        const matchesTime = !preferredTime || option.start === preferredTime
+        return matchesDay && matchesTime
+      })
+
+      return preferredOption?.value || options[0]?.value || ''
+    })
+  }, [preferredDay, preferredTime, selectedTutorId, tutors, viewerTimeZone])
+
+  const selectedTutor = tutors.find((tutor) => String(tutor.id) === String(selectedTutorId)) || null
+  const selectedTutorOptions = selectedTutor ? buildTutorBookingOptions(selectedTutor, { viewerTimeZone }) : []
+  const selectedSlot = selectedTutorOptions.find((option) => option.value === selectedSessionStart) || null
+  const groupedSelectedTutorOptions = selectedTutorOptions.reduce((groups, option) => {
+    const optionDate = new Date(option.value)
+    const dayKey = optionDate.toLocaleDateString('en-CA', { timeZone: viewerTimeZone })
+    const existingGroup = groups.find((group) => group.key === dayKey)
+
+    if (existingGroup) {
+      existingGroup.options.push(option)
+      return groups
+    }
+
+    groups.push({
+      key: dayKey,
+      label: slotDayFormatter.format(optionDate),
+      fullLabel: optionDate.toLocaleDateString('en-US', {
+        timeZone: viewerTimeZone,
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric',
+      }),
+      options: [option],
+    })
+    return groups
+  }, [])
+  const activeSlotGroup = groupedSelectedTutorOptions.find((group) => group.key === activeSlotDayKey) || groupedSelectedTutorOptions[0] || null
+  const defaultVisibleSlotCount = 6
+  const visibleSlotOptions = activeSlotGroup
+    ? (showAllSlotsForDay ? activeSlotGroup.options : activeSlotGroup.options.slice(0, defaultVisibleSlotCount))
+    : []
+  const tutorCards = tutors
+    .map((tutor) => {
+      const bookingOptions = buildTutorBookingOptions(tutor, { viewerTimeZone, maxOptions: 6 })
+      const matchesPreferredSlot = bookingOptions.some((option) => {
+        const matchesDay = !preferredDay || option.day === preferredDay
+        const matchesTime = !preferredTime || option.start === preferredTime
+        return matchesDay && matchesTime
+      })
+
+      return {
+        ...tutor,
+        bookingOptions,
+        matchesPreferredSlot,
+      }
+    })
+    .sort((left, right) => {
+      const leftIsSelected = String(left.id) === String(selectedTutorId) ? 1 : 0
+      const rightIsSelected = String(right.id) === String(selectedTutorId) ? 1 : 0
+      if (leftIsSelected !== rightIsSelected) {
+        return rightIsSelected - leftIsSelected
+      }
+
+      const preferredDifference = Number(right.matchesPreferredSlot) - Number(left.matchesPreferredSlot)
+      if (preferredDifference !== 0) {
+        return preferredDifference
+      }
+
+      return String(left.name || '').localeCompare(String(right.name || ''))
+    })
+
+  useEffect(() => {
+    if (groupedSelectedTutorOptions.length === 0) {
+      setActiveSlotDayKey('')
+      setShowAllSlotsForDay(false)
+      return
+    }
+
+    const selectedSlotGroup = groupedSelectedTutorOptions.find((group) => (
+      selectedSessionStart && group.options.some((option) => option.value === selectedSessionStart)
+    ))
+    const nextActiveGroup = selectedSlotGroup || groupedSelectedTutorOptions[0]
+
+    setActiveSlotDayKey((previous) => {
+      if (previous && groupedSelectedTutorOptions.some((group) => group.key === previous)) {
+        return previous
+      }
+      return nextActiveGroup.key
+    })
+  }, [groupedSelectedTutorOptions, selectedSessionStart])
+
+  useEffect(() => {
+    setShowAllSlotsForDay(false)
+  }, [activeSlotDayKey, selectedTutorId])
 
   const handleSubmit = async (event) => {
     event.preventDefault()
@@ -214,6 +406,16 @@ export function RedeemSessionPage() {
       return
     }
 
+    if (!selectedTutor) {
+      setError('Choose a tutor before booking.')
+      return
+    }
+
+    if (!selectedSlot) {
+      setError('Choose an available slot before booking.')
+      return
+    }
+
     setIsSubmitting(true)
 
     try {
@@ -222,17 +424,25 @@ export function RedeemSessionPage() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ ...form, id: normalizedCode }),
+        body: JSON.stringify({
+          id: normalizedCode,
+          tutor_id: String(selectedTutor.id),
+          session_start: selectedSlot.value,
+          notes: String(form.notes || '').trim(),
+        }),
       })
 
       const payload = await parseApiResponse(response)
       const data = {
         ...(payload.data || {}),
         message: payload.message,
+        tutor_name: selectedTutor.name,
+        selected_slot: selectedSlot,
       }
 
       setSuccess(data)
-      setForm({ id: '', tutor_id: '', notes: '' })
+      setForm({ id: '', notes: '' })
+      setPurchaseCodeTouched(false)
     } catch (redeemError) {
       setError(redeemError.message || 'Unable to redeem session right now.')
     } finally {
@@ -245,15 +455,15 @@ export function RedeemSessionPage() {
       <PageIntro
         badge="Step 2"
         title="Redeem your session"
-        description="Enter your purchase code and tutor ID to send your booking request instantly."
+        description="Enter your purchase code, choose a tutor, pick a real upcoming slot, and confirm your booking in one place."
         actions={[
           <Link key="tutors" className={secondaryButtonClassName} to="/tutors">
-            Find Tutor IDs
+            Browse Tutors
           </Link>,
         ]}
       />
 
-      <SectionCard title="Session Booking Form">
+      <SectionCard title="Choose tutor + choose slot + confirm">
         <div className="space-y-4">
           <SessionFlow currentStep={2} />
           {status === 'success' && legacyTutorEmail ? (
@@ -265,7 +475,15 @@ export function RedeemSessionPage() {
             <StatusMessage tone="error">{reason}</StatusMessage>
           ) : null}
 
-          <form className="space-y-4" onSubmit={handleSubmit}>
+          {(purchaseCodeFromQuery || preferredTutorId || preferredDay || preferredTime) ? (
+            <StatusMessage tone="info">
+              {purchaseCodeFromQuery ? 'Your purchase code was prefilled. ' : ''}
+              {preferredTutorId ? 'Your tutor choice was carried over. ' : ''}
+              {preferredDay || preferredTime ? `Preferred slot: ${preferredDay || 'Any day'}${preferredTime ? ` at ${formatTimeLabel(preferredTime)}` : ''}.` : null}
+            </StatusMessage>
+          ) : null}
+
+          <form className="space-y-6" onSubmit={handleSubmit}>
             <div>
               <label htmlFor="id" className="mb-1 block text-sm font-medium text-slate-700">
                 Purchase Code
@@ -278,6 +496,7 @@ export function RedeemSessionPage() {
                 value={form.id}
                 onChange={(event) => {
                   const value = event.target.value.trim()
+                  setSuccess(null)
                   setForm((previous) => ({ ...previous, id: value }))
                 }}
                 onBlur={() => setPurchaseCodeTouched(true)}
@@ -292,48 +511,261 @@ export function RedeemSessionPage() {
               ) : null}
             </div>
 
-            <div>
-              <label htmlFor="tutor_id" className="mb-1 block text-sm font-medium text-slate-700">
-                Tutor ID
-              </label>
-              <input
-                id="tutor_id"
-                name="tutor_id"
-                type="text"
-                required
-                value={form.tutor_id}
-                onChange={handleChange}
-                placeholder="Copy Tutor ID from Tutors page"
-                className={inputClassName}
-              />
-              <p className="mt-1 text-xs text-slate-500">Tip: Use the Copy ID button in the tutor directory for accuracy.</p>
+            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-sm font-semibold text-slate-900">1. Choose your tutor</p>
+                  <p className="text-sm text-slate-600">Pick the tutor you want, then we’ll show their next one-hour booking starts.</p>
+                </div>
+                <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+                  {isLoadingTutors ? 'Loading tutors…' : `${tutorCards.length} tutors`}
+                </p>
+              </div>
+
+              {tutorError ? <StatusMessage tone="error" className="mt-4">{tutorError}</StatusMessage> : null}
+
+              {!isLoadingTutors && !tutorError && tutorCards.length === 0 ? (
+                <StatusMessage tone="warning" className="mt-4">
+                  No tutors are available right now. Please check back soon.
+                </StatusMessage>
+              ) : null}
+
+              {!isLoadingTutors && !tutorError && tutorCards.length > 0 ? (
+                <div className="mt-4 grid gap-3 lg:grid-cols-2">
+                  {tutorCards.map((tutor) => {
+                    const isSelected = String(tutor.id) === String(selectedTutorId)
+                    const hasUpcomingSlots = tutor.bookingOptions.length > 0
+
+                    return (
+                      <div
+                        key={tutor.id}
+                        className={`rounded-2xl border p-4 shadow-sm transition ${
+                          isSelected ? 'border-indigo-300 bg-indigo-50/70' : 'border-slate-200 bg-white'
+                        }`}
+                      >
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <h3 className="text-base font-semibold text-slate-900">{tutor.name}</h3>
+                            <p className="mt-0.5 text-sm text-slate-500">Timezone: {tutor.timezone}</p>
+                          </div>
+                          <button
+                            type="button"
+                            className={isSelected ? primaryButtonClassName : secondaryButtonClassName}
+                            disabled={!hasUpcomingSlots}
+                            onClick={() => {
+                              setSelectedTutorId(String(tutor.id))
+                              setSuccess(null)
+                            }}
+                          >
+                            {hasUpcomingSlots ? (isSelected ? 'Selected' : 'Choose Tutor') : 'No Slots Yet'}
+                          </button>
+                        </div>
+
+                        {tutor.about ? <p className="mt-3 text-sm leading-relaxed text-slate-700">{tutor.about}</p> : null}
+
+                        <div className="mt-3">
+                          <AvailabilityHeatmap
+                            availabilitySlots={Array.isArray(tutor.availability_slots) ? tutor.availability_slots : []}
+                            availabilityText={tutor.schedule}
+                            title="Weekly availability"
+                          />
+                        </div>
+
+                        <div className="mt-3 rounded-xl border border-slate-200 bg-white px-3 py-3">
+                          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Next upcoming starts</p>
+                          {hasUpcomingSlots ? (
+                            <div className="mt-2 space-y-1.5">
+                              {tutor.bookingOptions.slice(0, 3).map((option) => (
+                                <p key={option.value} className="text-sm text-slate-700">
+                                  {option.localLabel}
+                                </p>
+                              ))}
+                            </div>
+                          ) : (
+                            <p className="mt-2 text-sm text-slate-500">No upcoming one-hour starts were generated from this weekly schedule yet.</p>
+                          )}
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              ) : null}
             </div>
 
-            <div>
-              <label htmlFor="notes" className="mb-1 block text-sm font-medium text-slate-700">
-                Notes (Optional)
-              </label>
-              <textarea
-                id="notes"
-                name="notes"
-                rows="4"
-                value={form.notes}
-                onChange={handleChange}
-                placeholder="Topics or preferences for the session"
-                className={inputClassName}
-              />
+            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-sm font-semibold text-slate-900">2. Choose an available slot</p>
+                  <p className="text-sm text-slate-600">
+                    Upcoming slots are generated from the tutor’s weekly availability. Times are shown in {viewerTimeZone}.
+                  </p>
+                </div>
+                {selectedTutor ? (
+                  <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700">
+                    {selectedTutor.name}
+                  </span>
+                ) : null}
+              </div>
+
+              {!selectedTutor ? (
+                <p className="mt-4 text-sm text-slate-500">Choose a tutor first to see their upcoming slots.</p>
+              ) : null}
+
+              {selectedTutor && selectedTutorOptions.length === 0 ? (
+                <StatusMessage tone="warning" className="mt-4">
+                  No bookable one-hour slots were generated for {selectedTutor.name} in the next three weeks.
+                </StatusMessage>
+              ) : null}
+
+              {selectedTutor && selectedTutorOptions.length > 0 ? (
+                <div className="mt-4 space-y-4">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {groupedSelectedTutorOptions.map((group) => {
+                      const isActive = group.key === activeSlotDayKey
+
+                      return (
+                        <button
+                          key={group.key}
+                          type="button"
+                          className={`rounded-full border px-3 py-2 text-sm font-semibold transition ${
+                            isActive
+                              ? 'border-indigo-300 bg-indigo-50 text-indigo-900'
+                              : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900'
+                          }`}
+                          onClick={() => {
+                            setActiveSlotDayKey(group.key)
+                            setSuccess(null)
+                          }}
+                        >
+                          {group.label}
+                          <span className="ml-2 rounded-full bg-white/80 px-2 py-0.5 text-xs font-medium text-slate-500">
+                            {slotCountFormatter.format(group.options.length)}
+                          </span>
+                        </button>
+                      )
+                    })}
+                  </div>
+
+                  {activeSlotGroup ? (
+                    <div className="rounded-2xl border border-slate-200 bg-white p-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <p className="text-sm font-semibold text-slate-900">{activeSlotGroup.fullLabel}</p>
+                          <p className="text-sm text-slate-500">
+                            {slotCountFormatter.format(activeSlotGroup.options.length)} available start{activeSlotGroup.options.length === 1 ? '' : 's'}
+                          </p>
+                        </div>
+                        {activeSlotGroup.options.length > defaultVisibleSlotCount ? (
+                          <button
+                            type="button"
+                            className={secondaryButtonClassName}
+                            onClick={() => setShowAllSlotsForDay((previous) => !previous)}
+                          >
+                            {showAllSlotsForDay
+                              ? 'Show fewer times'
+                              : `Show all ${slotCountFormatter.format(activeSlotGroup.options.length)} times`}
+                          </button>
+                        ) : null}
+                      </div>
+                    </div>
+                  ) : null}
+
+                  <div className="grid gap-2 lg:grid-cols-2">
+                    {visibleSlotOptions.map((option) => {
+                      const isSelected = option.value === selectedSessionStart
+                      const localDate = new Date(option.value)
+                      const localDateLabel = localDate.toLocaleDateString('en-US', {
+                        timeZone: viewerTimeZone,
+                        weekday: 'short',
+                        month: 'short',
+                        day: 'numeric',
+                      })
+                      const sessionRangeLabel = `${formatTimeLabel(option.start)}-${formatTimeLabel(option.end)}`
+                      const showsDifferentTutorTime = option.tutorLabel !== option.localLabel
+
+                      return (
+                        <button
+                          key={option.value}
+                        type="button"
+                        className={`rounded-2xl border px-4 py-3 text-left transition ${
+                          isSelected
+                            ? 'border-indigo-300 bg-indigo-50 text-indigo-900 shadow-sm'
+                            : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                        }`}
+                          onClick={() => {
+                            setSelectedSessionStart(option.value)
+                            setSuccess(null)
+                          }}
+                      >
+                        <p className="text-sm font-semibold text-slate-900">{sessionRangeLabel}</p>
+                        <p className="mt-1 text-xs font-medium uppercase tracking-wide text-slate-500">
+                          {localDateLabel}
+                        </p>
+                        {showsDifferentTutorTime ? (
+                          <p className="mt-2 text-xs text-slate-500">
+                            Tutor time: {option.tutorLabel}
+                          </p>
+                        ) : (
+                          <p className="mt-2 text-xs text-slate-500">1 hour session</p>
+                        ) }
+                      </button>
+                    )
+                  })}
+                  </div>
+                </div>
+              ) : null}
             </div>
 
-            <button type="submit" disabled={isSubmitting} className={primaryButtonClassName}>
-              {isSubmitting ? 'Booking…' : 'Redeem & book'}
-            </button>
+            <div className="rounded-2xl border border-slate-200 bg-white p-4">
+              <p className="text-sm font-semibold text-slate-900">3. Confirm your booking</p>
+              {selectedTutor && selectedSlot ? (
+                <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 text-sm text-emerald-950">
+                  <p><span className="font-semibold">Tutor:</span> {selectedTutor.name}</p>
+                  <p className="mt-1"><span className="font-semibold">Your time:</span> {selectedSlot.localLabel}</p>
+                  <p className="mt-1"><span className="font-semibold">Tutor time:</span> {selectedSlot.tutorLabel}</p>
+                  <p className="mt-1"><span className="font-semibold">Session length:</span> 1 hour</p>
+                </div>
+              ) : (
+                <p className="mt-3 text-sm text-slate-500">Choose a tutor and slot to unlock the confirmation summary.</p>
+              )}
+
+              <div className="mt-4">
+                <label htmlFor="notes" className="mb-1 block text-sm font-medium text-slate-700">
+                  Notes (Optional)
+                </label>
+                <textarea
+                  id="notes"
+                  name="notes"
+                  rows="4"
+                  value={form.notes}
+                  onChange={(event) => {
+                    const value = event.target.value
+                    setSuccess(null)
+                    setForm((previous) => ({ ...previous, notes: value }))
+                  }}
+                  placeholder="Topics, goals, or anything helpful for the tutor to know"
+                  className={inputClassName}
+                />
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <button
+                  type="submit"
+                  disabled={isSubmitting || !selectedTutor || !selectedSlot}
+                  className={primaryButtonClassName}
+                >
+                  {isSubmitting ? 'Booking…' : 'Confirm Booking'}
+                </button>
+                <p className="text-sm text-slate-500">We’ll email the confirmation to the same address used at checkout.</p>
+              </div>
+            </div>
           </form>
 
           {error ? <StatusMessage tone="error">{error}</StatusMessage> : null}
 
           {success ? (
             <StatusMessage tone="success">
-              Session redeemed successfully. Please contact your tutor: <span className="font-semibold">{success.tutor_email}</span>
+              Session redeemed successfully with <span className="font-semibold">{success.tutor_name}</span>{success.selected_slot ? ` for ${success.selected_slot.localLabel}` : ''}. Please contact your tutor at <span className="font-semibold">{success.tutor_email}</span>.
             </StatusMessage>
           ) : null}
         </div>

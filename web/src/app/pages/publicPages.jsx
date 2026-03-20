@@ -14,6 +14,7 @@ import {
   secondaryButtonClassName,
   weekDays,
 } from '../shared'
+import { formatTimeLabel, quarterHourOptions, tutorMatchesAvailability } from '../availability'
 import { useDocumentMeta } from '../useDocumentMeta'
 import { getMyReferralCode } from '../referral'
 import aboutMissionImage from '../../assets/images/about-mission.jpg'
@@ -57,94 +58,6 @@ const timezoneSuggestions = (() => {
 
   return [...new Set([...utcOffsets, ...commonIana])]
 })()
-
-const formatTimeLabel = (timeValue) => {
-  const [hourRaw, minuteRaw] = String(timeValue || '').split(':')
-  const hour = Number(hourRaw)
-  const minute = Number(minuteRaw)
-
-  if (!Number.isInteger(hour) || !Number.isInteger(minute) || hour < 0 || hour > 23 || minute < 0 || minute > 59) {
-    return String(timeValue || '')
-  }
-
-  const period = hour >= 12 ? 'PM' : 'AM'
-  const hour12 = hour % 12 || 12
-  return `${String(hour12).padStart(2, '0')}:${String(minute).padStart(2, '0')} ${period}`
-}
-
-const quarterHourOptions = Array.from({ length: 96 }, (_, index) => {
-  const hour = String(Math.floor(index / 4)).padStart(2, '0')
-  const minute = String((index % 4) * 15).padStart(2, '0')
-  const value = `${hour}:${minute}`
-  return { value, label: formatTimeLabel(value) }
-})
-
-const timeValueToMinutes = (timeValue) => {
-  const [hourRaw, minuteRaw] = String(timeValue || '').split(':')
-  const hour = Number(hourRaw)
-  const minute = Number(minuteRaw)
-
-  if (!Number.isInteger(hour) || !Number.isInteger(minute)) {
-    return null
-  }
-
-  if (hour < 0 || hour > 23 || minute < 0 || minute > 59) {
-    return null
-  }
-
-  return (hour * 60) + minute
-}
-
-const parseScheduleTextToSlots = (value) => {
-  const lines = String(value || '').split('\n').map((line) => line.trim()).filter(Boolean)
-  const slots = []
-
-  for (const line of lines) {
-    const matched = line.match(/^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\s+(\d{2}:\d{2})-(\d{2}:\d{2})$/)
-    if (!matched) {
-      continue
-    }
-    const [, day, start, end] = matched
-    slots.push({ day, start, end })
-  }
-
-  return slots
-}
-
-const tutorMatchesAvailability = (tutor, selectedDay, selectedTime) => {
-  if (!selectedDay && !selectedTime) {
-    return true
-  }
-
-  const targetMinutes = timeValueToMinutes(selectedTime)
-  if (selectedTime && targetMinutes == null) {
-    return true
-  }
-
-  const slots = Array.isArray(tutor.availability_slots) && tutor.availability_slots.length > 0
-    ? tutor.availability_slots
-    : parseScheduleTextToSlots(tutor.schedule)
-
-  return slots.some((slot) => {
-    const matchesDay = !selectedDay || slot.day === selectedDay
-    if (!matchesDay) {
-      return false
-    }
-
-    if (!selectedTime) {
-      return true
-    }
-
-    const startMinutes = timeValueToMinutes(slot.start)
-    const endMinutes = timeValueToMinutes(slot.end)
-
-    if (startMinutes == null || endMinutes == null || startMinutes >= endMinutes) {
-      return false
-    }
-
-    return targetMinutes >= startMinutes && targetMinutes < endMinutes
-  })
-}
 
 const qualityLabel = (qualityValue) => {
   const value = Number(qualityValue)
@@ -271,7 +184,7 @@ const trustPillars = [
 const tutorTrustSignals = [
   'Quality score based on profile strength and completed sessions',
   'Weekly availability visualization before booking',
-  'Copyable tutor IDs for accurate matching and redemption',
+  'Direct handoff into a real booking picker with tutor and slot preselected',
 ]
 
 const defaultTestimonials = [
@@ -629,6 +542,19 @@ export function TutorsPage() {
   }, [])
 
   const filteredTutors = tutors.filter((tutor) => tutorMatchesAvailability(tutor, availabilityDay, availabilityTime))
+  const buildBookingSearch = (tutorId) => {
+    const params = new URLSearchParams()
+    params.set('tutor_id', String(tutorId))
+    if (availabilityDay) {
+      params.set('day', availabilityDay)
+    }
+    if (availabilityTime) {
+      params.set('time', availabilityTime)
+    }
+    return `?${params.toString()}`
+  }
+
+  const buildRedeemSearch = (tutorId) => buildBookingSearch(tutorId)
 
   return (
     <div className="space-y-6">
@@ -784,8 +710,12 @@ export function TutorsPage() {
                 </div>
 
                 <div className="mt-4 flex flex-wrap gap-2">
-                  <Link to="/purchase-session" className={primaryButtonClassName}>Book with this tutor</Link>
-                  <Link to="/redeem-session" className={secondaryButtonClassName}>Redeem with Tutor ID</Link>
+                  <Link to={{ pathname: '/purchase-session', search: buildBookingSearch(tutor.id) }} className={primaryButtonClassName}>
+                    Book with this tutor
+                  </Link>
+                  <Link to={{ pathname: '/redeem-session', search: buildRedeemSearch(tutor.id) }} className={secondaryButtonClassName}>
+                    Choose this tutor
+                  </Link>
                 </div>
               </div>
             ))}
@@ -1251,8 +1181,12 @@ export function WaitlistPage() {
                     <AvailabilityHeatmap availabilityText={match.availability_text} title="Tutor weekly availability" />
                   </div>
                   <div className="mt-3 flex flex-wrap gap-2">
-                    <Link to="/purchase-session" className={primaryButtonClassName}>Purchase Session</Link>
-                    <Link to="/redeem-session" className={secondaryButtonClassName}>Redeem with Tutor ID</Link>
+                    <Link to={`/purchase-session?tutor_id=${encodeURIComponent(String(match.tutor_id))}`} className={primaryButtonClassName}>
+                      Purchase Session
+                    </Link>
+                    <Link to={`/redeem-session?tutor_id=${encodeURIComponent(String(match.tutor_id))}`} className={secondaryButtonClassName}>
+                      Choose This Tutor
+                    </Link>
                   </div>
                 </div>
               ))}

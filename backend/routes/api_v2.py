@@ -299,6 +299,10 @@ def api_waitlist_matches(entry_id):
 
 @api_bp.route("/admin/tutor-applications", methods=["GET"])
 def api_tutor_applications():
+    admin_error = _require_admin_key()
+    if admin_error:
+        return admin_error
+
     status = (request.args.get("status") or "pending").strip().lower()
     allowed = {"pending", "approved", "rejected"}
     if status not in allowed:
@@ -443,6 +447,10 @@ def api_admin_update_dispute(dispute_id):
 
 
 def _api_moderate_tutor(tutor_id, status):
+    admin_error = _require_admin_key()
+    if admin_error:
+        return admin_error
+
     tutor = get_tutor_by_id(tutor_id, status=None)
     if not tutor:
         return error_response("Tutor not found", code=404, error_code="TUTOR_NOT_FOUND")
@@ -469,8 +477,20 @@ def api_reject_tutor(tutor_id):
 
 @api_bp.route("/create-checkout-session", methods=["POST"])
 def api_create_checkout_session():
+    payload = request.get_json(silent=True) or {}
+    checkout_context = {}
+
+    for key in ("tutor_id", "day", "time"):
+        value = str(payload.get(key) or "").strip()
+        if value:
+            checkout_context[key] = value
+
     try:
-        checkout_session = create_checkout_session(request.host_url, current_app.config.get("PRICE_ID"))
+        checkout_session = create_checkout_session(
+            request.host_url,
+            current_app.config.get("PRICE_ID"),
+            checkout_context=checkout_context,
+        )
     except Exception as error:
         current_app.logger.exception("Checkout session creation failed")
         return error_response(str(error), code=500, error_code="CHECKOUT_SESSION_ERROR")
