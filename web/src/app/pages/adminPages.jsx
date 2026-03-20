@@ -1,16 +1,11 @@
-import { useEffect, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   EmptyState,
   PageIntro,
   SectionCard,
   StatusMessage,
-  getStoredAdminKey,
-  inputClassName,
-  parseApiResponse,
-  primaryButtonClassName,
-  setStoredAdminKey,
 } from '../shared'
+import { getStoredAdminKey, inputClassName, parseApiResponse, primaryButtonClassName, setStoredAdminKey } from '../sharedUtils'
 
 const secondaryButtonClassName = 'inline-flex items-center justify-center rounded-2xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60'
 const actionButtonClassName = 'rounded-xl border border-indigo-300 bg-indigo-50 px-3 py-1.5 text-xs font-medium text-indigo-700 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-60'
@@ -131,8 +126,22 @@ export function AnalyticsDashboardPage() {
       setAdminError('')
       setIsLoading(true)
 
+      if (!adminKey) {
+        if (isMounted) {
+          setMetrics(null)
+          setAdminSummary(null)
+          setAdminError('Admin API key is required to access analytics.')
+          setIsLoading(false)
+        }
+        return
+      }
+
       try {
-        const funnelPayload = await fetch('/api/analytics/funnel').then(parseApiResponse)
+        const funnelPayload = await fetch('/api/analytics/funnel', {
+          headers: {
+            'X-Admin-Key': adminKey,
+          },
+        }).then(parseApiResponse)
         if (isMounted) {
           setMetrics(funnelPayload.data || null)
         }
@@ -324,7 +333,6 @@ export function AnalyticsDashboardPage() {
 }
 
 export function TutorModerationPage() {
-  const location = useLocation()
   const [pendingTutors, setPendingTutors] = useState([])
   const [approvedTutors, setApprovedTutors] = useState([])
   const [rejectedTutors, setRejectedTutors] = useState([])
@@ -334,8 +342,8 @@ export function TutorModerationPage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [activeTutorId, setActiveTutorId] = useState('')
 
-  const adminFetch = async (path, options = {}) => {
-    const adminKey = String(new URLSearchParams(location.search).get('admin_key') || getStoredAdminKey()).trim()
+  const adminFetch = useCallback(async (path, options = {}) => {
+    const adminKey = String(getStoredAdminKey()).trim()
 
     if (!adminKey) {
       throw new Error('Admin API key is required to access tutor moderation.')
@@ -349,9 +357,9 @@ export function TutorModerationPage() {
         ...(options.headers || {}),
       },
     }).then(parseApiResponse)
-  }
+  }, [])
 
-  const loadTutorApplications = async () => {
+  const loadTutorApplications = useCallback(async () => {
     setError('')
     setIsLoading(true)
     try {
@@ -369,11 +377,11 @@ export function TutorModerationPage() {
     } finally {
       setIsLoading(false)
     }
-  }
+  }, [adminFetch])
 
   useEffect(() => {
-    loadTutorApplications()
-  }, [])
+    void loadTutorApplications()
+  }, [loadTutorApplications])
 
   const moderateTutor = async (tutorId, action) => {
     setError('')
@@ -540,8 +548,9 @@ export function TutorModerationPage() {
 }
 
 export function AdminConsolePage() {
-  const location = useLocation()
-  const [adminKey, setAdminKey] = useState(() => new URLSearchParams(location.search).get('admin_key') || getStoredAdminKey())
+  const initialAdminKeyRef = useRef(getStoredAdminKey())
+  const hasAutoLoadedRef = useRef(false)
+  const [adminKey, setAdminKey] = useState(initialAdminKeyRef.current)
   const [reports, setReports] = useState(null)
   const [tutors, setTutors] = useState([])
   const [originalTutors, setOriginalTutors] = useState([])
@@ -558,7 +567,7 @@ export function AdminConsolePage() {
   const [activeDisputeId, setActiveDisputeId] = useState('')
   const [lastLoadedAt, setLastLoadedAt] = useState('')
 
-  const adminFetch = async (path, options = {}) => {
+  const adminFetch = useCallback(async (path, options = {}) => {
     const response = await fetch(path, {
       ...options,
       headers: {
@@ -569,9 +578,9 @@ export function AdminConsolePage() {
     })
 
     return parseApiResponse(response)
-  }
+  }, [adminKey])
 
-  const loadAdminData = async () => {
+  const loadAdminData = useCallback(async () => {
     if (!adminKey.trim()) {
       setError('Enter Admin API Key to load admin data.')
       return
@@ -604,13 +613,19 @@ export function AdminConsolePage() {
     } finally {
       setIsLoading(false)
     }
-  }
+  }, [adminFetch, adminKey])
 
   useEffect(() => {
-    if (adminKey.trim()) {
-      loadAdminData()
+    if (hasAutoLoadedRef.current) {
+      return
     }
-  }, [])
+
+    hasAutoLoadedRef.current = true
+
+    if (initialAdminKeyRef.current.trim()) {
+      void loadAdminData()
+    }
+  }, [loadAdminData])
 
   const handleAdminSignOut = () => {
     setStoredAdminKey('')
@@ -776,7 +791,7 @@ export function AdminConsolePage() {
             </button>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600">
-            <p>Admin key is stored locally on this device to simplify repeat access.</p>
+            <p>Admin key is stored only for this browser session and is cleared when you sign out or close the tab.</p>
             <p>Last loaded: <span className="font-medium text-slate-900">{formatTimestamp(lastLoadedAt)}</span></p>
           </div>
         </div>

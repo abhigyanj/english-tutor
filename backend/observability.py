@@ -4,6 +4,19 @@ import uuid
 
 from flask import current_app, g, request
 
+_NO_STORE_PATH_PREFIXES = (
+    "/api/admin",
+    "/api/analytics",
+    "/api/redeem-session",
+    "/api/complete-session",
+    "/api/session-history",
+    "/api/session-status",
+)
+
+
+def _should_disable_caching(path):
+    return any(path == prefix or path.startswith(f"{prefix}/") for prefix in _NO_STORE_PATH_PREFIXES)
+
 
 def register_request_observability(app):
     @app.before_request
@@ -33,6 +46,18 @@ def register_request_observability(app):
 
         if request_id:
             response.headers["X-Request-ID"] = request_id
+
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+
+        if request.is_secure:
+            response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+
+        if _should_disable_caching(request.path):
+            response.headers["Cache-Control"] = "no-store"
+            response.headers["Pragma"] = "no-cache"
 
         return response
 

@@ -1,4 +1,6 @@
 import os
+from html import escape
+
 import resend
 from backend.config import get_config_class
 
@@ -19,7 +21,7 @@ def send_mail(email, subject, content, html=False):
         if html:
             params["html"] = content
         else:
-            params["html"] = f"<p>{content}</p>"
+            params["html"] = f"<p>{escape(str(content or ''))}</p>"
 
         response = resend.Emails.send(params)
         print(f"Message Id: {response.get('id')}")

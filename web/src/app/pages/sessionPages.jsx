@@ -6,14 +6,9 @@ import {
   SessionFlow,
   SectionCard,
   StatusMessage,
-  inputClassName,
-  isValidPurchaseCode,
-  parseApiResponse,
-  primaryButtonClassName,
-  secondaryButtonClassName,
-  weekDays,
 } from '../shared'
 import { buildTutorBookingOptions, formatTimeLabel, quarterHourOptions } from '../availability'
+import { inputClassName, isValidPurchaseCode, parseApiResponse, primaryButtonClassName, secondaryButtonClassName, weekDays } from '../sharedUtils'
 import { useDocumentMeta } from '../useDocumentMeta'
 
 const getLocalUtcOffsetValue = () => {
@@ -210,6 +205,7 @@ export function RedeemSessionPage() {
   const preferredTime = String(params.get('time') || '').trim()
   const [form, setForm] = useState({
     id: purchaseCodeFromQuery,
+    email: '',
     notes: '',
   })
   const [tutors, setTutors] = useState([])
@@ -426,6 +422,7 @@ export function RedeemSessionPage() {
         },
         body: JSON.stringify({
           id: normalizedCode,
+          email: String(form.email || '').trim(),
           tutor_id: String(selectedTutor.id),
           session_start: selectedSlot.value,
           notes: String(form.notes || '').trim(),
@@ -441,7 +438,7 @@ export function RedeemSessionPage() {
       }
 
       setSuccess(data)
-      setForm({ id: '', notes: '' })
+      setForm({ id: '', email: '', notes: '' })
       setPurchaseCodeTouched(false)
     } catch (redeemError) {
       setError(redeemError.message || 'Unable to redeem session right now.')
@@ -509,6 +506,27 @@ export function RedeemSessionPage() {
               {purchaseCodeTouched && !isValidPurchaseCode(form.id) ? (
                 <p className="mt-1 text-xs text-rose-700">Invalid code format. Use the full Purchase Code from your email.</p>
               ) : null}
+            </div>
+
+            <div>
+              <label htmlFor="redeem-email" className="mb-1 block text-sm font-medium text-slate-700">
+                Checkout Email
+              </label>
+              <input
+                id="redeem-email"
+                name="email"
+                type="email"
+                required
+                value={form.email}
+                onChange={(event) => {
+                  const value = event.target.value.trim()
+                  setSuccess(null)
+                  setForm((previous) => ({ ...previous, email: value }))
+                }}
+                placeholder="Enter the email used at checkout"
+                className={inputClassName}
+              />
+              <p className="mt-1 text-xs text-slate-500">We verify the purchase code against this email before booking.</p>
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
@@ -778,6 +796,7 @@ export function CompleteSessionPage() {
   useDocumentMeta('Complete Your Session', 'Mark your English tutoring session as complete, leave feedback, and track your progress.')
   const location = useLocation()
   const [purchaseCode, setPurchaseCode] = useState('')
+  const [checkoutEmail, setCheckoutEmail] = useState('')
   const [rating, setRating] = useState('5')
   const [note, setNote] = useState('')
   const [sharePublicly, setSharePublicly] = useState(false)
@@ -825,6 +844,7 @@ export function CompleteSessionPage() {
         },
         body: JSON.stringify({
           id: normalizedCode,
+          email: checkoutEmail.trim(),
           rating,
           note: note.trim(),
           share_publicly: sharePublicly,
@@ -841,6 +861,7 @@ export function CompleteSessionPage() {
       setSuccessData(payload.data || null)
       setSuccessMessage(payload.message || 'Session marked complete. Thanks for using the platform!')
       setPurchaseCode('')
+      setCheckoutEmail('')
       setRating('5')
       setNote('')
       setSharePublicly(false)
@@ -898,6 +919,22 @@ export function CompleteSessionPage() {
               {purchaseCodeTouched && !isValidPurchaseCode(purchaseCode) ? (
                 <p className="mt-1 text-xs text-rose-700">Invalid code format. Use the full Purchase Code from your email.</p>
               ) : null}
+            </div>
+
+            <div>
+              <label htmlFor="complete-email" className="mb-1 block text-sm font-medium text-slate-700">
+                Checkout Email
+              </label>
+              <input
+                id="complete-email"
+                type="email"
+                required
+                value={checkoutEmail}
+                onChange={(event) => setCheckoutEmail(event.target.value.trim())}
+                placeholder="Enter the email used at checkout"
+                className={inputClassName}
+              />
+              <p className="mt-1 text-xs text-slate-500">We verify your purchase code against this email before marking the session complete.</p>
             </div>
 
             <div>
@@ -1334,6 +1371,7 @@ export function NewTutorPage() {
 export function SessionStatusPage() {
   useDocumentMeta('Session Status', 'Check the current status of your English tutoring session using your purchase code.')
   const [purchaseCode, setPurchaseCode] = useState('')
+  const [checkoutEmail, setCheckoutEmail] = useState('')
   const [purchaseCodeTouched, setPurchaseCodeTouched] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState('')
@@ -1353,7 +1391,16 @@ export function SessionStatusPage() {
 
     setIsLoading(true)
     try {
-      const response = await fetch(`/api/session-status/${encodeURIComponent(normalizedCode)}`)
+      const response = await fetch('/api/session-status', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          id: normalizedCode,
+          email: checkoutEmail.trim(),
+        }),
+      })
       const payload = await parseApiResponse(response)
       setResult(payload.data || null)
     } catch (statusError) {
@@ -1368,11 +1415,27 @@ export function SessionStatusPage() {
       <PageIntro
         badge="Progress"
         title="Session status timeline"
-        description="Track your session from purchased to redeemed, scheduled, and completed."
+        description="Track your session from purchased to redeemed, scheduled, and completed after verifying your checkout email."
       />
 
       <SectionCard title="Check status">
         <form className="space-y-4" onSubmit={handleSubmit}>
+          <div>
+            <label htmlFor="status-email" className="mb-1 block text-sm font-medium text-slate-700">
+              Checkout Email
+            </label>
+            <input
+              id="status-email"
+              type="email"
+              required
+              value={checkoutEmail}
+              onChange={(event) => setCheckoutEmail(event.target.value.trim())}
+              placeholder="Enter the email used at checkout"
+              className={inputClassName}
+            />
+            <p className="mt-1 text-xs text-slate-500">We only show session status when the code matches this email.</p>
+          </div>
+
           <div>
             <label htmlFor="status-id" className="mb-1 block text-sm font-medium text-slate-700">
               Purchase Code
@@ -1431,7 +1494,9 @@ export function SessionStatusPage() {
 export function SessionHistoryPage() {
   useDocumentMeta('Session History', 'View your complete English tutoring session history and track your learning progress over time.')
   const [studentCode, setStudentCode] = useState('')
+  const [studentEmail, setStudentEmail] = useState('')
   const [tutorId, setTutorId] = useState('')
+  const [tutorEmail, setTutorEmail] = useState('')
   const [error, setError] = useState('')
   const [studentData, setStudentData] = useState(null)
   const [tutorData, setTutorData] = useState(null)
@@ -1451,7 +1516,16 @@ export function SessionHistoryPage() {
 
     setLoadingStudent(true)
     try {
-      const response = await fetch(`/api/session-history/student/${encodeURIComponent(code)}`)
+      const response = await fetch('/api/session-history/student', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          purchase_code: code,
+          email: String(studentEmail || '').trim(),
+        }),
+      })
       const payload = await parseApiResponse(response)
       setStudentData(payload.data || null)
     } catch (historyError) {
@@ -1475,7 +1549,16 @@ export function SessionHistoryPage() {
 
     setLoadingTutor(true)
     try {
-      const response = await fetch(`/api/session-history/tutor/${encodeURIComponent(normalizedTutorId)}`)
+      const response = await fetch('/api/session-history/tutor', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          tutor_id: normalizedTutorId,
+          email: String(tutorEmail || '').trim(),
+        }),
+      })
       const payload = await parseApiResponse(response)
       setTutorData(payload.data || null)
     } catch (historyError) {
@@ -1494,7 +1577,7 @@ export function SessionHistoryPage() {
       <PageIntro
         badge="History"
         title="Session history dashboard"
-        description="Students can search by Purchase Code and tutors can search by Tutor ID."
+        description="Students can search by purchase code plus checkout email, and tutors can search by tutor ID plus tutor email."
       />
 
       {error ? <StatusMessage tone="error">{error}</StatusMessage> : null}
@@ -1510,6 +1593,18 @@ export function SessionHistoryPage() {
                 onChange={(event) => setStudentCode(event.target.value.trim())}
                 className={inputClassName}
                 placeholder="Enter purchase code"
+              />
+            </div>
+            <div>
+              <label htmlFor="student-email" className="mb-1 block text-sm font-medium text-slate-700">Checkout Email</label>
+              <input
+                id="student-email"
+                type="email"
+                required
+                value={studentEmail}
+                onChange={(event) => setStudentEmail(event.target.value.trim())}
+                className={inputClassName}
+                placeholder="Enter the email used at checkout"
               />
             </div>
             <button type="submit" disabled={loadingStudent} className={primaryButtonClassName}>
@@ -1528,6 +1623,18 @@ export function SessionHistoryPage() {
                 onChange={(event) => setTutorId(event.target.value.trim())}
                 className={inputClassName}
                 placeholder="Enter tutor ID"
+              />
+            </div>
+            <div>
+              <label htmlFor="tutor-history-email" className="mb-1 block text-sm font-medium text-slate-700">Tutor Email</label>
+              <input
+                id="tutor-history-email"
+                type="email"
+                required
+                value={tutorEmail}
+                onChange={(event) => setTutorEmail(event.target.value.trim())}
+                className={inputClassName}
+                placeholder="Enter tutor email"
               />
             </div>
             <button type="submit" disabled={loadingTutor} className={primaryButtonClassName}>

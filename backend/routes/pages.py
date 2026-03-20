@@ -173,4 +173,6 @@ def spa_fallback(path):
     if "." in Path(path).name:
         abort(404)
 
-    return _serve_spa_index()
+    response = _serve_spa_index()
+    response.status_code = 404
+    return response

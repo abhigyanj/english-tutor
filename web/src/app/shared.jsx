@@ -1,18 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-
-const ADMIN_KEY_STORAGE_KEY = 'admin_api_key'
-
-export async function parseApiResponse(response) {
-  const payload = await response.json()
-
-  if (!response.ok || payload.ok === false) {
-    const message = payload?.error?.message || 'Request failed'
-    throw new Error(message)
-  }
-
-  return payload
-}
+import { clearAdminKeyFromCurrentUrl, getAdminKeyFromSearch, hasAdminAccess as checkHasAdminAccess, setStoredAdminKey, weekDays } from './sharedUtils'
 
 const navSections = [
   {
@@ -54,48 +42,11 @@ const navSections = [
   },
 ]
 
-export const inputClassName =
-  'w-full rounded-2xl border border-slate-200 bg-white/80 px-4 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100'
-
-export const primaryButtonClassName =
-  'inline-flex items-center justify-center rounded-2xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60'
-
-export const secondaryButtonClassName =
-  'inline-flex items-center justify-center rounded-2xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:-translate-y-0.5 hover:border-slate-300 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60'
-
 const availabilityToneClasses = {
   none: 'bg-slate-100',
   low: 'bg-indigo-100',
   medium: 'bg-indigo-300',
   high: 'bg-indigo-500',
-}
-
-const purchaseCodePattern = /^cs_(test|live)_[A-Za-z0-9]+$/
-export const weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
-
-export function getStoredAdminKey() {
-  try {
-    return localStorage.getItem(ADMIN_KEY_STORAGE_KEY) || ''
-  } catch {
-    return ''
-  }
-}
-
-export function setStoredAdminKey(value) {
-  try {
-    const cleaned = String(value || '').trim()
-    if (!cleaned) {
-      localStorage.removeItem(ADMIN_KEY_STORAGE_KEY)
-      return
-    }
-    localStorage.setItem(ADMIN_KEY_STORAGE_KEY, cleaned)
-  } catch {
-    return
-  }
-}
-
-export function isValidPurchaseCode(value) {
-  return purchaseCodePattern.test(String(value || '').trim())
 }
 
 export function StatusMessage({ tone = 'success', children, className = '' }) {
@@ -322,27 +273,23 @@ export function PageIntro({ badge, title, description, actions }) {
 
 export function Layout({ children }) {
   const location = useLocation()
-  const [hasAdminAccess, setHasAdminAccess] = useState(false)
-  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false)
-  const [useMobileNavLayout, setUseMobileNavLayout] = useState(true)
+  const queryAdminKey = String(getAdminKeyFromSearch(location.search) || '').trim()
+  const hasAdminAccess = checkHasAdminAccess(location.search)
+  const routeKey = `${location.pathname}?${location.search}`
+  const [mobileNavState, setMobileNavState] = useState({ isOpen: false, routeKey })
+  const [useMobileNavLayout, setUseMobileNavLayout] = useState(() => (
+    typeof window === 'undefined' ? true : window.innerWidth < 1024
+  ))
   const desktopNavViewportRef = useRef(null)
   const desktopNavMeasureRef = useRef(null)
+  const isMobileNavOpen = useMobileNavLayout && mobileNavState.routeKey === routeKey && mobileNavState.isOpen
 
   useEffect(() => {
-    const queryAdminKey = new URLSearchParams(location.search).get('admin_key') || ''
-    const storedAdminKey = getStoredAdminKey()
-    const activeAdminKey = String(queryAdminKey || storedAdminKey || '').trim()
-
-    if (queryAdminKey.trim()) {
+    if (queryAdminKey) {
       setStoredAdminKey(queryAdminKey)
+      clearAdminKeyFromCurrentUrl()
     }
-
-    setHasAdminAccess(Boolean(activeAdminKey))
-  }, [location.search])
-
-  useEffect(() => {
-    setIsMobileNavOpen(false)
-  }, [location.pathname, location.search])
+  }, [queryAdminKey])
 
   const visibleNavSections = navSections
     .map((section) => ({
@@ -361,6 +308,8 @@ export function Layout({ children }) {
     .join('|')
 
   useEffect(() => {
+    let frameId = 0
+
     const updateNavLayout = () => {
       if (window.innerWidth < 1024) {
         setUseMobileNavLayout(true)
@@ -378,19 +327,23 @@ export function Layout({ children }) {
       setUseMobileNavLayout(requiredWidth > availableWidth)
     }
 
-    updateNavLayout()
-    window.addEventListener('resize', updateNavLayout)
+    const scheduleNavLayoutUpdate = () => {
+      if (frameId) {
+        window.cancelAnimationFrame(frameId)
+      }
+      frameId = window.requestAnimationFrame(updateNavLayout)
+    }
+
+    scheduleNavLayoutUpdate()
+    window.addEventListener('resize', scheduleNavLayoutUpdate)
 
     return () => {
-      window.removeEventListener('resize', updateNavLayout)
+      if (frameId) {
+        window.cancelAnimationFrame(frameId)
+      }
+      window.removeEventListener('resize', scheduleNavLayoutUpdate)
     }
   }, [visibleNavSignature])
-
-  useEffect(() => {
-    if (!useMobileNavLayout) {
-      setIsMobileNavOpen(false)
-    }
-  }, [useMobileNavLayout])
 
   return (
     <div className="relative min-h-screen bg-slate-50 text-slate-900">
@@ -411,7 +364,7 @@ export function Layout({ children }) {
                 className="inline-flex items-center rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 focus-visible:ring-offset-2"
                 aria-expanded={isMobileNavOpen}
                 aria-controls="site-mobile-nav"
-                onClick={() => setIsMobileNavOpen((current) => !current)}
+                onClick={() => setMobileNavState({ isOpen: !isMobileNavOpen, routeKey })}
               >
                 {isMobileNavOpen ? 'Close' : 'Menu'}
               </button>
@@ -480,7 +433,7 @@ export function Layout({ children }) {
                       <NavLink
                         key={item.to}
                         to={item.to}
-                        onClick={() => setIsMobileNavOpen(false)}
+                        onClick={() => setMobileNavState({ isOpen: false, routeKey })}
                         className={({ isActive }) =>
                           `block rounded-xl px-3 py-2.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 focus-visible:ring-offset-2 ${isActive
                             ? 'bg-slate-900 text-white shadow-sm'

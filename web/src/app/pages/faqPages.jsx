@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { PageIntro, SectionCard, primaryButtonClassName, secondaryButtonClassName } from '../shared'
+import { PageIntro, SectionCard } from '../shared'
+import { primaryButtonClassName, secondaryButtonClassName } from '../sharedUtils'
 import { useDocumentMeta } from '../useDocumentMeta'
 
 const faqItems = [

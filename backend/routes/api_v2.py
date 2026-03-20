@@ -1,4 +1,5 @@
 import random
+import re
 from hmac import compare_digest
 
 import stripe
@@ -35,18 +36,73 @@ from ..services.payments import create_checkout_session
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 register_api_error_handlers(api_bp)
+_EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 def _require_admin_key():
     configured_api_key = str(current_app.config.get("ADMIN_API_KEY") or "").strip()
     if not configured_api_key:
-        return None
+        return error_response(
+            "Admin access is disabled until ADMIN_API_KEY is configured.",
+            code=503,
+            error_code="ADMIN_ACCESS_DISABLED",
+        )
 
     provided_api_key = str(request.headers.get("X-Admin-Key") or "").strip()
     if not compare_digest(provided_api_key, configured_api_key):
         return error_response("Unauthorized", code=401, error_code="UNAUTHORIZED")
 
     return None
+
+
+def _normalize_email(value):
+    return str(value or "").strip().lower()
+
+
+def _read_email_field(payload, field_name="email", label="Email"):
+    email = _normalize_email(payload.get(field_name))
+    if not email:
+        return None, error_response(
+            "Missing required fields.",
+            code=400,
+            error_code="VALIDATION_ERROR",
+            details={"missing": [field_name]},
+        )
+    if not _EMAIL_PATTERN.match(email):
+        return None, error_response(f"{label} must be a valid email address.", code=400, error_code="INVALID_EMAIL")
+    return email, None
+
+
+def _require_purchase_code_owner(redeem_id, email):
+    try:
+        checkout_session = stripe.checkout.Session.retrieve(redeem_id)
+    except stripe.error.InvalidRequestError:
+        return None, error_response("Invalid Purchase Code", code=400, error_code="INVALID_PURCHASE_CODE")
+
+    customer_email = _normalize_email((checkout_session.get("customer_details") or {}).get("email"))
+    if not customer_email or not compare_digest(customer_email, _normalize_email(email)):
+        return None, error_response(
+            "Purchase Code and email do not match our records.",
+            code=403,
+            error_code="PURCHASE_CODE_EMAIL_MISMATCH",
+        )
+
+    return checkout_session, None
+
+
+def _require_tutor_email_match(tutor_id, email):
+    tutor = get_tutor_by_id(tutor_id, status=None)
+    if not tutor:
+        return None, error_response("Invalid Tutor ID", code=404, error_code="INVALID_TUTOR_ID")
+
+    if not compare_digest(_normalize_email(tutor.email), _normalize_email(email)):
+        return None, error_response(
+            "Tutor ID and email do not match our records.",
+            code=403,
+            error_code="TUTOR_EMAIL_MISMATCH",
+        )
+
+    return tutor, None
 
 
 def _serialize_dispute(row):
@@ -552,6 +608,9 @@ def api_redeem_session():
     values, values_error = read_required_string_fields(payload, ["id", "tutor_id", "session_start"])
     if values_error:
         return values_error
+    email, email_error = _read_email_field(payload, "email", "Checkout email")
+    if email_error:
+        return email_error
 
     id_ = values["id"]
     tutor_id = values["tutor_id"]
@@ -568,6 +627,10 @@ def api_redeem_session():
     order = get(id_)
     if order.redeemed == 1:
         return error_response("Already Redeemed", code=400, error_code="ALREADY_REDEEMED")
+
+    _, owner_error = _require_purchase_code_owner(id_, email)
+    if owner_error:
+        return owner_error
 
     try:
         tutor_email = book(id_, tutor_id, notes, session_start, timezone_offset_minutes)
@@ -602,6 +665,9 @@ def api_complete_session():
     values, values_error = read_required_string_fields(payload, ["id", "rating"])
     if values_error:
         return values_error
+    email, email_error = _read_email_field(payload, "email", "Checkout email")
+    if email_error:
+        return email_error
 
     id_ = values["id"]
     note = str(payload.get("note") or payload.get("notes") or "").strip()
@@ -626,6 +692,10 @@ def api_complete_session():
     order = get(id_)
     if order.completed == 1:
         return error_response("Already Completed", code=400, error_code="ALREADY_COMPLETED")
+
+    _, owner_error = _require_purchase_code_owner(id_, email)
+    if owner_error:
+        return owner_error
 
     try:
         completion_result = complete_session_with_details(
@@ -660,10 +730,26 @@ def api_complete_session():
     )
 
 
-@api_bp.route("/session-status/<id_>", methods=["GET"])
-def api_session_status(id_):
+@api_bp.route("/session-status", methods=["POST"])
+def api_session_status():
+    payload, payload_error = parse_json_payload(request)
+    if payload_error:
+        return payload_error
+
+    values, values_error = read_required_string_fields(payload, ["id"])
+    if values_error:
+        return values_error
+    email, email_error = _read_email_field(payload, "email", "Checkout email")
+    if email_error:
+        return email_error
+
+    id_ = values["id"]
     if not id_ or not order_exists(id_):
         return error_response("Invalid Purchase Code", code=404, error_code="INVALID_PURCHASE_CODE")
+
+    _, owner_error = _require_purchase_code_owner(id_, email)
+    if owner_error:
+        return owner_error
 
     order = get(id_)
     timeline = build_session_timeline(order, scheduled=booking_exists(id_))
@@ -679,6 +765,10 @@ def api_session_status(id_):
 
 @api_bp.route("/analytics/funnel", methods=["GET"])
 def api_analytics_funnel():
+    admin_error = _require_admin_key()
+    if admin_error:
+        return admin_error
+
     metrics = funnel_metrics()
 
     purchased = metrics["purchased"]
@@ -705,8 +795,24 @@ def api_analytics_funnel():
     )
 
 
-@api_bp.route("/session-history/student/<purchase_code>", methods=["GET"])
-def api_student_session_history(purchase_code):
+@api_bp.route("/session-history/student", methods=["POST"])
+def api_student_session_history():
+    payload, payload_error = parse_json_payload(request)
+    if payload_error:
+        return payload_error
+
+    values, values_error = read_required_string_fields(payload, ["purchase_code"])
+    if values_error:
+        return values_error
+    email, email_error = _read_email_field(payload, "email", "Checkout email")
+    if email_error:
+        return email_error
+
+    purchase_code = values["purchase_code"]
+    _, owner_error = _require_purchase_code_owner(purchase_code, email)
+    if owner_error:
+        return owner_error
+
     history = get_student_session_history(purchase_code)
 
     if not history:
@@ -715,8 +821,24 @@ def api_student_session_history(purchase_code):
     return success_response(history)
 
 
-@api_bp.route("/session-history/tutor/<tutor_id>", methods=["GET"])
-def api_tutor_session_history(tutor_id):
+@api_bp.route("/session-history/tutor", methods=["POST"])
+def api_tutor_session_history():
+    payload, payload_error = parse_json_payload(request)
+    if payload_error:
+        return payload_error
+
+    values, values_error = read_required_string_fields(payload, ["tutor_id"])
+    if values_error:
+        return values_error
+    email, email_error = _read_email_field(payload, "email", "Tutor email")
+    if email_error:
+        return email_error
+
+    tutor_id = values["tutor_id"]
+    _, owner_error = _require_tutor_email_match(tutor_id, email)
+    if owner_error:
+        return owner_error
+
     history = get_tutor_session_history(tutor_id)
 
     if not history:

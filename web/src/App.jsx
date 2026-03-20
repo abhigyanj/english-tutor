@@ -1,6 +1,8 @@
-import { Route, Routes } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Layout } from './app/shared'
-import { AboutPage, ContactPage, DisclosurePage, FreeConsultationPage, HomePage, TutorsPage, WaitlistPage } from './app/pages/publicPages'
+import { AboutPage, ContactPage, DisclosurePage, FreeConsultationPage, HomePage, NotFoundPage, TutorsPage, WaitlistPage } from './app/pages/publicPages'
+import { clearAdminKeyFromCurrentUrl, getAdminKeyFromSearch, hasAdminAccess, setStoredAdminKey } from './app/sharedUtils'
 import {
   CompleteSessionPage,
   NewTutorPage,
@@ -12,6 +14,25 @@ import {
 import { AdminConsolePage, AnalyticsDashboardPage, TutorModerationPage } from './app/pages/adminPages'
 import { BlogArticlePage, BlogListPage } from './app/pages/blogPages'
 import { FAQPage } from './app/pages/faqPages'
+
+function RequireAdminAccess({ children }) {
+  const location = useLocation()
+  const queryAdminKey = String(getAdminKeyFromSearch(location.search) || '').trim()
+  const canAccessAdmin = hasAdminAccess(location.search)
+
+  useEffect(() => {
+    if (queryAdminKey) {
+      setStoredAdminKey(queryAdminKey)
+      clearAdminKeyFromCurrentUrl()
+    }
+  }, [queryAdminKey])
+
+  if (!canAccessAdmin) {
+    return <Navigate to="/" replace />
+  }
+
+  return children
+}
 
 function App() {
   return (
@@ -33,14 +54,36 @@ function App() {
         <Route path="/complete-session" element={<CompleteSessionPage />} />
         <Route path="/success-complete" element={<CompleteSessionPage />} />
         <Route path="/invalid-complete" element={<CompleteSessionPage />} />
-        <Route path="/analytics-dashboard" element={<AnalyticsDashboardPage />} />
-        <Route path="/moderate-tutors" element={<TutorModerationPage />} />
-        <Route path="/admin" element={<AdminConsolePage />} />
+        <Route
+          path="/analytics-dashboard"
+          element={(
+            <RequireAdminAccess>
+              <AnalyticsDashboardPage />
+            </RequireAdminAccess>
+          )}
+        />
+        <Route
+          path="/moderate-tutors"
+          element={(
+            <RequireAdminAccess>
+              <TutorModerationPage />
+            </RequireAdminAccess>
+          )}
+        />
+        <Route
+          path="/admin"
+          element={(
+            <RequireAdminAccess>
+              <AdminConsolePage />
+            </RequireAdminAccess>
+          )}
+        />
         <Route path="/contact-us" element={<ContactPage />} />
         <Route path="/disclosure" element={<DisclosurePage />} />
         <Route path="/blog" element={<BlogListPage />} />
         <Route path="/blog/:slug" element={<BlogArticlePage />} />
         <Route path="/faq" element={<FAQPage />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Layout>
   )

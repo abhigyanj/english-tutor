@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import {
   AvailabilityHeatmap,
   EmptyState,
@@ -8,13 +8,9 @@ import {
   SectionCard,
   SkeletonRows,
   StatusMessage,
-  inputClassName,
-  parseApiResponse,
-  primaryButtonClassName,
-  secondaryButtonClassName,
-  weekDays,
 } from '../shared'
 import { formatTimeLabel, quarterHourOptions, tutorMatchesAvailability } from '../availability'
+import { inputClassName, parseApiResponse, primaryButtonClassName, secondaryButtonClassName, weekDays } from '../sharedUtils'
 import { useDocumentMeta } from '../useDocumentMeta'
 import { getMyReferralCode } from '../referral'
 import aboutMissionImage from '../../assets/images/about-mission.jpg'
@@ -142,6 +138,33 @@ const contactIntents = [
     label: 'Tutor onboarding',
     subject: 'Support request: Tutor onboarding',
     detail: 'Use this for tutor applications, CAS/IB related questions, or profile updates.',
+  },
+]
+
+const notFoundDestinations = [
+  {
+    to: '/',
+    label: 'Go to homepage',
+    eyebrow: 'Start here',
+    description: 'See the main learning paths, testimonials, and the quickest way to book a session.',
+  },
+  {
+    to: '/purchase-session',
+    label: 'Book a session',
+    eyebrow: 'Ready now',
+    description: 'Jump straight into the paid booking flow if you already know what you need.',
+  },
+  {
+    to: '/tutors',
+    label: 'Browse tutors',
+    eyebrow: 'Compare options',
+    description: 'Explore tutor profiles, availability, and timezone fit before choosing your next step.',
+  },
+  {
+    to: '/contact-us',
+    label: 'Contact support',
+    eyebrow: 'Need help?',
+    description: 'Reach out if you were following an old link or expected something different here.',
   },
 ]
 
@@ -1290,7 +1313,6 @@ export function ContactPage() {
     'Contact our English tutoring support team for help with sessions, payments, tutor onboarding, or any other questions.',
   )
   const [activeIntent, setActiveIntent] = useState('session')
-  const [copiedEmail, setCopiedEmail] = useState(false)
   const selectedIntent = contactIntents.find((intent) => intent.id === activeIntent) || contactIntents[0]
   const intentEmailHref = `mailto:support@englishtutoring.tech?subject=${encodeURIComponent(selectedIntent.subject)}`
 
@@ -1395,6 +1417,111 @@ export function DisclosurePage() {
           received within 3 business days, the customer may request a full refund.
         </p>
       </SectionCard>
+    </div>
+  )
+}
+
+export function NotFoundPage() {
+  useDocumentMeta(
+    '404 Page Not Found',
+    'The page you requested could not be found. Return to the homepage, browse tutors, or contact support.',
+  )
+  const location = useLocation()
+
+  return (
+    <div className="space-y-6">
+      <section className="relative overflow-hidden rounded-[2rem] border border-slate-200 bg-white/90 p-6 shadow-sm backdrop-blur sm:p-8">
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute left-[-8%] top-[-18%] h-52 w-52 rounded-full bg-amber-100/70 blur-3xl" />
+          <div className="absolute bottom-[-12%] right-[-6%] h-64 w-64 rounded-full bg-indigo-100/70 blur-3xl" />
+        </div>
+
+        <div className="relative grid gap-6 lg:grid-cols-[1.3fr_0.9fr] lg:items-start">
+          <div>
+            <p className="inline-flex rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-amber-800">
+              404 Error
+            </p>
+            <div className="mt-4 inline-flex rounded-full border border-slate-200 bg-white/80 px-3 py-1 text-xs font-medium text-slate-500">
+              Requested path: <span className="ml-1 font-semibold text-slate-700">{location.pathname}</span>
+            </div>
+            <h1 className="mt-5 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
+              That page is not part of the tutoring map.
+            </h1>
+            <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
+              The link may be outdated, mistyped, or no longer available. You can head back to the homepage,
+              jump into booking, or pick a more useful path from the shortcuts here.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link className={primaryButtonClassName} to="/">
+                Back to Homepage
+              </Link>
+              <Link className={secondaryButtonClassName} to="/purchase-session">
+                Book a Session
+              </Link>
+              <Link className={secondaryButtonClassName} to="/contact-us">
+                Contact Support
+              </Link>
+            </div>
+          </div>
+
+          <div className="rounded-3xl border border-slate-200 bg-white/80 p-5 shadow-sm">
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Helpful shortcuts</p>
+            <div className="mt-4 space-y-3">
+              {notFoundDestinations.map((destination) => (
+                <Link
+                  key={destination.to}
+                  to={destination.to}
+                  className="block rounded-2xl border border-slate-200 bg-slate-50/80 p-4 transition hover:-translate-y-0.5 hover:border-slate-300 hover:bg-white"
+                >
+                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{destination.eyebrow}</p>
+                  <p className="mt-1 text-sm font-semibold text-slate-900">{destination.label}</p>
+                  <p className="mt-1 text-sm leading-6 text-slate-600">{destination.description}</p>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+        <SectionCard title="Most common next steps">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Link
+              to="/free-consultation"
+              className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 transition hover:border-slate-300 hover:bg-white"
+            >
+              <p className="text-sm font-semibold text-slate-900">Start with a free diagnostic</p>
+              <p className="mt-1 text-sm leading-6 text-slate-600">
+                Best if you want guidance before paying or are unsure which tutor or focus area fits.
+              </p>
+            </Link>
+            <Link
+              to="/faq"
+              className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 transition hover:border-slate-300 hover:bg-white"
+            >
+              <p className="text-sm font-semibold text-slate-900">Read the FAQ</p>
+              <p className="mt-1 text-sm leading-6 text-slate-600">
+                Find quick answers about sessions, payments, tutor matching, and how the platform works.
+              </p>
+            </Link>
+          </div>
+        </SectionCard>
+
+        <SectionCard title="Think this is a mistake?">
+          <p className="text-sm leading-6 text-slate-600">
+            If you followed a saved link, a search result, or a message from us and expected a real page here,
+            let us know so we can fix it.
+          </p>
+          <p className="mt-4 text-sm font-semibold text-slate-900">
+            <a
+              href="mailto:support@englishtutoring.tech?subject=Broken%20link%20report"
+              className="underline decoration-slate-300 underline-offset-4 hover:decoration-slate-700"
+            >
+              support@englishtutoring.tech
+            </a>
+          </p>
+        </SectionCard>
+      </div>
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import os
 from datetime import datetime, timedelta, timezone
+from html import escape
 
 import stripe
 
@@ -60,6 +61,11 @@ def book(redeem_id, tutor_id, notes, session_start, timezone_offset_minutes=None
     tutor = get_tutor_by_id(tutor_id)
     session_start_utc = _parse_session_start_utc(session_start, timezone_offset_minutes)
     session_start_label = _format_utc_for_email(session_start_utc)
+    safe_redeem_id = escape(str(redeem_id or ""))
+    safe_session_start_label = escape(session_start_label)
+    safe_notes = escape(str(notes or ""))
+    safe_tutor_email = escape(str(tutor.email or ""))
+    safe_student_email = escape(str(email or ""))
 
     enqueue_email(
         email,
@@ -68,13 +74,13 @@ def book(redeem_id, tutor_id, notes, session_start, timezone_offset_minutes=None
                 <p>
                 Your session is confirmed.
                 <br>
-                Purchase code: {redeem_id}
+                Purchase code: {safe_redeem_id}
                 <br>
-                Session start: {session_start_label}
+                Session start: {safe_session_start_label}
                 <br>
-                This is a copy of your notes: {notes}.
+                This is a copy of your notes: {safe_notes}.
                 <br><br>
-                The tutor's email is {tutor.email}.
+                The tutor's email is {safe_tutor_email}.
                 <br>
                 We have sent the tutor your details and notes.
                 <br>
@@ -91,11 +97,11 @@ def book(redeem_id, tutor_id, notes, session_start, timezone_offset_minutes=None
         "New session booking confirmed",
         f"""
                 <p>
-                Tutee email: {email}
+                Tutee email: {safe_student_email}
                 <br>
-                Session start: {session_start_label}
+                Session start: {safe_session_start_label}
                 <br>
-                Notes: {notes}.
+                Notes: {safe_notes}.
                 <br>
                 <br>
                 Reminder emails will be sent 24 hours and 1 hour before the session.
@@ -132,18 +138,21 @@ def process_due_reminders(now_utc=None):
             tutee_email = checkout_session.get("customer_details", {}).get("email")
             tutor = get_tutor_by_id(tutor_id)
             session_start_label = _format_utc_for_email(session_start_utc)
+            safe_redeem_id = escape(str(redeem_id or ""))
+            safe_session_start_label = escape(session_start_label)
+            safe_tutee_email = escape(str(tutee_email or ""))
 
             if int(reminder_24_sent or 0) == 0 and now_utc >= session_start_utc - timedelta(hours=24):
                 enqueue_email(
                     tutee_email,
                     "Session reminder: 24 hours to go",
-                    f"Your tutoring session (purchase code: {redeem_id}) starts at {session_start_label}.",
+                    f"Your tutoring session (purchase code: {safe_redeem_id}) starts at {safe_session_start_label}.",
                     metadata={"type": "reminder_24", "redeem_id": redeem_id},
                 )
                 enqueue_email(
                     tutor.email,
                     "Session reminder: 24 hours to go",
-                    f"Your tutoring session with {tutee_email} starts at {session_start_label}.",
+                    f"Your tutoring session with {safe_tutee_email} starts at {safe_session_start_label}.",
                     metadata={"type": "reminder_24", "redeem_id": redeem_id, "tutor_id": tutor_id},
                 )
                 mark_reminder_sent(redeem_id, 24)
@@ -153,13 +162,13 @@ def process_due_reminders(now_utc=None):
                 enqueue_email(
                     tutee_email,
                     "Session reminder: 1 hour to go",
-                    f"Your tutoring session (purchase code: {redeem_id}) starts at {session_start_label}.",
+                    f"Your tutoring session (purchase code: {safe_redeem_id}) starts at {safe_session_start_label}.",
                     metadata={"type": "reminder_1", "redeem_id": redeem_id},
                 )
                 enqueue_email(
                     tutor.email,
                     "Session reminder: 1 hour to go",
-                    f"Your tutoring session with {tutee_email} starts at {session_start_label}.",
+                    f"Your tutoring session with {safe_tutee_email} starts at {safe_session_start_label}.",
                     metadata={"type": "reminder_1", "redeem_id": redeem_id, "tutor_id": tutor_id},
                 )
                 mark_reminder_sent(redeem_id, 1)
@@ -199,13 +208,16 @@ def complete_session_with_details(
     checkout_session = stripe.checkout.Session.retrieve(redeem_id)
     email = checkout_session.get("customer_details", {}).get("email")
     tutor = get_tutor_by_id(tutor_id)
+    safe_redeem_id = escape(str(redeem_id or ""))
+    safe_student_email = escape(str(email or ""))
+    safe_tutor_email = escape(str(tutor.email or ""))
 
     enqueue_email(
         email,
         "Completed session",
         f"""
                 <p>
-                Thanks for completing the session with your id of: {redeem_id} with {tutor.email}.
+                Thanks for completing the session with your id of: {safe_redeem_id} with {safe_tutor_email}.
                 <br><br>
                 For any further help, contact us at: ibdpenglishtutor@gmail.com.</p>""",
         html=True,
@@ -216,7 +228,7 @@ def complete_session_with_details(
         "Completed session",
         f"""
                 <p>
-                Your sesion with {email} was marked as completed. Thanks for helping tutor.
+                Your sesion with {safe_student_email} was marked as completed. Thanks for helping tutor.
                 <br>
                 <br>
                 For any further help, contact us at: ibdpenglishtutor@gmail.com.
