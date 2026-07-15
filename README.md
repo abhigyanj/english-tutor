@@ -1,6 +1,20 @@
 # Tutor Website
 
-Tutoring platform using a Flask backend and React + Tailwind frontend (SPA).
+An open-source tutoring platform with tutor discovery, session booking, payments, waitlists, referrals, moderation, and operational tools. It uses a Flask API with a React and Tailwind single-page application.
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+> This project is under active development. Use test credentials and a non-production database when evaluating it locally.
+
+## Features
+
+- Public tutor directory with availability filtering
+- Stripe-powered session checkout and redemption
+- Tutor applications, moderation, and availability management
+- Waitlist matching, referrals, consultations, and feedback
+- Admin reporting and dispute management
+- PostgreSQL persistence with Supabase-compatible setup
+- Responsive React frontend served independently or through Flask
 
 ## Stack
 - Backend: Flask, Stripe, PostgreSQL (Supabase)
@@ -44,8 +58,11 @@ Recommended:
 
 ### 1) Backend + React dev server (recommended)
 From project root:
-1. `source .venv/bin/activate`
-2. `python app.py`
+1. `python3 -m venv .venv`
+2. `source .venv/bin/activate`
+3. `python -m pip install -r requirements.txt`
+4. `cp .env.example .env` and replace the placeholders with development/test values
+5. `python app.py`
 
 In a second terminal:
 1. `cd web`
@@ -130,7 +147,18 @@ Optional but recommended:
 - New SPA feature documentation is in `docs/NEW_FEATURES_GUIDE.md`.
 
 ## Admin Console
-- URL: `/admin?admin_key=<ADMIN_API_KEY>`
+- URL: `/admin`
+- Enter the configured `ADMIN_API_KEY` when prompted. It is kept in session storage for the current browser tab and is never placed in the URL.
 - Admin APIs use header `X-Admin-Key: <ADMIN_API_KEY>`.
 - Includes tutor management (`/api/admin/tutors`), reporting (`/api/admin/reports`), and disputes (`/api/admin/disputes`).
 - Public dispute submission endpoint: `POST /api/disputes`.
+
+## Contributing and security
+
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+
+Please report vulnerabilities privately as described in [SECURITY.md](SECURITY.md). Do not include credentials or production data in public issues.
+
+## License
+
+Tutor Website is available under the [MIT License](LICENSE).

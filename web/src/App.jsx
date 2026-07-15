@@ -1,8 +1,8 @@
-import { useEffect } from 'react'
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { useState } from 'react'
+import { Route, Routes } from 'react-router-dom'
 import { Layout } from './app/shared'
 import { AboutPage, ContactPage, DisclosurePage, FreeConsultationPage, HomePage, NotFoundPage, TutorsPage, WaitlistPage } from './app/pages/publicPages'
-import { clearAdminKeyFromCurrentUrl, getAdminKeyFromSearch, hasAdminAccess, setStoredAdminKey } from './app/sharedUtils'
+import { getStoredAdminKey, inputClassName, primaryButtonClassName, setStoredAdminKey } from './app/sharedUtils'
 import {
   CompleteSessionPage,
   NewTutorPage,
@@ -16,22 +16,47 @@ import { BlogArticlePage, BlogListPage } from './app/pages/blogPages'
 import { FAQPage } from './app/pages/faqPages'
 
 function RequireAdminAccess({ children }) {
-  const location = useLocation()
-  const queryAdminKey = String(getAdminKeyFromSearch(location.search) || '').trim()
-  const canAccessAdmin = hasAdminAccess(location.search)
+  const [adminKey, setAdminKey] = useState('')
+  const [storedKey, setStoredKey] = useState(() => getStoredAdminKey().trim())
 
-  useEffect(() => {
-    if (queryAdminKey) {
-      setStoredAdminKey(queryAdminKey)
-      clearAdminKeyFromCurrentUrl()
-    }
-  }, [queryAdminKey])
-
-  if (!canAccessAdmin) {
-    return <Navigate to="/" replace />
+  if (storedKey) {
+    return children
   }
 
-  return children
+  const submitAdminKey = (event) => {
+    event.preventDefault()
+    const cleaned = adminKey.trim()
+    if (!cleaned) return
+    setStoredAdminKey(cleaned)
+    setStoredKey(cleaned)
+  }
+
+  return (
+    <main className="mx-auto max-w-lg px-4 py-16">
+      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <p className="text-sm font-semibold text-blue-700">Protected area</p>
+        <h1 className="mt-2 text-2xl font-semibold text-slate-900">Admin access</h1>
+        <p className="mt-3 text-sm leading-6 text-slate-600">
+          Enter the admin API key configured for this deployment. The key stays in this browser tab and is not added to the URL.
+        </p>
+        <form className="mt-6 space-y-4" onSubmit={submitAdminKey}>
+          <label className="block text-sm font-medium text-slate-700" htmlFor="admin-api-key">Admin API key</label>
+          <input
+            id="admin-api-key"
+            className={inputClassName}
+            type="password"
+            autoComplete="off"
+            value={adminKey}
+            onChange={(event) => setAdminKey(event.target.value)}
+          />
+          <div className="flex gap-3">
+            <button className={primaryButtonClassName} type="submit">Continue</button>
+            <button className="text-sm font-semibold text-slate-600" type="button" onClick={() => window.location.assign('/')}>Cancel</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  )
 }
 
 function App() {

@@ -33,20 +33,6 @@ export function getStoredAdminKey() {
   }
 }
 
-export function getAdminKeyFromSearch(search = '') {
-  try {
-    return new URLSearchParams(search).get('admin_key') || ''
-  } catch {
-    return ''
-  }
-}
-
-export function hasAdminAccess(search = '') {
-  const queryAdminKey = String(getAdminKeyFromSearch(search) || '').trim()
-  const storedAdminKey = String(getStoredAdminKey() || '').trim()
-  return Boolean(queryAdminKey || storedAdminKey)
-}
-
 export function setStoredAdminKey(value) {
   try {
     const cleaned = String(value || '').trim()
@@ -55,22 +41,6 @@ export function setStoredAdminKey(value) {
       return
     }
     sessionStorage.setItem(ADMIN_KEY_STORAGE_KEY, cleaned)
-  } catch {
-    return
-  }
-}
-
-export function clearAdminKeyFromCurrentUrl() {
-  try {
-    const currentUrl = new URL(window.location.href)
-    if (!currentUrl.searchParams.has('admin_key')) {
-      return
-    }
-
-    currentUrl.searchParams.delete('admin_key')
-    const nextSearch = currentUrl.searchParams.toString()
-    const nextUrl = `${currentUrl.pathname}${nextSearch ? `?${nextSearch}` : ''}${currentUrl.hash}`
-    window.history.replaceState(window.history.state, '', nextUrl)
   } catch {
     return
   }

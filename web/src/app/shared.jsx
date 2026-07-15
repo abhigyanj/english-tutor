@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { clearAdminKeyFromCurrentUrl, getAdminKeyFromSearch, hasAdminAccess as checkHasAdminAccess, setStoredAdminKey, weekDays } from './sharedUtils'
+import { getStoredAdminKey, weekDays } from './sharedUtils'
 
 const navSections = [
   {
@@ -273,8 +273,7 @@ export function PageIntro({ badge, title, description, actions }) {
 
 export function Layout({ children }) {
   const location = useLocation()
-  const queryAdminKey = String(getAdminKeyFromSearch(location.search) || '').trim()
-  const hasAdminAccess = checkHasAdminAccess(location.search)
+  const hasAdminAccess = Boolean(getStoredAdminKey().trim())
   const routeKey = `${location.pathname}?${location.search}`
   const [mobileNavState, setMobileNavState] = useState({ isOpen: false, routeKey })
   const [useMobileNavLayout, setUseMobileNavLayout] = useState(() => (
@@ -283,13 +282,6 @@ export function Layout({ children }) {
   const desktopNavViewportRef = useRef(null)
   const desktopNavMeasureRef = useRef(null)
   const isMobileNavOpen = useMobileNavLayout && mobileNavState.routeKey === routeKey && mobileNavState.isOpen
-
-  useEffect(() => {
-    if (queryAdminKey) {
-      setStoredAdminKey(queryAdminKey)
-      clearAdminKeyFromCurrentUrl()
-    }
-  }, [queryAdminKey])
 
   const visibleNavSections = navSections
     .map((section) => ({
